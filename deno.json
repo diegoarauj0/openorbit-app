@@ -1,0 +1,26 @@
+{
+  "name": "openorbit-app",
+  "version": "1.0.0",
+  "exports": "./main.ts",
+  "desktop": {
+    "app": {
+      "name": "Open Orbit",
+      "identifier": "com.diegoarauj0.openorbit",
+      "icons": {
+        "windows": "./icons/app.ico",
+        "linux": "./icons/app.png"
+      }
+    },
+    "backend": "webview",
+    "output": {
+      "windows": "./dist/windows/openorbit",
+      "linux": "./dist/linux/openorbit"
+    },
+    "release": {
+      "baseUrl": "https://github.com/diegoarauj0/openorbit-app"
+    },
+    "errorReporting": {
+      "url": "https://github.com/diegoarauj0/openorbit-app/issues"
+    }
+  }
+}
