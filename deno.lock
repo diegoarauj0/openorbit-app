@@ -1,6 +1,8 @@
 {
   "version": "5",
   "specifiers": {
+    "npm:@hpke/core@^1.10.1": "1.10.1",
+    "npm:@hpke/dhkem-x25519@^1.8.1": "1.8.1",
     "npm:@types/node@^24.19.2": "24.19.2",
     "npm:@types/react-dom@^19.3.0": "19.3.0_@types+react@19.3.0",
     "npm:@types/react@^19.3.0": "19.3.0",
@@ -11,9 +13,10 @@
     "npm:react-router@^8.5.1": "8.5.1_@types+react@19.3.0_@types+react-dom@19.3.0_react@19.3.1_react-dom@19.3.1",
     "npm:react-toastify@^11.2.0": "11.2.0_react@19.3.1_react-dom@19.3.1",
     "npm:react@^19.3.1": "19.3.1",
-    "npm:styled-components@^6.6.0": "6.6.0_react@19.3.1_react-dom@19.3.1",
+    "npm:styled-components@^6.7.0": "6.7.0_react@19.3.1_react-dom@19.3.1",
     "npm:typescript@~7.0.2": "7.0.2",
-    "npm:vite@^8.3.6": "8.3.8_@types+node@24.19.2"
+    "npm:vite@^8.3.6": "8.3.8_@types+node@24.19.2",
+    "npm:zod@^4.6.7": "4.6.7"
   },
   "npm": {
     "@emnapi/core@2.0.0-beta.2": {
@@ -43,6 +46,21 @@
     },
     "@emotion/memoize@0.9.0": {
       "integrity": "sha512-30FAj7/EoJ5mwVPOWhAyCX+FPfMDrVecJAM+Iw9NRoSl4BBAQeqj4cApHHUXOVvIPgLVDsCFoz/hGD+5QQD1GQ=="
+    },
+    "@hpke/common@1.13.0": {
+      "integrity": "sha512-PqaJR89RWJQmt/WOGuBLrcrtXtEMbWu91XIbxDjKDTDgKvqvhlxOzQ9BAf9a0Q+yqqbTtQ0pK6KUyVi2WMehbA=="
+    },
+    "@hpke/core@1.10.1": {
+      "integrity": "sha512-VZOk0rHC4vPsbW/fIRz7Q2IviSl0+9dRhP9yi/PmkKVKjj4vZDs1ufkN47twBFLZmiw37YFtTqBrxKAI7dlOrg==",
+      "dependencies": [
+        "@hpke/common"
+      ]
+    },
+    "@hpke/dhkem-x25519@1.8.1": {
+      "integrity": "sha512-bAshBoHmVKJY8MQdl09E8dRsfPUfWwniqCOCAOAN6IlUZzpZFI/QG6hAXqIQpu/XNDPSl0tXYBocq4423whXpg==",
+      "dependencies": [
+        "@hpke/common"
+      ]
     },
     "@napi-rs/wasm-runtime@1.2.6_@emnapi+core@2.0.0-beta.2_@emnapi+runtime@2.0.0-beta.2": {
       "integrity": "sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw==",
@@ -593,8 +611,8 @@
     "source-map-js@1.2.2": {
       "integrity": "sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw=="
     },
-    "styled-components@6.6.0_react@19.3.1_react-dom@19.3.1": {
-      "integrity": "sha512-drKKsqvDBxVRn4ySU67iQ5nQBuo/1xyYeBfdhDde112PkqrS3+95KPnpDs5hFRcmrW+q6+gbyywYYYR14oWFtw==",
+    "styled-components@6.7.0_react@19.3.1_react-dom@19.3.1": {
+      "integrity": "sha512-bXQPHHWVSyNtLfCd8GM4yg4i5Cq+y7pDuj5gs/hm5+3vQ3G4QieAQ9QybKl4p1THR3qqEiDa/w4kqVDjZ/sO5Q==",
       "dependencies": [
         "@emotion/is-prop-valid",
         "@types/stylis",
@@ -666,11 +684,16 @@
         "@types/node"
       ],
       "bin": true
+    },
+    "zod@4.6.7": {
+      "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
     }
   },
   "workspace": {
     "packageJson": {
       "dependencies": [
+        "npm:@hpke/core@^1.10.1",
+        "npm:@hpke/dhkem-x25519@^1.8.1",
         "npm:@types/node@^24.19.2",
         "npm:@types/react-dom@^19.3.0",
         "npm:@types/react@^19.3.0",
@@ -681,9 +704,10 @@
         "npm:react-router@^8.5.1",
         "npm:react-toastify@^11.2.0",
         "npm:react@^19.3.1",
-        "npm:styled-components@^6.6.0",
+        "npm:styled-components@^6.7.0",
         "npm:typescript@~7.0.2",
-        "npm:vite@^8.3.6"
+        "npm:vite@^8.3.6",
+        "npm:zod@^4.6.7"
       ]
     }
   }
