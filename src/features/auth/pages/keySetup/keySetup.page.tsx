@@ -1,16 +1,16 @@
 import { PrimaryButton, SecondaryButton } from "@/shared/styles/buttons.styles";
-import { Input } from "@/shared/styles/inputs.styles";
-import { usePeerPairKeyContext } from "../../contexts/peerPairKey.context";
 import { PopupComponent } from "@/shared/components/popup/popup.component";
+import { usePeerPairKeyContext } from "../../contexts/peerPairKey.context";
+import { Input } from "@/shared/styles/inputs.styles";
+import { useState, type SubmitEvent } from "react";
 import * as S from "./keySetup.style";
-import { useState, type FormEvent } from "react";
 
 export function KeySetupPage() {
   const { generateRandomPairKey, importPairKey } = usePeerPairKeyContext();
   const [isImportPopupOpen, setIsImportPopupOpen] = useState<boolean>(false);
   const [pairKeyInput, setPairKeyInput] = useState("");
 
-  function handleImportSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleImportSubmit(event: SubmitEvent) {
     event.preventDefault();
 
     const pairKey = pairKeyInput.trim();
@@ -28,7 +28,7 @@ export function KeySetupPage() {
 
   return (
     <S.Page>
-      <S.Logo src="/icon.svg" alt="OpenOrbit" />
+      <S.Logo src="/icons/icon.svg" alt="OpenOrbit" />
       <S.Title>OpenOrbit</S.Title>
 
       <PopupComponent isOpen={isImportPopupOpen} onClose={handleClosePopup}>

@@ -31,9 +31,14 @@ export function PeerPairKeyProvider({ children }: PropsWithChildren) {
     setPeerPairKey(pairKey);
   }, []);
 
+  const deletePairKey = useCallback(async () => {
+    pairKeyStorageService.delete(PEER_PAIR_KEY_STORAGE_NAME);
+    setPeerPairKey(null);
+  }, []);
+
   return (
     <PeerPairKeyContext.Provider
-      value={{ peerPairKey: peerPairKey, exportPairKey, generateRandomPairKey, importPairKey }}
+      value={{ peerPairKey: peerPairKey, exportPairKey, generateRandomPairKey, importPairKey, deletePairKey }}
     >
       {children}
     </PeerPairKeyContext.Provider>

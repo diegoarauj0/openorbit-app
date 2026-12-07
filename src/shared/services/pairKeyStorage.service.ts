@@ -17,6 +17,10 @@ class PairKeyStorageService {
     const [publicKey, privateKey] = pairKey.split(":");
     return { publicKey: fromHex(publicKey), privateKey: fromHex(privateKey) };
   }
+
+  public delete(name: string): void {
+    localStorage.removeItem(name);
+  }
 }
 
 export const pairKeyStorageService = new PairKeyStorageService();

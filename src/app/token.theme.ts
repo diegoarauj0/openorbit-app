@@ -4,7 +4,7 @@ export const theme = {
       canvas: '#060504',
       subtle: '#0D0A07',
       surface: '#140F0A',
-      elevated: '#1E160D',
+      elevated: '#0d141e',
       inset: '#040302',
       overlay: 'rgba(4, 3, 2, 0.82)',
     },

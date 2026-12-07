@@ -10,8 +10,9 @@ export interface InterfacePeerPairKey {
 interface InterfacePeerPairKeyContext {
   importPairKey: (pairKey: string) => void;
   peerPairKey: InterfacePeerPairKey | null;
-  generateRandomPairKey: () => void;
   exportPairKey: () => string | null;
+  generateRandomPairKey: () => void;
+  deletePairKey: () => void;
 }
 
 export const PeerPairKeyContext = createContext<InterfacePeerPairKeyContext | null>(null);
