@@ -1,10 +1,13 @@
+import { SettingsSectionHeaderComponent } from "../../components/settingsSectionHeader/settingsSectionHeader.component";
+import { SettingHeaderComponent } from "../../components/settingsHeader/settingsHeader.component";
+import { SettingsRowComponent } from "../../components/settingsRow/settingsRow.component";
 import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
 import { notificationService } from "@/shared/services/notification.service";
 import { SettingsButton } from "../../styles/settingsButton.style";
 import * as P from "../../styles/settingsPanel.style";
 import * as S from "../../styles/settingsSpec.style";
 import { toHex } from "@/shared/utils/bytes.util";
-import { KeyRound } from "lucide-react";
+import { ArrowLeft, KeyRound } from "lucide-react";
 import { useCallback } from "react";
 
 const PRIVATE_KEY_PREVIEW_LENGTH = 8;
@@ -14,10 +17,7 @@ export function KeysSettingPage() {
 
   const publicKeyHex = peerPairKey === null ? null : toHex(peerPairKey.publicKey);
   const privateKeyHex = peerPairKey === null ? null : toHex(peerPairKey.privateKey);
-  const privateKeyPreview =
-    privateKeyHex === null
-      ? null
-      : `${privateKeyHex.slice(0, PRIVATE_KEY_PREVIEW_LENGTH)}...${privateKeyHex.slice(-PRIVATE_KEY_PREVIEW_LENGTH)}`;
+  const privateKeyPreview = privateKeyHex === null ? null : privateKeyHex.slice(0, PRIVATE_KEY_PREVIEW_LENGTH) + "....";
 
   const onDeletePairKey = useCallback(async () => {
     try {
@@ -78,55 +78,37 @@ export function KeysSettingPage() {
   return (
     <>
       <P.DetailTopBar>
-        <P.DetailIdentity>
-          <P.RowAvatar aria-hidden="true">
-            <KeyRound size={20} />
-          </P.RowAvatar>
-          <P.DetailTitleGroup>
-            <P.DetailTitle>Keys</P.DetailTitle>
-            <P.DetailStatus>CONFIGURAÇÕES DAS CHAVES</P.DetailStatus>
-          </P.DetailTitleGroup>
-        </P.DetailIdentity>
+        <P.BackToSettingsLink to="/settings" aria-label="Voltar para configurações">
+          <ArrowLeft size={20} />
+        </P.BackToSettingsLink>
+        <SettingHeaderComponent Icon={KeyRound} description="Configurações das Chaves" title="Chaves" />
       </P.DetailTopBar>
 
       <S.SettingsBody>
         <S.SettingsSection>
-          <S.SettingsSectionHeader>
-            <S.SettingsSectionTitle>Informações das chaves</S.SettingsSectionTitle>
-            <S.SettingsSectionBadge>Somente local</S.SettingsSectionBadge>
-          </S.SettingsSectionHeader>
+          <SettingsSectionHeaderComponent title="Informações das chaves" badge="Somente local" />
 
-          <S.SettingsRow $stacked>
-            <S.SettingsRowText>
-              <S.SettingsRowName>Chave pública</S.SettingsRowName>
-              <S.SettingsRowDescription>
-                Usada por outros dispositivos para identificar este par de chaves.
-              </S.SettingsRowDescription>
-            </S.SettingsRowText>
+          <SettingsRowComponent
+            $stacked
+            title="Chave pública"
+            description="Usada por outros dispositivos para identificar este par de chaves."
+          >
             <S.SettingsKeyValue>{publicKeyHex ?? "—"}</S.SettingsKeyValue>
-          </S.SettingsRow>
+          </SettingsRowComponent>
 
-          <S.SettingsRow $stacked>
-            <S.SettingsRowText>
-              <S.SettingsRowName>Chave privada</S.SettingsRowName>
-              <S.SettingsRowDescription>
-                Nunca sai deste dispositivo. Exibida apenas de forma truncada.
-              </S.SettingsRowDescription>
-            </S.SettingsRowText>
+          <SettingsRowComponent
+            $stacked
+            title="Chave privada"
+            description="Nunca sai deste dispositivo. Exibida apenas de forma truncada."
+          >
             <S.SettingsKeyValue>{privateKeyPreview ?? "—"}</S.SettingsKeyValue>
-          </S.SettingsRow>
+          </SettingsRowComponent>
         </S.SettingsSection>
 
         <S.SettingsSection>
-          <S.SettingsSectionHeader>
-            <S.SettingsSectionTitle>Gerenciar suas chaves de peer</S.SettingsSectionTitle>
-          </S.SettingsSectionHeader>
+          <SettingsSectionHeaderComponent title="Gerenciar suas chaves de peer" />
 
-          <S.SettingsRow>
-            <S.SettingsRowText>
-              <S.SettingsRowName>Exportar par de chaves</S.SettingsRowName>
-              <S.SettingsRowDescription>Exporte as chaves deste dispositivo.</S.SettingsRowDescription>
-            </S.SettingsRowText>
+          <SettingsRowComponent title="Exportar par de chaves" description="Exporte as chaves deste dispositivo.">
             <S.SettingsRowActions>
               <SettingsButton type="button" onClick={onExportPairKey}>
                 Exportar chaves
@@ -135,19 +117,15 @@ export function KeysSettingPage() {
                 Copiar Chaves
               </SettingsButton>
             </S.SettingsRowActions>
-          </S.SettingsRow>
+          </SettingsRowComponent>
 
-          <S.SettingsRow>
-            <S.SettingsRowText>
-              <S.SettingsRowName>Deletar par de chaves</S.SettingsRowName>
-              <S.SettingsRowDescription>Delete as chaves deste dispositivo.</S.SettingsRowDescription>
-            </S.SettingsRowText>
+          <SettingsRowComponent title="Deletar par de chaves" description="Delete as chaves deste dispositivo.">
             <S.SettingsRowActions>
               <SettingsButton type="button" $variant="danger" onClick={onDeletePairKey}>
                 Deletar chaves
               </SettingsButton>
             </S.SettingsRowActions>
-          </S.SettingsRow>
+          </SettingsRowComponent>
         </S.SettingsSection>
       </S.SettingsBody>
     </>

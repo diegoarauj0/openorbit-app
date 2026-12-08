@@ -9,16 +9,22 @@ export const SettingsButton = styled.button<InterfaceSettingsButtonProps>`
   align-items: center;
   justify-content: center;
   gap: 8px;
+
   padding: 8px 14px;
+
   border: 2px solid;
   border-radius: ${({ theme }) => theme.radii.small};
+
   background: transparent;
+
   font-family: inherit;
   font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+
   cursor: pointer;
+
   transition:
     background 0.15s ease,
     border-color 0.15s ease,
@@ -39,6 +45,7 @@ export const SettingsButton = styled.button<InterfaceSettingsButtonProps>`
     $variant === "danger"
       ? css`
           border-color: ${theme.colors.semantic.danger};
+
           background: transparent;
           color: ${theme.colors.semantic.danger};
 
@@ -53,11 +60,13 @@ export const SettingsButton = styled.button<InterfaceSettingsButtonProps>`
         `
       : css`
           border-color: ${theme.colors.border.default};
+
           background: ${theme.colors.background.surface};
           color: ${theme.colors.text.primary};
 
           &:hover:not(:disabled) {
             border-color: ${theme.colors.accent.default};
+
             background: ${theme.colors.accent.muted};
             box-shadow: 0 0 12px ${theme.colors.accent.glowSoft};
           }

@@ -1,9 +1,9 @@
 import styled from "styled-components";
 
 export const MainLayout = styled.main`
-  display: grid;
   grid-template-columns: 90px auto;
   grid-template-rows: auto;
+  display: grid;
 
   overflow-y: hidden;
 
@@ -13,7 +13,6 @@ export const MainLayout = styled.main`
 
   @media screen and (max-width: 1060px) {
     grid-template-columns: auto;
-    grid-template-rows: auto 90px;
+    grid-template-rows: auto 60px;
   }
-
 `;

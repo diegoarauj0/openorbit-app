@@ -25,10 +25,6 @@ export const router = createBrowserRouter([
             path: "keys",
             element: <KeysSettingPage />,
           },
-          {
-            path: "",
-            element: <Navigate to={"/settings/keys"} />,
-          },
         ],
       },
     ],

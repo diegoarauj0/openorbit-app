@@ -1,4 +1,4 @@
-import { NavBarComponent } from "@/shared/components/navBar/navBar.component";
+import { NavBarComponent } from "@/shared/components/sideNavigation/sideNavigation.component";
 import * as S from "./main.layout.style";
 import { Outlet } from "react-router";
 

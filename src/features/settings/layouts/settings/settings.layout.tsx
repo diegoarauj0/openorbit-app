@@ -1,13 +1,15 @@
 import { SettingsMenuComponent } from "../../components/settingsMenu/settingsMenu.component";
+import { useOutlet } from "react-router";
 import * as S from "./settings.layout.style";
-import { Outlet } from "react-router";
 
 export function SettingsLayout() {
+  const outlet = useOutlet();
+
   return (
-    <S.SettingsLayout>
-      <SettingsMenuComponent />
-      <S.DetailPane aria-label="Especificação da configuração">
-        <Outlet />
+    <S.SettingsLayout $outletIsNull={outlet === null}>
+      <SettingsMenuComponent $outletIsNull={outlet === null} />
+      <S.DetailPane aria-label="Especificação da configuração" $outletIsNull={outlet === null}>
+        {outlet}
       </S.DetailPane>
     </S.SettingsLayout>
   );

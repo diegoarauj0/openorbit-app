@@ -2,11 +2,18 @@ import { ChevronRight, KeyRound, Search } from "lucide-react";
 import * as P from "../../styles/settingsPanel.style";
 import * as S from "./settingsMenu.component.style";
 
-export function SettingsMenuComponent() {
+interface InterfaceSettingsMenuProps {
+  $outletIsNull?: boolean;
+}
+
+export function SettingsMenuComponent({ $outletIsNull }: InterfaceSettingsMenuProps) {
   return (
-    <S.MenuPane aria-label="Menu de configurações">
+    <S.MenuPane aria-label="Menu de configurações" $outletIsNull={$outletIsNull || false}>
       <S.MenuHeader>
-        <S.MenuTitle>Configurações</S.MenuTitle>
+        <S.MenuHeaderText>
+          <S.MenuTitle>Configurações</S.MenuTitle>
+          <S.MenuDescription>Gerencie as preferências do app.</S.MenuDescription>
+        </S.MenuHeaderText>
       </S.MenuHeader>
 
       <S.SearchWrapper>
@@ -19,6 +26,7 @@ export function SettingsMenuComponent() {
       </S.SearchWrapper>
 
       <S.ScrollArea>
+        <S.SectionLabel>Geral</S.SectionLabel>
         <S.CategoryNav aria-label="Especificações de configurações">
           <S.CategoryNavLink to={"/settings/keys"}>
             <P.RowAvatar aria-hidden="true">

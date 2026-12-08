@@ -1,14 +1,18 @@
+import { NavLink } from "react-router";
 import styled from "styled-components";
 
 export const RowAvatar = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+
   width: 40px;
   height: 40px;
-  flex-shrink: 0;
+
   border: 2px solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radii.small};
+
   background: ${({ theme }) => theme.colors.background.surface};
   color: ${({ theme }) => theme.colors.accent.hover};
 `;
@@ -16,42 +20,43 @@ export const RowAvatar = styled.div`
 export const DetailTopBar = styled.header`
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 68px;
+  justify-content: flex-start;
   flex-shrink: 0;
+  gap: 16px;
+
+  height: 60px;
   padding: 0 24px;
+
   border-bottom: 2px solid ${({ theme }) => theme.colors.border.muted};
-  background: ${({ theme }) => theme.colors.background.subtle};
+
+  background-color: ${({ theme }) => theme.colors.background.subtle};
+
+  @media screen and (max-width: 1060px) {
+    padding: 0 6px;
+  }
 `;
 
-export const DetailIdentity = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-`;
+export const BackToSettingsLink = styled(NavLink)`
+  display: none;
 
-export const DetailTitleGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-`;
+  @media screen and (max-width: 1060px) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 
-export const DetailTitle = styled.h2`
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: ${({ theme }) => theme.colors.text.primary};
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-`;
+    color: ${({ theme }) => theme.colors.text.secondary};
+    text-decoration: none;
 
-export const DetailStatus = styled.span`
-  color: ${({ theme }) => theme.colors.accent.default};
-  letter-spacing: 0.06em;
-  font-size: 11px;
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: ${({ theme }) => theme.colors.accent.hover};
+    }
+
+    &:focus-visible {
+      outline: 2px dashed ${({ theme }) => theme.colors.border.focus};
+      outline-offset: 2px;
+    }
+  }
 `;
