@@ -19,7 +19,7 @@ export const PeerPairKeyContext = createContext<InterfacePeerPairKeyContext | nu
 
 export function usePeerPairKeyContext() {
   const context = useContext(PeerPairKeyContext);
-  if (context === null) throw new Error("peerPairKey not defined.");
+  if (context === null) throw new Error("usePeerPairKeyManager must be used within PeerPairKeyProvider");
 
   return context;
 }

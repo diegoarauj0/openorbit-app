@@ -20,17 +20,19 @@ export function KeysSettingPage() {
   const privateKeyPreview = privateKeyHex === null ? null : privateKeyHex.slice(0, PRIVATE_KEY_PREVIEW_LENGTH) + "....";
 
   const onDeletePairKey = useCallback(async () => {
+    const notificationId = notificationService.loading("Deletando par de chaves...", "deletePairKey");
+
     try {
       await deletePairKey();
-      notificationService.success("Par de chaves deletado com sucesso.");
+      notificationService.success("Par de chaves deletado com sucesso.", notificationId);
     } catch (erro) {
       console.error("Falha ao deletar par de chaves:", erro);
-      notificationService.error("Não foi possível deletar o par de chaves.");
+      notificationService.error("Não foi possível deletar o par de chaves.", notificationId);
     }
   }, [deletePairKey]);
 
   const onCopyPairKey = useCallback(async () => {
-    const notificationId = notificationService.loading("Copiando par de chaves...");
+    const notificationId = notificationService.loading("Copiando par de chaves...", "copyPairKey");
 
     try {
       const keys = exportPairKey();
@@ -47,6 +49,8 @@ export function KeysSettingPage() {
   }, [exportPairKey]);
 
   const onExportPairKey = useCallback(() => {
+    const notificationId = notificationService.loading("Gerando arquivo ...", "exportPairKey");
+
     try {
       const keys = exportPairKey();
 
@@ -68,10 +72,10 @@ export function KeysSettingPage() {
 
       URL.revokeObjectURL(url);
 
-      notificationService.success("Par de chaves exportado com sucesso.");
+      notificationService.success("Par de chaves exportado com sucesso.", notificationId);
     } catch (erro) {
       console.error("Falha ao exportar par de chaves:", erro);
-      notificationService.error("Não foi possível exportar o par de chaves.");
+      notificationService.error("Não foi possível exportar o par de chaves.", notificationId);
     }
   }, [exportPairKey]);
 

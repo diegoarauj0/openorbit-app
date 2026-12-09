@@ -10,16 +10,23 @@ export const SideNavigation = styled.aside`
 
   border-right: 2px solid ${({ theme }) => theme.colors.border.muted};
 
+  background: ${({ theme }) => theme.colors.background.canvas};
+
   @media screen and (max-width: 1060px) {
     display: flex;
     flex-direction: row;
-    justify-content: center;
+    align-items: stretch;
+    justify-content: space-around;
     grid-row: 2;
+    gap: 8px;
 
-    padding: 0px;
+    min-height: 68px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
 
     border-right: 0px;
     border-top: 2px solid ${({ theme }) => theme.colors.border.muted};
+
+    background: ${({ theme }) => theme.colors.background.subtle};
   }
 `;
 
@@ -41,9 +48,11 @@ export const ItemLink = styled(NavLink)<{ $active: boolean }>`
   justify-content: center;
 
   width: 100%;
+  margin: 10px 0px;
 
   border-left: 1px solid ${({ $active, theme }) => ($active ? theme.colors.border.focus : "transparent")};
 
+  color: ${({ $active, theme }) => ($active ? theme.colors.primary.border : theme.colors.text.muted)};
   text-decoration: none;
 
   svg {
@@ -62,24 +71,41 @@ export const ItemLink = styled(NavLink)<{ $active: boolean }>`
   }
 
   @media screen and (max-width: 1060px) {
-    width: auto;
-    height: 100%;
+    flex: 1;
+    gap: 4px;
+
+    min-width: 0;
+    max-width: 120px;
+    height: auto;
+    margin: 0;
+    padding: 8px 10px;
 
     border-left: 0px;
-    border-bottom: 1px solid ${({ $active, theme }) => ($active ? theme.colors.border.focus : "transparent")};
+    border-radius: ${({ theme }) => theme.radii.small};
+
+    background: ${({ $active, theme }) => ($active ? theme.colors.accent.muted : "transparent")};
+    color: ${({ $active, theme }) => ($active ? theme.colors.accent.hover : theme.colors.text.muted)};
 
     svg {
-      width: 50px;
-      height: 70%;
+      width: 22px;
+      height: 22px;
       margin-bottom: 0px;
 
       border-left: 0px;
+
+      color: ${({ $active, theme }) => ($active ? theme.colors.accent.hover : theme.colors.text.muted)};
     }
 
     &:hover {
       border-left: none;
-      border-bottom: 1px solid
-        ${({ $active, theme }) => ($active ? theme.colors.border.focus : theme.colors.border.default)};
+      border-bottom: none;
+
+      background: ${({ theme, $active }) => ($active ? theme.colors.accent.muted : theme.colors.background.surface)};
+      color: ${({ theme }) => theme.colors.accent.hover};
+
+      svg {
+        color: ${({ theme }) => theme.colors.accent.hover};
+      }
     }
   }
 `;
@@ -92,6 +118,18 @@ export const NavLabel = styled.span<{ $active: boolean }>`
   letter-spacing: 0.04em;
 
   @media screen and (max-width: 1060px) {
-    display: none;
+    display: block;
+
+    max-width: 100%;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    color: inherit;
+
+    font-size: 11px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
   }
 `;

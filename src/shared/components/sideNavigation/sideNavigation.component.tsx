@@ -1,6 +1,6 @@
 import * as S from "./sideNavigation.component.style";
 import { useLocation } from "react-router";
-import { Settings } from "lucide-react";
+import { Radio, Settings } from "lucide-react";
 
 export function NavBarComponent() {
   const { pathname } = useLocation();
@@ -8,6 +8,10 @@ export function NavBarComponent() {
   return (
     <S.SideNavigation>
       <S.Logo src="/icons/icon.svg" alt="OpenOrbit" />
+      <S.ItemLink to={"/replay"} $active={pathname.indexOf("/replay") === 0} aria-label="Replays" title="Replays">
+        <Radio size={20} />
+        <S.NavLabel $active={pathname.indexOf("/replay") === 0}>Replay</S.NavLabel>
+      </S.ItemLink>
       <S.ItemLink
         to={pathname.indexOf("/settings") === 0 ? pathname : "/settings"}
         $active={pathname.indexOf("/settings") === 0}
