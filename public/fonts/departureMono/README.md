@@ -3,8 +3,9 @@
 This is an archived font from the Nerd Fonts release v3.5.1.
 
 For more information see:
-* https://github.com/ryanoasis/nerd-fonts/
-* https://github.com/ryanoasis/nerd-fonts/releases/latest/
+
+- https://github.com/ryanoasis/nerd-fonts/
+- https://github.com/ryanoasis/nerd-fonts/releases/latest/
 
 # Departure Mono
 
@@ -17,7 +18,7 @@ Version: v1.500
 ## Icon sets
 
 | Icon set name          | upstream                                              | version         | license     |
-|------------------------|-------------------------------------------------------|-----------------|-------------|
+| ---------------------- | ----------------------------------------------------- | --------------- | ----------- |
 | Codicons               | https://github.com/microsoft/vscode-codicons          | 0.0.45          | CC BY 4.0   |
 | Devicons               | https://github.com/devicons/devicon                   | 2.17.0          | MIT         |
 | extraglyphs            | https://github.com/source-foundry/Hack                | -               | MIT         |
@@ -37,10 +38,10 @@ Version: v1.500
 
 ### TL;DR
 
-* Pick your font family:
-  * If you are limited to monospaced fonts (because of your terminal, etc) then pick a font with `Nerd Font Mono` (or `NFM`).
-  * If you want to have bigger icons (usually around 1.5 normal letters wide) pick a font without `Mono` i.e. `Nerd Font` (or `NF`). Most terminals support this, but ymmv.
-  * If you work in a proportional context (GUI elements or edit a presentation etc) pick a font with `Nerd Font Propo` (or `NFP`).
+- Pick your font family:
+  - If you are limited to monospaced fonts (because of your terminal, etc) then pick a font with `Nerd Font Mono` (or `NFM`).
+  - If you want to have bigger icons (usually around 1.5 normal letters wide) pick a font without `Mono` i.e. `Nerd Font` (or `NF`). Most terminals support this, but ymmv.
+  - If you work in a proportional context (GUI elements or edit a presentation etc) pick a font with `Nerd Font Propo` (or `NFP`).
 
 ### Ligatures
 
@@ -54,15 +55,14 @@ Once you narrow down your font choice of family (`Droid Sans`, `Inconsolata`, et
 
 #### `Option 1: Download already patched font`
 
- * For a stable version download a font package from the [release page](https://github.com/ryanoasis/nerd-fonts/releases)
-   * [DepartureMono.zip](https://github.com/ryanoasis/nerd-fonts/releases/latest/download/DepartureMono.zip)
-   * [DepartureMono.tar.xz](https://github.com/ryanoasis/nerd-fonts/releases/latest/download/DepartureMono.tar.xz) (smaller)
+- For a stable version download a font package from the [release page](https://github.com/ryanoasis/nerd-fonts/releases)
+  - [DepartureMono.zip](https://github.com/ryanoasis/nerd-fonts/releases/latest/download/DepartureMono.zip)
+  - [DepartureMono.tar.xz](https://github.com/ryanoasis/nerd-fonts/releases/latest/download/DepartureMono.tar.xz) (smaller)
 
 #### `Option 2: Patch your own font`
 
- * Patch your own variations with the various options provided by the font patcher (i.e. not include all symbols for smaller font size)
+- Patch your own variations with the various options provided by the font patcher (i.e. not include all symbols for smaller font size)
 
 For more information see: [The FAQ](https://github.com/ryanoasis/nerd-fonts/wiki/FAQ-and-Troubleshooting#which-font)
 
-[SIL-RFN]:http://scripts.sil.org/cms/scripts/page.php?item_id=OFL_web_fonts_and_RFNs#14cbfd4a
-
+[SIL-RFN]: http://scripts.sil.org/cms/scripts/page.php?item_id=OFL_web_fonts_and_RFNs#14cbfd4a

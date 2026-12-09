@@ -10,6 +10,7 @@
     "npm:@vitejs/plugin-react@^6.1.2": "6.3.0_vite@8.3.8_@types+node@24.19.2",
     "npm:lucide-react@^1.74.0": "1.74.0_@types+react@19.3.0_react@19.3.1",
     "npm:oxlint@^1.90.0": "1.94.0",
+    "npm:prettier@^3.10.2": "3.10.2",
     "npm:react-dom@^19.3.1": "19.3.1_react@19.3.1",
     "npm:react-hook-form@^7.93.0": "7.93.0_@types+react@19.3.0_react@19.3.1",
     "npm:react-router@^8.5.1": "8.5.1_@types+react@19.3.0_@types+react-dom@19.3.0_react@19.3.1_react-dom@19.3.1",
@@ -561,6 +562,10 @@
         "source-map-js"
       ]
     },
+    "prettier@3.10.2": {
+      "integrity": "sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==",
+      "bin": true
+    },
     "react-dom@19.3.1_react@19.3.1": {
       "integrity": "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==",
       "dependencies": [
@@ -727,6 +732,7 @@
         "npm:@vitejs/plugin-react@^6.1.2",
         "npm:lucide-react@^1.74.0",
         "npm:oxlint@^1.90.0",
+        "npm:prettier@^3.10.2",
         "npm:react-dom@^19.3.1",
         "npm:react-hook-form@^7.93.0",
         "npm:react-router@^8.5.1",

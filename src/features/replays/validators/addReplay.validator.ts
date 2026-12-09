@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const addReplaySchema = z.object({
+export const addReplayValidator = z.object({
   name: z
     .string()
     .trim()
@@ -13,13 +13,12 @@ export const addReplaySchema = z.object({
     .min(1, "Informe a URL do replay.")
     .refine((value) => {
       try {
-        const url = new URL(value);
-
-        return url.protocol === "ws:" || url.protocol === "wss:";
+        const protocol = new URL(value).protocol;
+        return protocol === "ws:" || protocol === "wss:";
       } catch {
         return false;
       }
     }, "Informe uma URL WebSocket válida (ws:// ou wss://)."),
 });
 
-export type AddReplayFormType = z.infer<typeof addReplaySchema>;
+export type AddReplayFormType = z.infer<typeof addReplayValidator>;

@@ -1,4 +1,4 @@
-export class WebSocketService {
+export class WebSocketClient {
   public readonly url: URL;
 
   private webSocket: WebSocket | null = null;
@@ -8,7 +8,7 @@ export class WebSocketService {
   }
 
   public clearClient(): void {
-    this.webSocket = null
+    this.webSocket = null;
   }
 
   public resetClient(): WebSocket {

@@ -34,5 +34,4 @@ export const Input = styled.input`
     cursor: not-allowed;
     box-shadow: none;
   }
-
 `;

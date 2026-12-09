@@ -1,28 +1,33 @@
-import type { AuthenticateStatusType, InterfaceReplay } from "../types/replay.type.js";
-import { OPEN_ORBIT_CONSTANT } from "../constants/openorbit.constant.js";
 import { pairKeyService } from "@/shared/services/pairKey.service.js";
 import { fromHex, toHex } from "@/shared/utils/bytes.util.js";
+import { OPEN_ORBIT_CONSTANT } from "./openorbit.constant.js";
+import * as types from "./replay.type.js";
 
-export class ReplayAuthService {
-  private readonly replayService: InterfaceReplay;
-  private readonly onStatusChange?: () => void;
+export class ReplayAuth {
+  private readonly replayService: types.InterfaceReplay;
 
-  private _authenticateStatus: AuthenticateStatusType = "authenticating";
+  private readonly authenticateStatusListeners = new Set<types.CallbackType>();
 
-  constructor(replay: InterfaceReplay, onStatusChange?: () => void) {
+  private _authenticateStatus: types.AuthenticateStatusType = "authenticating";
+
+  constructor(replay: types.InterfaceReplay) {
     this.replayService = replay;
-    this.onStatusChange = onStatusChange;
   }
 
-  public get authenticateStatus(): AuthenticateStatusType {
+  public get authenticateStatus(): types.AuthenticateStatusType {
     return this._authenticateStatus;
   }
 
-  private setStatus(status: AuthenticateStatusType): void {
+  public onChangeAuthenticateStatus(callback: types.CallbackType): types.CallbackType {
+    this.authenticateStatusListeners.add(callback);
+    return () => this.authenticateStatusListeners.delete(callback);
+  }
+
+  private setStatus(status: types.AuthenticateStatusType): void {
     if (this._authenticateStatus === status) return;
 
     this._authenticateStatus = status;
-    this.onStatusChange?.();
+    this.authenticateStatusListeners.forEach((callback) => callback());
   }
 
   public async authenticate({ publicKey, privateKey }: { publicKey: string; privateKey: string }): Promise<void> {

@@ -1,45 +1,80 @@
 import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context.js";
-import { ReplayManagerService } from "../services/replayManager.service.js";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { ReplayManagerContext } from "../contexts/replayManager.context.js";
+import { replayStorageService } from "../services/replayStorage.service.js";
+import { ReplayManager } from "@/shared/lib/openorbit-client/replay.manager.js";
 import { toHex } from "@/shared/utils/bytes.util.js";
-import { useEffect, useState } from "react";
 
 interface InterfaceReplayManagerProviderProps {
   children: React.ReactNode;
 }
 
+let instance: ReplayManager | null = null;
+
+//Evita problema com reload do vite, sem isso os sockets ficariam aberto mesmo depois de um reload.
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    instance?.destroy();
+    instance = null;
+  });
+}
+
 export function ReplayManagerProvider({ children }: InterfaceReplayManagerProviderProps) {
   const { peerPairKey } = usePeerPairKeyContext();
 
-  const publicKey = peerPairKey === null ? null : toHex(peerPairKey.publicKey);
-  const privateKey = peerPairKey === null ? null : toHex(peerPairKey.privateKey);
+  const publicKey = peerPairKey === null ? undefined : toHex(peerPairKey.publicKey);
+  const privateKey = peerPairKey === null ? undefined : toHex(peerPairKey.privateKey);
 
-  const [replayManager, setReplayManager] = useState<ReplayManagerService | null>(() => {
-    if (publicKey === null || privateKey === null) return null;
-
-    return new ReplayManagerService({ publicKey, privateKey });
+  const [replayManager] = useState<ReplayManager>(() => {
+    instance ??= new ReplayManager(
+      privateKey === undefined || publicKey === undefined ? null : { privateKey, publicKey },
+    );
+    return instance;
   });
 
-  useEffect(() => {
-    if (publicKey === null || privateKey === null) {
-      if (replayManager !== null) {
-        replayManager.closeAll();
-        setReplayManager(null);
-      }
+  const add = useCallback(
+    async (props: { id: string; url: string }) => {
+      const replay = await replayManager.create(props);
+      replayStorageService.add(props.id, props.url);
 
+      return replay;
+    },
+    [replayManager],
+  );
+
+  const remove = useCallback(
+    (id: string) => {
+      const result = replayManager.delete(id);
+      if (result) replayStorageService.remove(id);
+
+      return result;
+    },
+    [replayManager],
+  );
+
+  const has = useCallback((id: string) => replayManager.has(id), [replayManager]);
+
+  useSyncExternalStore(replayManager.subscribe, replayManager.getSnapshot, replayManager.getServerSnapshot);
+
+  useEffect(() => {
+    if (privateKey === undefined || publicKey === undefined) {
+      replayManager.clearKeyPair();
       return;
     }
 
-    if (replayManager === null) {
-      setReplayManager(new ReplayManagerService({ publicKey, privateKey }));
-    }
-  }, [publicKey, privateKey, replayManager]);
+    void replayManager.updateKeyPair({ privateKey, publicKey });
+  }, [replayManager, publicKey, privateKey]);
 
   useEffect(() => {
-    if (replayManager === null || publicKey === null || privateKey === null) return;
+    replayStorageService.getAll().forEach(({ id, url }) => {
+      if (replayManager.has(id)) return;
+      void replayManager.create({ id, url }).catch(console.error);
+    });
+  }, [replayManager]);
 
-    void replayManager.updateKeys({ publicKey, privateKey });
-  }, [publicKey, privateKey, replayManager]);
-
-  return <ReplayManagerContext.Provider value={replayManager}>{children}</ReplayManagerContext.Provider>;
+  return (
+    <ReplayManagerContext.Provider value={{ delete: remove, add, has, replays: replayManager.list() }}>
+      {children}
+    </ReplayManagerContext.Provider>
+  );
 }

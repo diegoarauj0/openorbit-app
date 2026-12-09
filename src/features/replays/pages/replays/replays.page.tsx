@@ -2,10 +2,9 @@ import type { AuthenticateStatusType, ConnectionStatusType } from "../../types/r
 import { AddReplayPopupComponent } from "../../components/addReplayPopup/addReplayPopup.component";
 import { notificationService } from "@/shared/services/notification.service";
 import { useReplayManager } from "../../contexts/replayManager.context";
-import { useReplays } from "../../hooks/useReplays.hook";
-import { useState } from "react";
 import * as lucide from "lucide-react";
 import * as S from "./replays.style";
+import { useState } from "react";
 
 const authenticateStatusLabelMap: Record<AuthenticateStatusType, string> = {
   authenticated: "Autenticado",
@@ -48,12 +47,11 @@ const connectionStatusIconMap: Record<ConnectionStatusType, typeof lucide.Wifi> 
 
 export function ReplaysPage() {
   const replayManager = useReplayManager();
-  const replays = useReplays();
 
   const [isAddPopupOpen, setIsAddPopupOpen] = useState<boolean>(false);
 
   function handleRemoveReplay(id: string) {
-    if (!replayManager.remove(id)) return;
+    if (!replayManager.delete(id)) return;
     notificationService.success(`Replay "${id}" removido.`);
   }
 
@@ -75,17 +73,17 @@ export function ReplaysPage() {
         <S.SectionHeader>
           <S.SectionTitle>Replicadores</S.SectionTitle>
           <S.SectionBadge>
-            {replays.length} {replays.length === 1 ? "item" : "itens"}
+            {replayManager.replays.length} {replayManager.replays.length === 1 ? "item" : "itens"}
           </S.SectionBadge>
         </S.SectionHeader>
 
-        {replays.length === 0 ? (
+        {replayManager.replays.length === 0 ? (
           <S.EmptyState>Nenhum replay adicionado. Use o botão acima para conectar uma nova instância.</S.EmptyState>
         ) : (
           <S.List>
-            {replays.map((replay) => {
-              const AuthenticationIcon = authenticateStatusIconMap[replay.authenticateStatus];
-              const ConnectionIcon = connectionStatusIconMap[replay.connectionStatus];
+            {replayManager.replays.map((replay) => {
+              const AuthenticationIcon = authenticateStatusIconMap[replay.auth.authenticateStatus];
+              const ConnectionIcon = connectionStatusIconMap[replay.connection.connectionStatus];
 
               return (
                 <S.ReplayRow key={replay.id}>
@@ -96,17 +94,17 @@ export function ReplaysPage() {
 
                   <S.InfoColumn>
                     <S.InfoLabel>Conexão</S.InfoLabel>
-                    <S.StatusValue $tone={connectionStatusToneMap[replay.connectionStatus]}>
+                    <S.StatusValue $tone={connectionStatusToneMap[replay.connection.connectionStatus]}>
                       <ConnectionIcon size={15} />
-                      <S.StatusText>{connectionStatusLabelMap[replay.connectionStatus]}</S.StatusText>
+                      <S.StatusText>{connectionStatusLabelMap[replay.connection.connectionStatus]}</S.StatusText>
                     </S.StatusValue>
                   </S.InfoColumn>
 
                   <S.InfoColumn>
                     <S.InfoLabel>Autenticação</S.InfoLabel>
-                    <S.StatusValue $tone={authenticateStatusToneMap[replay.authenticateStatus]}>
+                    <S.StatusValue $tone={authenticateStatusToneMap[replay.auth.authenticateStatus]}>
                       <AuthenticationIcon size={15} />
-                      <S.StatusText>{authenticateStatusLabelMap[replay.authenticateStatus]}</S.StatusText>
+                      <S.StatusText>{authenticateStatusLabelMap[replay.auth.authenticateStatus]}</S.StatusText>
                     </S.StatusValue>
                   </S.InfoColumn>
 

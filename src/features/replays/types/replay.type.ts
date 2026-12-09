@@ -1,4 +1,4 @@
-import type { OPEN_ORBIT_CONSTANT } from "../constants/openorbit.constant";
+import type { OPEN_ORBIT_CONSTANT } from "../../../shared/lib/openorbit-client/openorbit.constant";
 
 export type AuthenticateStatusType = "authenticating" | "authenticated" | "unauthenticated";
 export type ConnectionStatusType = "connecting" | "connected" | "reconnecting" | "closed";
@@ -20,6 +20,7 @@ export interface InterfaceReplayEvent<Data extends Payload = Payload> {
 }
 
 export interface InterfaceSubscribeOptions<Data extends Payload = Payload> {
+  requestId: string;
   event: string;
 
   callback: AsyncCallback<{
