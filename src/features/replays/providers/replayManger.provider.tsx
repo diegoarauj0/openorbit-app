@@ -66,11 +66,13 @@ export function ReplayManagerProvider({ children }: InterfaceReplayManagerProvid
   }, [replayManager, publicKey, privateKey]);
 
   useEffect(() => {
-    replayStorageService.getAll().forEach(({ id, url }) => {
-      if (replayManager.has(id)) return;
-      void replayManager.create({ id, url }).catch(console.error);
-    });
-  }, [replayManager]);
+    if (publicKey !== undefined && privateKey !== undefined) {
+      replayStorageService.getAll().forEach(({ id, url }) => {
+        if (replayManager.has(id)) return;
+        void replayManager.create({ id, url }).catch(console.error);
+      });
+    }
+  }, [replayManager, publicKey, privateKey]);
 
   return (
     <ReplayManagerContext.Provider value={{ delete: remove, add, has, replays: replayManager.list() }}>

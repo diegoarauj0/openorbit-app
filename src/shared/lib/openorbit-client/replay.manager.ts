@@ -114,7 +114,6 @@ export class ReplayManager {
     entry.cleanups.push(auth.onChangeAuthenticateStatus(() => this.refresh(entry)));
 
     entry.cleanups.push(connection.onConnect(() => void this.authenticate(id)));
-    entry.cleanups.push(connection.onDisconnect(() => void this.handleDisconnect(id)));
 
     this.rebuildSnapshot();
     this.emit("added", id);
@@ -198,13 +197,6 @@ export class ReplayManager {
     if (!entry || entry.connection.connectionStatus !== "connected") return;
 
     entry.auth.logout();
-  }
-
-  private handleDisconnect(id: string): void {
-    const entry = this.replays.get(id);
-    if (!entry) return;
-
-    this.teardown(entry, { sendLogout: false });
   }
 
   private teardown(entry: InternalEntry, { sendLogout }: { sendLogout: boolean }): void {

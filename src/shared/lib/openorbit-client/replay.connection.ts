@@ -227,7 +227,9 @@ export class ReplayConnection {
     this.attempts += 1;
     this.clearWebSocketEvents();
 
-    setTimeout(() => this.reconnect(), this.attempts * RECONNECT_DELAY_STEP_MS);
+    setTimeout(() => {
+      if (this.status !== "closed") this.reconnect();
+    }, this.attempts * RECONNECT_DELAY_STEP_MS);
   };
 
   private onError = (event: unknown): void => {
