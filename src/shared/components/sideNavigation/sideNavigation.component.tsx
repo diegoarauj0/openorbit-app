@@ -1,6 +1,5 @@
 import * as S from "./sideNavigation.component.style";
 import { useLocation } from "react-router";
-import { Radio, Settings } from "lucide-react";
 
 export function NavBarComponent() {
   const { pathname } = useLocation();
@@ -9,8 +8,12 @@ export function NavBarComponent() {
     <S.SideNavigation>
       <S.Logo src="/icons/icon.svg" alt="OpenOrbit" />
       <S.ItemLink to={"/replay"} $active={pathname.indexOf("/replay") === 0} aria-label="Replays" title="Replays">
-        <Radio size={20} />
+        <S.NavIcon $src="/icons/replay-icon.svg" aria-hidden="true" />
         <S.NavLabel $active={pathname.indexOf("/replay") === 0}>Replay</S.NavLabel>
+      </S.ItemLink>
+      <S.ItemLink to={"/peers"} $active={pathname.indexOf("/peers") === 0} aria-label="Peers" title="Peers">
+        <S.NavIcon $src="/icons/peers-icon.svg" aria-hidden="true" />
+        <S.NavLabel $active={pathname.indexOf("/peers") === 0}>Peers</S.NavLabel>
       </S.ItemLink>
       <S.ItemLink
         to={pathname.indexOf("/settings") === 0 ? pathname : "/settings"}
@@ -18,7 +21,7 @@ export function NavBarComponent() {
         aria-label="Configurações"
         title="Configurações"
       >
-        <Settings size={20} />
+        <S.NavIcon $src="/icons/settings-icon.svg" aria-hidden="true" />
         <S.NavLabel $active={pathname.indexOf("/settings") === 0}>Config</S.NavLabel>
       </S.ItemLink>
     </S.SideNavigation>

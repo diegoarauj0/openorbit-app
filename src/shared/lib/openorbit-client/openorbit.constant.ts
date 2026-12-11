@@ -6,6 +6,10 @@ export const OPEN_ORBIT_CONSTANT = {
     ON_VERIFY: "push.auth.verify",
     VERIFY: "reply.auth.verify",
     LOGOUT: "reply.auth.logout",
+
+    //Peer
+    FIND_ALL_PEERS: "reply.peer.find_all_peers",
+    ON_FIND_ALL_PEERS: "push.peer.find_all_peers",
   },
 
   REPLAY: {

@@ -52,6 +52,8 @@ export function ReplayManagerProvider({ children }: InterfaceReplayManagerProvid
     [replayManager],
   );
 
+  const get = useCallback((id: string) => replayManager.get(id), [replayManager]);
+
   const has = useCallback((id: string) => replayManager.has(id), [replayManager]);
 
   useSyncExternalStore(replayManager.subscribe, replayManager.getSnapshot, replayManager.getServerSnapshot);
@@ -75,7 +77,7 @@ export function ReplayManagerProvider({ children }: InterfaceReplayManagerProvid
   }, [replayManager, publicKey, privateKey]);
 
   return (
-    <ReplayManagerContext.Provider value={{ delete: remove, add, has, replays: replayManager.list() }}>
+    <ReplayManagerContext.Provider value={{ delete: remove, add, get, has, replays: replayManager.list() }}>
       {children}
     </ReplayManagerContext.Provider>
   );

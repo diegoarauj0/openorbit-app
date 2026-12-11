@@ -3,7 +3,7 @@ import { PopupComponent } from "@/shared/components/popup/popup.component";
 import { usePeerPairKeyContext } from "../../contexts/peerPairKey.context";
 import { Input } from "@/shared/styles/inputs.styles";
 import { useState, type SubmitEvent } from "react";
-import * as S from "./keySetup.style";
+import * as S from "./keySetup.page.style";
 
 export function KeySetupPage() {
   const { generateRandomPairKey, importPairKey } = usePeerPairKeyContext();

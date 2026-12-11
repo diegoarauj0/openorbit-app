@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from "react";
-import * as S from "./popup.style";
+import * as S from "./popup.component.style";
 
 interface InterfacePopupProps {
   isOpen: boolean;

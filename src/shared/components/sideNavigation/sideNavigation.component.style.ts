@@ -55,16 +55,6 @@ export const ItemLink = styled(NavLink)<{ $active: boolean }>`
   color: ${({ $active, theme }) => ($active ? theme.colors.primary.border : theme.colors.text.muted)};
   text-decoration: none;
 
-  svg {
-    width: 80%;
-    height: 30px;
-    margin-bottom: 5px;
-
-    border-left: 1px solid transparent;
-
-    color: ${({ $active, theme }) => ($active ? theme.colors.primary.border : theme.colors.text.muted)};
-  }
-
   &:hover {
     border-left: 1px solid
       ${({ $active, theme }) => ($active ? theme.colors.border.focus : theme.colors.border.default)};
@@ -86,27 +76,32 @@ export const ItemLink = styled(NavLink)<{ $active: boolean }>`
     background: ${({ $active, theme }) => ($active ? theme.colors.accent.muted : "transparent")};
     color: ${({ $active, theme }) => ($active ? theme.colors.accent.hover : theme.colors.text.muted)};
 
-    svg {
-      width: 22px;
-      height: 22px;
-      margin-bottom: 0px;
-
-      border-left: 0px;
-
-      color: ${({ $active, theme }) => ($active ? theme.colors.accent.hover : theme.colors.text.muted)};
-    }
-
     &:hover {
       border-left: none;
       border-bottom: none;
 
       background: ${({ theme, $active }) => ($active ? theme.colors.accent.muted : theme.colors.background.surface)};
       color: ${({ theme }) => theme.colors.accent.hover};
-
-      svg {
-        color: ${({ theme }) => theme.colors.accent.hover};
-      }
     }
+  }
+`;
+
+export const NavIcon = styled.span<{ $src: string }>`
+  display: block;
+
+  width: 80%;
+  height: 30px;
+  margin-bottom: 5px;
+
+  background-color: currentColor;
+
+  -webkit-mask: url("${({ $src }) => $src}") center / contain no-repeat;
+  mask: url("${({ $src }) => $src}") center / contain no-repeat;
+
+  @media screen and (max-width: 1060px) {
+    width: 22px;
+    height: 22px;
+    margin-bottom: 0;
   }
 `;
 

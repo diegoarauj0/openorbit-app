@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 export const ReplayManagerContext = createContext<{
   add: (props: { id: string; url: string }) => Promise<ReplayEntry>;
   delete: (id: string) => boolean;
+  get: (id: string) => ReplayEntry | undefined;
   has: (id: string) => boolean;
   replays: ReplayEntry[];
 } | null>(null);
