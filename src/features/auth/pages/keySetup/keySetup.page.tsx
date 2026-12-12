@@ -1,9 +1,9 @@
-import { PrimaryButton, SecondaryButton } from "@/shared/styles/buttons.styles";
+import { PrimaryButton, SecondaryButton } from "@/shared/styles/buttons.styled";
 import { PopupComponent } from "@/shared/components/popup/popup.component";
 import { usePeerPairKeyContext } from "../../contexts/peerPairKey.context";
-import { Input } from "@/shared/styles/inputs.styles";
+import { Input } from "@/shared/styles/inputs.styled";
 import { useState, type SubmitEvent } from "react";
-import * as S from "./keySetup.page.style";
+import * as S from "./keySetup.page.styled";
 
 export function KeySetupPage() {
   const { generateRandomPairKey, importPairKey } = usePeerPairKeyContext();

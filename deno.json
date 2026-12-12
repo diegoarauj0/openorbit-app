@@ -2,6 +2,15 @@
   "name": "openorbit-app",
   "version": "1.0.0",
   "exports": "./main.ts",
+  "nodeModulesDir": "auto",
+  "tasks": {
+    "dev": "deno run -A npm:vite",
+    "build": "deno run -A npm:typescript/tsc -b && deno run -A npm:vite build",
+    "lint": "deno run -A npm:oxlint",
+    "preview": "deno run -A npm:vite preview",
+    "format": "deno run -A npm:prettier --write .",
+    "format:check": "deno run -A npm:prettier --check ."
+  },
   "desktop": {
     "app": {
       "name": "Open Orbit",

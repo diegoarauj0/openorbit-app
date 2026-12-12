@@ -3,9 +3,9 @@ import { SettingHeaderComponent } from "../../components/settingsHeader/settings
 import { SettingsRowComponent } from "../../components/settingsRow/settingsRow.component";
 import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
 import { notificationService } from "@/shared/services/notification.service";
-import { SettingsButton } from "../../styles/settingsButton.style";
-import * as P from "../../styles/settingsPanel.style";
-import * as S from "../../styles/settingsSpec.style";
+import { SettingsButton } from "../../styles/settingsButton.styled";
+import * as P from "../../styles/settingsPanel.styled";
+import * as S from "../../styles/settingsSpec.styled";
 import { toHex } from "@/shared/utils/bytes.util";
 import { ArrowLeft, KeyRound } from "lucide-react";
 import { useCallback } from "react";

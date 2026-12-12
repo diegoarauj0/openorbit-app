@@ -15,10 +15,10 @@ class PairKeyService {
     };
   }
 
-  public async descriptionBytes(privateKey: Uint8Array, data: Uint8Array, enc: Uint8Array): Promise<Uint8Array> {
+  public async decryptBytes(privateKey: Uint8Array, data: Uint8Array, enc: Uint8Array): Promise<Uint8Array> {
     const recipient = await cipherSuite.createRecipientContext({
       recipientKey: await cipherSuite.kem.deserializePrivateKey(privateKey),
-      enc: enc,
+      enc,
     });
 
     return new Uint8Array(await recipient.open(data));

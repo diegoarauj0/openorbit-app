@@ -2,7 +2,7 @@ import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.cont
 import { formatConnectedAt, formatPublicKeyPreview } from "../../utils/peer.util";
 import type { PeerType } from "../../types/peer.type";
 import { ChevronRight, UserRound } from "lucide-react";
-import * as S from "./peerItem.component.style";
+import * as S from "./peerItem.component.styled";
 import { toHex } from "@/shared/utils/bytes.util";
 
 interface InterfacePeerItemProps {

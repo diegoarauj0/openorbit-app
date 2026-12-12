@@ -6,6 +6,27 @@ import { fromHex, toHex } from "@/shared/utils/bytes.util";
 
 const PEER_PAIR_KEY_STORAGE_NAME = "peerPairKey";
 
+function parsePairKey(pairKeyInString: string): InterfacePeerPairKey {
+  if (typeof pairKeyInString !== "string" || pairKeyInString.trim().length === 0) {
+    throw new Error("Pair key must be a non-empty string.");
+  }
+
+  const parts = pairKeyInString.split(":");
+  if (parts.length !== 2) {
+    throw new Error("Pair key must be in the format '<publicKeyHex>:<privateKeyHex>'.");
+  }
+
+  const [publicKeyHex, privateKeyHex] = parts;
+  if (!publicKeyHex || !privateKeyHex) {
+    throw new Error("Pair key must contain both public and private key values.");
+  }
+
+  return {
+    publicKey: fromHex(publicKeyHex),
+    privateKey: fromHex(privateKeyHex),
+  };
+}
+
 export function PeerPairKeyProvider({ children }: PropsWithChildren) {
   const [peerPairKey, setPeerPairKey] = useState<InterfacePeerPairKey | null>(() =>
     pairKeyStorageService.get(PEER_PAIR_KEY_STORAGE_NAME),
@@ -17,8 +38,7 @@ export function PeerPairKeyProvider({ children }: PropsWithChildren) {
   }, [peerPairKey]);
 
   const importPairKey = useCallback((pairKeyInString: string) => {
-    const [publicKey, privateKey] = pairKeyInString.split(":");
-    const pairKey = { privateKey: fromHex(privateKey), publicKey: fromHex(publicKey) };
+    const pairKey = parsePairKey(pairKeyInString);
 
     pairKeyStorageService.save(PEER_PAIR_KEY_STORAGE_NAME, pairKey);
     setPeerPairKey(pairKey);
@@ -38,7 +58,7 @@ export function PeerPairKeyProvider({ children }: PropsWithChildren) {
 
   return (
     <PeerPairKeyContext.Provider
-      value={{ peerPairKey: peerPairKey, exportPairKey, generateRandomPairKey, importPairKey, deletePairKey }}
+      value={{ peerPairKey, exportPairKey, generateRandomPairKey, importPairKey, deletePairKey }}
     >
       {children}
     </PeerPairKeyContext.Provider>

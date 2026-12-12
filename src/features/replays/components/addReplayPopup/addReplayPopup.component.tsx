@@ -1,12 +1,12 @@
 import { addReplayValidator, type AddReplayFormType } from "../../validators/addReplay.validator";
-import { PrimaryButton, SecondaryButton } from "@/shared/styles/buttons.styles";
+import { PrimaryButton, SecondaryButton } from "@/shared/styles/buttons.styled";
 import { notificationService } from "@/shared/services/notification.service";
 import { PopupComponent } from "@/shared/components/popup/popup.component";
-import { useReplayManager } from "../../contexts/replayManager.context";
+import { useReplayManagerContext } from "../../contexts/replayManager.context";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Input } from "@/shared/styles/inputs.styles";
+import { Input } from "@/shared/styles/inputs.styled";
 import { useCallback, useEffect } from "react";
-import * as S from "./addReplayPopup.style";
+import * as S from "./addReplayPopup.component.styled";
 import { useForm } from "react-hook-form";
 
 interface InterfaceAddReplayPopupProps {
@@ -15,7 +15,7 @@ interface InterfaceAddReplayPopupProps {
 }
 
 export function AddReplayPopupComponent({ isOpen, onClose }: InterfaceAddReplayPopupProps) {
-  const replayManager = useReplayManager();
+  const { addReplay, hasReplay, replays } = useReplayManagerContext();
 
   const form = useForm<AddReplayFormType>({
     resolver: zodResolver(addReplayValidator),
@@ -34,16 +34,16 @@ export function AddReplayPopupComponent({ isOpen, onClose }: InterfaceAddReplayP
   }, [reset, onClose]);
 
   const handleAddReplaySubmit = handleSubmit(async (values) => {
-    if (replayManager.has(values.name)) {
+    if (hasReplay(values.name)) {
       return setError("name", { message: "Ja existe um replay com esse nome." });
     }
 
-    if (replayManager.replays.some((replay) => replay.url === values.url)) {
+    if (replays.some((replay) => replay.url === values.url)) {
       return setError("url", { message: "Ja existe um replay com essa url." });
     }
 
     try {
-      await replayManager.add({ url: values.url, id: values.name });
+      await addReplay({ url: values.url, id: values.name });
       notificationService.success(`Replay "${values.name}" adicionado.`);
 
       handleClose();

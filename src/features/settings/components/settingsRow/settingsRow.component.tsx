@@ -1,4 +1,4 @@
-import * as S from "./settingsRow.component.style";
+import * as S from "./settingsRow.component.styled";
 import type { PropsWithChildren } from "react";
 
 export interface InterfaceSettingsRowProps extends PropsWithChildren {

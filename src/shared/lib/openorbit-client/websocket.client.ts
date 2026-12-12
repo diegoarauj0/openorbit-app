@@ -20,4 +20,8 @@ export class WebSocketClient {
     if (this.webSocket === null) throw new Error("WebSocket is null.");
     return this.webSocket;
   }
+
+  public getWebSocketOrNull(): WebSocket | null {
+    return this.webSocket;
+  }
 }

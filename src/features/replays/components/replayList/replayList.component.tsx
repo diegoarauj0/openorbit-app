@@ -1,10 +1,9 @@
-import { useReplayManager } from "../../contexts/replayManager.context";
+import { useReplayManagerContext } from "../../contexts/replayManager.context";
 import { ReplayItemComponent } from "../replayItem/replayItem.component";
-import * as S from "./replayList.component.style";
-
+import * as S from "./replayList.component.styled";
 
 export function ReplayListComponent() {
-  const { replays } = useReplayManager();
+  const { replays } = useReplayManagerContext();
 
   if (replays.length === 0) {
     return <S.EmptyState>Nenhum replay adicionado. Use o botão acima para conectar uma nova instância.</S.EmptyState>;

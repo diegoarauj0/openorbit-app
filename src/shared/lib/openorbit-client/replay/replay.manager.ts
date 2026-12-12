@@ -2,10 +2,7 @@ import { ReplayConnection } from "./replay.connection.js";
 import { ReplayAuth } from "./replay.auth.js";
 import * as types from "./replay.type.js";
 
-export interface KeyPair {
-  privateKey: string;
-  publicKey: string;
-}
+export type { KeyPair, ReplayManagerEvent, ReplayManagerListener } from "./replay.type.js";
 
 export interface ReplayEntry {
   readonly connection: ReplayConnection;
@@ -14,35 +11,27 @@ export interface ReplayEntry {
   readonly id: string;
 }
 
-export interface ReplaySnapshot {
-  readonly id: string;
-  readonly url: string;
-  readonly connectionStatus: types.ConnectionStatusType;
-  readonly authenticateStatus: types.AuthenticateStatusType;
-}
+export type ReplaySnapshot = Readonly<types.InterfaceReplaySnapshot>;
 
-export interface InternalEntry extends ReplayEntry {
+interface InternalEntry extends ReplayEntry {
   snapshot: ReplaySnapshot;
   authPromise: Promise<void> | null;
   cleanups: Array<() => void>;
   removed: boolean;
 }
 
-export type ReplayManagerEvent = "added" | "removed";
-export type ReplayManagerListener = (event: ReplayManagerEvent, replayId: string) => void;
-
 const EMPTY_SNAPSHOT: readonly ReplaySnapshot[] = Object.freeze([]);
 
-export class ReplayManager {
-  private readonly eventListeners = new Set<ReplayManagerListener>();
+class ReplayManager {
+  private readonly eventListeners = new Set<types.ReplayManagerListener>();
   private readonly storeListeners = new Set<types.CallbackType>();
 
   private readonly replays = new Map<string, InternalEntry>();
 
   private snapshot: readonly ReplaySnapshot[] = EMPTY_SNAPSHOT;
-  private keyPair: KeyPair | null = null;
+  private keyPair: types.KeyPair | null = null;
 
-  constructor(keyPair: KeyPair | null) {
+  constructor(keyPair: types.KeyPair | null = null) {
     this.keyPair = keyPair;
   }
 
@@ -73,36 +62,29 @@ export class ReplayManager {
     return [...this.replays.values()];
   }
 
-  public onChange(callback: ReplayManagerListener): types.CallbackType {
+  public onChange(callback: types.ReplayManagerListener): types.CallbackType {
     this.eventListeners.add(callback);
     return () => this.eventListeners.delete(callback);
   }
 
-  public async create({ id, url }: { id: string; url: string }): Promise<ReplayEntry> {
+  public create({ id, url }: { id: string; url: string }): ReplayEntry {
     if (this.replays.has(id)) {
       throw new Error(`Replay "${id}" already exists.`);
     }
 
-    if (Array.from(this.replays.values()).filter((replay) => replay.url === url)[0] !== undefined) {
+    if ([...this.replays.values()].some((replay) => replay.url === url)) {
       throw new Error(`Replay "${url}" already exists.`);
     }
 
     const connection = new ReplayConnection(url, id);
     const auth = new ReplayAuth(connection);
 
-    const snapshot = {
-      connectionStatus: connection.connectionStatus,
-      authenticateStatus: auth.authenticateStatus,
-      url,
-      id,
-    };
-
     const entry: InternalEntry = {
+      snapshot: this.buildSnapshot(id, url, connection, auth),
       authPromise: null,
       removed: false,
       cleanups: [],
       connection,
-      snapshot,
       auth,
       url,
       id,
@@ -110,18 +92,17 @@ export class ReplayManager {
 
     this.replays.set(id, entry);
 
-    entry.cleanups.push(connection.onChangeConnectionStatus(() => this.refresh(entry)));
-    entry.cleanups.push(auth.onChangeAuthenticateStatus(() => this.refresh(entry)));
+    entry.cleanups.push(
+      connection.onChangeConnectionStatus(() => this.refresh(entry)),
+      auth.onChangeAuthenticateStatus(() => this.refresh(entry)),
 
-    entry.cleanups.push(connection.onConnect(() => void this.authenticate(id)));
+      connection.onConnect(() => void this.authenticate(id)),
+      connection.onDisconnect(() => this.teardown(entry, { sendLogout: false })),
+    );
 
     this.rebuildSnapshot();
     this.emit("added", id);
     this.notify();
-
-    if (!entry.removed && entry.connection.connectionStatus === "connected") {
-      await this.authenticate(id);
-    }
 
     return entry;
   }
@@ -148,19 +129,17 @@ export class ReplayManager {
     [...this.replays.keys()].forEach((id) => this.delete(id));
   }
 
-  public loadKeyPair(keys: KeyPair): void {
-    this.keyPair = keys;
+  public loadKeyPair(keys: types.KeyPair): Promise<void> {
+    return this.updateKeyPair(keys);
   }
 
-  public async updateKeyPair(keys: KeyPair): Promise<void> {
-    const entries = [...this.replays.values()];
-
-    await Promise.all(entries.map((entry) => entry.authPromise?.catch(() => undefined)));
+  public async updateKeyPair(keys: types.KeyPair): Promise<void> {
+    await Promise.all([...this.replays.values()].map((entry) => entry.authPromise?.catch(() => undefined)));
 
     this.keyPair = keys;
 
     await Promise.all(
-      entries.map(async (entry) => {
+      [...this.replays.values()].map(async (entry) => {
         if (entry.removed || entry.connection.connectionStatus !== "connected") return;
 
         if (entry.auth.authenticateStatus === "authenticated") {
@@ -180,9 +159,16 @@ export class ReplayManager {
 
     const run = async (): Promise<void> => {
       const keyPair = this.keyPair;
-      if (!keyPair) return;
+
+      if (!keyPair) {
+        return entry.auth.reset();
+      }
 
       await entry.auth.authenticate(keyPair);
+
+      if (this.keyPair !== keyPair && !entry.removed && entry.connection.connectionStatus === "connected") {
+        entry.auth.logout();
+      }
     };
 
     entry.authPromise = run().finally(() => {
@@ -216,11 +202,21 @@ export class ReplayManager {
       }
     }
 
+    entry.auth.dispose();
     entry.connection.close();
 
     this.rebuildSnapshot();
     this.emit("removed", entry.id);
     this.notify();
+  }
+
+  private buildSnapshot(id: string, url: string, connection: ReplayConnection, auth: ReplayAuth): ReplaySnapshot {
+    return {
+      connectionStatus: connection.connectionStatus,
+      authenticateStatus: auth.authenticateStatus,
+      url,
+      id,
+    };
   }
 
   private refresh(entry: InternalEntry): void {
@@ -244,7 +240,7 @@ export class ReplayManager {
   }
 
   private notify(): void {
-    this.storeListeners.forEach((listener) => {
+    [...this.storeListeners].forEach((listener) => {
       try {
         listener();
       } catch (err) {
@@ -253,8 +249,8 @@ export class ReplayManager {
     });
   }
 
-  private emit(event: ReplayManagerEvent, id: string): void {
-    this.eventListeners.forEach((callback) => {
+  private emit(event: types.ReplayManagerEvent, id: string): void {
+    [...this.eventListeners].forEach((callback) => {
       try {
         callback(event, id);
       } catch (err) {
@@ -263,3 +259,9 @@ export class ReplayManager {
     });
   }
 }
+
+export type ReplayManagerType = ReplayManager;
+
+export type ReplayProvider = Pick<ReplayManagerType, "list" | "get" | "has" | "onChange">;
+
+export const replayManager = new ReplayManager(null);

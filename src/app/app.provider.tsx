@@ -1,4 +1,4 @@
-import { ReplayManagerProvider } from "@/features/replays/providers/replayManger.provider";
+import { ReplayManagerProvider } from "@/features/replays/providers/replayManager.provider";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { PeerPairKeyProvider } from "@/features/auth/providers/peerPairKey.provider";
 import { QueryClientProvider } from "@tanstack/react-query";

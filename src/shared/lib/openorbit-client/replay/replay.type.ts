@@ -1,10 +1,12 @@
-import type { OPEN_ORBIT_CONSTANT } from "./openorbit.constant";
+import type { OPEN_ORBIT_CONSTANT } from "../openorbit.constant.js";
 
 export type AuthenticateStatusType = "authenticating" | "authenticated" | "unauthenticated";
 export type ConnectionStatusType = "connecting" | "connected" | "reconnecting" | "closed";
 export type AsyncCallback<Data = void> = (data: Data) => void | Promise<void>;
 export type CallbackType<Data = void> = (data: Data) => void;
 export type Payload = Record<string, unknown>;
+
+export type EventNameType = (typeof OPEN_ORBIT_CONSTANT.EVENT_NAME)[keyof typeof OPEN_ORBIT_CONSTANT.EVENT_NAME];
 
 export type DisconnectCallbackType = (replay: InterfaceReplay) => void;
 export type ConnectCallbackType = (replay: InterfaceReplay) => void;
@@ -47,8 +49,14 @@ export type ReplayEventCallbackType = CallbackType<{
 }>;
 
 export interface InterfaceSendOptions<T extends Payload> {
-  event: (typeof OPEN_ORBIT_CONSTANT.EVENT_NAME)[keyof typeof OPEN_ORBIT_CONSTANT.EVENT_NAME];
+  event: EventNameType;
   payload?: T;
+}
+
+export interface InterfaceRequestOptions<PayloadType extends Payload> {
+  send: InterfaceSendOptions<PayloadType>;
+  timeout?: number;
+  receive: string;
 }
 
 export interface KeyPair {
@@ -60,16 +68,15 @@ export type ReplayManagerEvent = "added" | "removed";
 export type ReplayManagerListener = (event: ReplayManagerEvent, replayId: string) => void;
 
 export interface InterfaceReplay {
-  onChangeConnectionStatus(callback: CallbackType): CallbackType;
+  readonly connectionStatus: ConnectionStatusType;
 
+  onChangeConnectionStatus(callback: CallbackType): CallbackType;
   onDisconnect(callback: DisconnectCallbackType): CallbackType;
   onConnect(callback: ConnectCallbackType): CallbackType;
 
   send<PayloadType extends Payload>(options: InterfaceSendOptions<PayloadType>): Promise<string>;
   on<Data extends Record<string, unknown>>(props: InterfaceSubscribeOptions<Data>): CallbackType;
-  request<Data extends Record<string, unknown>, PayloadType extends Payload>(options: {
-    send: InterfaceSendOptions<PayloadType>;
-    timeout?: number;
-    receive: string;
-  }): Promise<Data>;
+  request<Data extends Record<string, unknown>, PayloadType extends Payload>(
+    options: InterfaceRequestOptions<PayloadType>,
+  ): Promise<Data>;
 }

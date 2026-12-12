@@ -1,19 +1,21 @@
-import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay.manager";
+import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay/replay.manager";
 import { createContext, useContext } from "react";
 
-export const ReplayManagerContext = createContext<{
-  add: (props: { id: string; url: string }) => Promise<ReplayEntry>;
-  delete: (id: string) => boolean;
-  get: (id: string) => ReplayEntry | undefined;
-  has: (id: string) => boolean;
+export interface InterfaceReplayManagerContextValue {
+  addReplay: (props: { id: string; url: string }) => ReplayEntry;
+  removeReplay: (id: string) => boolean;
+  getReplay: (id: string) => ReplayEntry | undefined;
+  hasReplay: (id: string) => boolean;
   replays: ReplayEntry[];
-} | null>(null);
+}
 
-export function useReplayManager() {
+export const ReplayManagerContext = createContext<InterfaceReplayManagerContextValue | null>(null);
+
+export function useReplayManagerContext(): InterfaceReplayManagerContextValue {
   const context = useContext(ReplayManagerContext);
 
-  if (!context) {
-    throw new Error("useReplayManager must be used within ReplayManagerProvider");
+  if (context === null) {
+    throw new Error("useReplayManagerContext must be used within ReplayManagerProvider.");
   }
 
   return context;

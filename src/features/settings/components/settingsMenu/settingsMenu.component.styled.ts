@@ -1,4 +1,4 @@
-import { Input } from "@/shared/styles/inputs.styles";
+import { Input } from "@/shared/styles/inputs.styled";
 import styled, { css } from "styled-components";
 import { NavLink } from "react-router";
 

@@ -1,6 +1,6 @@
 import { ChevronRight, KeyRound, Search } from "lucide-react";
-import * as P from "../../styles/settingsPanel.style";
-import * as S from "./settingsMenu.component.style";
+import * as P from "../../styles/settingsPanel.styled";
+import * as S from "./settingsMenu.component.styled";
 
 interface InterfaceSettingsMenuProps {
   $outletIsNull?: boolean;

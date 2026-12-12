@@ -1,15 +1,14 @@
 import { PeerDetailsComponent } from "../../components/peerDetails/peerDetails.component";
-import { useReplayManager } from "@/features/replays/contexts/replayManager.context";
+import { useReplayManagerContext } from "@/features/replays/contexts/replayManager.context";
 import { ReplaySelectComponent } from "../../components/replaySelect/replaySelect.component";
 import { PeerListComponent } from "../../components/peerList/peerList.component";
 import { usePeersByReplayQuery } from "../../queries/usePeersByReplay.query";
 import { useCallback, useState } from "react";
 import type { PeerType } from "../../types/peer.type";
-import * as S from "./peers.page.style";
+import * as S from "./peers.page.styled";
 
 export function PeersPage() {
-  const replayManager = useReplayManager();
-  const replays = replayManager.replays;
+  const { replays } = useReplayManagerContext();
 
   const [selectedReplayId, setSelectedReplayId] = useState<string | null>(null);
   const [selectedPeerId, setSelectedPeerId] = useState<string | null>(null);

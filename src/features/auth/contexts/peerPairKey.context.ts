@@ -11,15 +11,17 @@ interface InterfacePeerPairKeyContext {
   importPairKey: (pairKey: string) => void;
   peerPairKey: InterfacePeerPairKey | null;
   exportPairKey: () => string | null;
-  generateRandomPairKey: () => void;
-  deletePairKey: () => void;
+  generateRandomPairKey: () => Promise<void>;
+  deletePairKey: () => Promise<void>;
 }
 
 export const PeerPairKeyContext = createContext<InterfacePeerPairKeyContext | null>(null);
 
-export function usePeerPairKeyContext() {
+export function usePeerPairKeyContext(): InterfacePeerPairKeyContext {
   const context = useContext(PeerPairKeyContext);
-  if (context === null) throw new Error("usePeerPairKeyManager must be used within PeerPairKeyProvider");
+  if (context === null) {
+    throw new Error("usePeerPairKeyContext must be used within PeerPairKeyProvider.");
+  }
 
   return context;
 }

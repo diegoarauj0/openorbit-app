@@ -1,8 +1,8 @@
-import type { AuthenticateStatusType, ConnectionStatusType } from "@/shared/lib/openorbit-client/replay.type";
-import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay.manager";
+import type { AuthenticateStatusType, ConnectionStatusType } from "@/shared/lib/openorbit-client/replay/replay.type";
+import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay/replay.manager";
 import { notificationService } from "@/shared/services/notification.service";
-import { useReplayManager } from "../../contexts/replayManager.context";
-import * as S from "./replayItem.component.style";
+import { useReplayManagerContext } from "../../contexts/replayManager.context";
+import * as S from "./replayItem.component.styled";
 import * as lucide from "lucide-react";
 import { useCallback } from "react";
 
@@ -50,17 +50,17 @@ interface InterfaceReplayItemProps {
 }
 
 export function ReplayItemComponent({ replay }: InterfaceReplayItemProps) {
-  const replayManager = useReplayManager();
+  const { removeReplay } = useReplayManagerContext();
 
   const AuthenticationIcon = authenticateStatusIconMap[replay.auth.authenticateStatus];
   const ConnectionIcon = connectionStatusIconMap[replay.connection.connectionStatus];
 
   const handleRemoveReplay = useCallback(
     (id: string): void => {
-      if (!replayManager.delete(id)) return;
+      if (!removeReplay(id)) return;
       notificationService.success(`Replay "${id}" removido.`);
     },
-    [replayManager],
+    [removeReplay],
   );
 
   return (

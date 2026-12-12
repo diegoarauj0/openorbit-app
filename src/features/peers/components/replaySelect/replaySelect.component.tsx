@@ -1,5 +1,5 @@
-import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay.manager";
-import * as S from "./replaySelect.component.style";
+import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay/replay.manager";
+import * as S from "./replaySelect.component.styled";
 
 interface InterfaceReplaySelectProps {
   onChange: (replayId: string) => void;

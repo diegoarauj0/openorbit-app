@@ -1,26 +1,26 @@
 import { OPEN_ORBIT_CONSTANT } from "@/shared/lib/openorbit-client/openorbit.constant";
-import { useReplayManager } from "@/features/replays/contexts/replayManager.context";
+import { useReplayManagerContext } from "@/features/replays/contexts/replayManager.context";
 import type { FindAllPeersResponseType } from "@/features/peers/types/peer.type";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
 const PEERS_PAGE_SIZE = 10;
 
-export function peerQueryKey(replay: string | null) {
-  return ["replay", replay, "peers"];
+export function getPeerQueryKey(replayId: string | null) {
+  return ["replay", replayId, "peers"] as const;
 }
 
-export function usePeersByReplayQuery(replay: string | null) {
-  const replayManager = useReplayManager();
+export function usePeersByReplayQuery(replayId: string | null) {
+  const { getReplay, hasReplay } = useReplayManagerContext();
 
   return useInfiniteQuery({
-    enabled: replay !== null && replayManager.has(replay),
-    queryKey: peerQueryKey(replay),
+    enabled: replayId !== null && hasReplay(replayId),
+    queryKey: getPeerQueryKey(replayId),
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
-      const replayConnection = replay === null ? undefined : replayManager.get(replay)?.connection;
+      const replayConnection = replayId === null ? undefined : getReplay(replayId)?.connection;
 
       if (replayConnection === undefined) {
-        throw new Error(`Replay "${replay}" not found.`);
+        throw new Error(`Replay "${replayId}" not found.`);
       }
 
       return replayConnection.request<FindAllPeersResponseType, { start: number; limit: number }>({
@@ -31,7 +31,6 @@ export function usePeersByReplayQuery(replay: string | null) {
         receive: OPEN_ORBIT_CONSTANT.EVENT_NAME.ON_FIND_ALL_PEERS,
       });
     },
-
     getNextPageParam: (lastPage) => {
       if (lastPage.peers.length < PEERS_PAGE_SIZE) return undefined;
       return lastPage.start + lastPage.peers.length;

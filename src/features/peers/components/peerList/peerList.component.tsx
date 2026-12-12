@@ -1,7 +1,7 @@
-import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay.manager";
+import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay/replay.manager";
 import { PeerItemComponent } from "../peerItem/peerItem.component";
 import type { PeerType } from "../../types/peer.type";
-import * as S from "./peerList.component.style";
+import * as S from "./peerList.component.styled";
 
 interface InterfacePeerListProps {
   onSelect: (peer: PeerType) => void;

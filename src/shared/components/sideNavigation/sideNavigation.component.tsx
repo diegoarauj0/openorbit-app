@@ -1,7 +1,7 @@
-import * as S from "./sideNavigation.component.style";
+import * as S from "./sideNavigation.component.styled";
 import { useLocation } from "react-router";
 
-export function NavBarComponent() {
+export function SideNavigationComponent() {
   const { pathname } = useLocation();
 
   return (

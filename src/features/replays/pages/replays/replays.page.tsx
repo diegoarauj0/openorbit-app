@@ -1,13 +1,12 @@
 import { AddReplayPopupComponent } from "../../components/addReplayPopup/addReplayPopup.component";
 import { ReplayListComponent } from "../../components/replayList/replayList.component";
-import { useReplayManager } from "../../contexts/replayManager.context";
+import { useReplayManagerContext } from "../../contexts/replayManager.context";
 import * as lucide from "lucide-react";
-import * as S from "./replays.style";
+import * as S from "./replays.page.styled";
 import { useState } from "react";
 
 export function ReplaysPage() {
-  const replayManager = useReplayManager();
-
+  const { replays } = useReplayManagerContext();
   const [isAddPopupOpen, setIsAddPopupOpen] = useState<boolean>(false);
 
   return (
@@ -28,7 +27,7 @@ export function ReplaysPage() {
         <S.SectionHeader>
           <S.SectionTitle>Replicadores</S.SectionTitle>
           <S.SectionBadge>
-            {replayManager.replays.length} {replayManager.replays.length === 1 ? "item" : "itens"}
+            {replays.length} {replays.length === 1 ? "item" : "itens"}
           </S.SectionBadge>
         </S.SectionHeader>
 
