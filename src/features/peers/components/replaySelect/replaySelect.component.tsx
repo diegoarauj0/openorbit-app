@@ -8,6 +8,8 @@ interface InterfaceReplaySelectProps {
 }
 
 export function ReplaySelectComponent({ replays, value, onChange }: InterfaceReplaySelectProps) {
+  const hasReplays = replays.length > 0;
+
   return (
     <S.Field>
       <S.Label htmlFor="peers-replay">Replay de busca</S.Label>
@@ -15,16 +17,16 @@ export function ReplaySelectComponent({ replays, value, onChange }: InterfaceRep
         id="peers-replay"
         value={value ?? ""}
         onChange={(event) => onChange(event.target.value)}
-        disabled={replays.length === 0}
+        disabled={!hasReplays}
       >
-        {replays.length === 0 ? (
-          <S.Option value="">Nenhum replay disponível</S.Option>
-        ) : (
+        {hasReplays ? (
           replays.map((replay) => (
             <S.Option key={replay.id} value={replay.id}>
               {replay.id}
             </S.Option>
           ))
+        ) : (
+          <S.Option value="">Nenhum replay disponível</S.Option>
         )}
       </S.Select>
     </S.Field>

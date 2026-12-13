@@ -1,7 +1,7 @@
 export type PeerType = {
-  id: string;
-  publicKey?: string;
   connectedAt: string;
+  publicKey: string;
+  id: string;
 };
 
 export type FindAllPeersResponseType = {

@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 export const Field = styled.div`
   display: flex;
@@ -6,7 +6,6 @@ export const Field = styled.div`
   flex-direction: column;
   gap: 6px;
 
-  min-width: 0;
 `;
 
 export const Label = styled.label`

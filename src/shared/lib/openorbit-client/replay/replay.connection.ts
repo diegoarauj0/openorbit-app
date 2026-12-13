@@ -75,7 +75,7 @@ export class ReplayConnection implements types.InterfaceReplay {
   public on<Data extends Record<string, unknown>>(props: types.InterfaceSubscribeOptions<Data>): types.CallbackType {
     const { callback, event } = props;
 
-    const handler: types.ReplayEventCallbackType = ({ data, event, requestId }) => {
+    const handler: types.ReplayEventCallbackType = ({ data, requestId }) => {
       void Promise.resolve(callback({ event, replay: this.id, requestId, data: data as Data })).catch((err) => {
         console.error(err);
       });
@@ -190,15 +190,11 @@ export class ReplayConnection implements types.InterfaceReplay {
   }
 
   private connect(): void {
-    console.log(`connect to replay ${this.webSocketClient.url.host}`);
-
     this.setStatus("connecting");
     this.resetSocket();
   }
 
   private reconnect(): void {
-    console.log(`reconnect to replay ${this.webSocketClient.url.host} ${this.attempts}/${MAX_ATTEMPTS}`);
-
     this.setStatus("reconnecting");
     this.resetSocket();
   }

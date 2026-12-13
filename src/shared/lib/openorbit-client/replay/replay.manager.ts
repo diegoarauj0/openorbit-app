@@ -1,6 +1,6 @@
 import { ReplayConnection } from "./replay.connection.js";
 import { ReplayAuth } from "./replay.auth.js";
-import * as types from "./replay.type.js";
+import type * as types from "./replay.type.js";
 
 export type { KeyPair, ReplayManagerEvent, ReplayManagerListener } from "./replay.type.js";
 
@@ -127,10 +127,6 @@ class ReplayManager {
 
   public destroy(): void {
     [...this.replays.keys()].forEach((id) => this.delete(id));
-  }
-
-  public loadKeyPair(keys: types.KeyPair): Promise<void> {
-    return this.updateKeyPair(keys);
   }
 
   public async updateKeyPair(keys: types.KeyPair): Promise<void> {

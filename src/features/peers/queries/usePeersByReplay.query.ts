@@ -5,7 +5,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 
 const PEERS_PAGE_SIZE = 10;
 
-export function getPeerQueryKey(replayId: string | null) {
+export function getPeersByReplayQueryKey(replayId: string | null) {
   return ["replay", replayId, "peers"] as const;
 }
 
@@ -14,7 +14,7 @@ export function usePeersByReplayQuery(replayId: string | null) {
 
   return useInfiniteQuery({
     enabled: replayId !== null && hasReplay(replayId),
-    queryKey: getPeerQueryKey(replayId),
+    queryKey: getPeersByReplayQueryKey(replayId),
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
       const replayConnection = replayId === null ? undefined : getReplay(replayId)?.connection;

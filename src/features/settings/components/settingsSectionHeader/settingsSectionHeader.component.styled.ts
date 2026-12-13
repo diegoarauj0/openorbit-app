@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 export const SettingsSectionHeader = styled.header`
   display: flex;

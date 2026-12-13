@@ -1,43 +1,28 @@
-import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay/replay.manager";
+import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
 import { PeerItemComponent } from "../peerItem/peerItem.component";
 import type { PeerType } from "../../types/peer.type";
+import { toHex } from "@/shared/utils/bytes.util";
 import * as S from "./peerList.component.styled";
+import { useMemo, type ReactNode } from "react";
 
 interface InterfacePeerListProps {
   onSelect: (peer: PeerType) => void;
+  storedPeerPublicKeys: ReadonlySet<string>;
   selectedPeerId: string | null;
-  replays: ReplayEntry[];
-  isPending: boolean;
-  refetch: () => void;
+  footer?: ReactNode;
   peers: PeerType[];
-  isError: boolean;
 }
 
-export function PeerListComponent(props: InterfacePeerListProps) {
-  const { peers, selectedPeerId, onSelect, replays, isError, isPending, refetch } = props;
+export function PeerListComponent({
+  peers,
+  selectedPeerId,
+  storedPeerPublicKeys,
+  footer,
+  onSelect,
+}: InterfacePeerListProps) {
+  const { peerPairKey } = usePeerPairKeyContext();
 
-  if (replays.length === 0) {
-    return <S.EmptyState>Nenhum replay adicionado. Adicione um replay para consultar os peers.</S.EmptyState>;
-  }
-
-  if (isPending) {
-    return <S.EmptyState>Buscando peers do replay...</S.EmptyState>;
-  }
-
-  if (isError) {
-    return (
-      <S.EmptyState>
-        Não foi possível buscar os peers deste replay.
-        <S.RetryButton type="button" onClick={() => void refetch()}>
-          Tentar novamente
-        </S.RetryButton>
-      </S.EmptyState>
-    );
-  }
-
-  if (peers.length === 0) {
-    return <S.EmptyState>Nenhum peer encontrado neste replay.</S.EmptyState>;
-  }
+  const ownPublicKey = useMemo(() => (peerPairKey?.publicKey ? toHex(peerPairKey.publicKey) : null), [peerPairKey]);
 
   return (
     <S.PeerList>
@@ -48,11 +33,24 @@ export function PeerListComponent(props: InterfacePeerListProps) {
         </S.Badge>
       </S.PeerListHeader>
 
-      <S.List>
-        {peers.map((peer) => (
-          <PeerItemComponent key={peer.id} peer={peer} isSelected={peer.id === selectedPeerId} onSelect={onSelect} />
-        ))}
-      </S.List>
+      {peers.length === 0 ? (
+        <S.EmptyList>Nenhum peer conectado a este replay no momento.</S.EmptyList>
+      ) : (
+        <S.List>
+          {peers.map((peer) => (
+            <PeerItemComponent
+              key={peer.id}
+              peer={peer}
+              isSelected={peer.id === selectedPeerId}
+              isOwnPeer={ownPublicKey !== null && peer.publicKey === ownPublicKey}
+              isStored={storedPeerPublicKeys.has(peer.publicKey)}
+              onSelect={onSelect}
+            />
+          ))}
+        </S.List>
+      )}
+
+      {footer}
     </S.PeerList>
   );
 }

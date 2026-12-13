@@ -60,11 +60,3 @@ export const theme = {
     glowStrong: "0 0 24px rgba(242, 169, 59, 0.38)",
   },
 } as const;
-
-import "styled-components";
-
-type ThemeType = typeof theme;
-
-declare module "styled-components" {
-  export interface DefaultTheme extends ThemeType {}
-}

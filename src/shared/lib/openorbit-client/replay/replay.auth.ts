@@ -1,7 +1,7 @@
 import { pairKeyService } from "@/shared/services/pairKey.service.js";
 import { OPEN_ORBIT_CONSTANT } from "../openorbit.constant.js";
 import { fromHex, toHex } from "@/shared/utils/bytes.util.js";
-import * as types from "./replay.type.js";
+import type * as types from "./replay.type.js";
 
 export class ReplayAuth {
   private readonly replayService: types.InterfaceReplay;
@@ -9,20 +9,20 @@ export class ReplayAuth {
   private readonly authenticateStatusListeners = new Set<types.CallbackType>();
   private readonly unsubscribeConnection: types.CallbackType;
 
-  private _authenticateStatus: types.AuthenticateStatusType = "authenticating";
+  private authenticateStatusState: types.AuthenticateStatusType = "authenticating";
 
   constructor(replay: types.InterfaceReplay) {
     this.replayService = replay;
 
     this.unsubscribeConnection = replay.onChangeConnectionStatus(() => {
-      if (replay.connectionStatus !== "connected" && this._authenticateStatus === "authenticated") {
+      if (replay.connectionStatus !== "connected" && this.authenticateStatusState === "authenticated") {
         this.setStatus("unauthenticated");
       }
     });
   }
 
   public get authenticateStatus(): types.AuthenticateStatusType {
-    return this._authenticateStatus;
+    return this.authenticateStatusState;
   }
 
   public onChangeAuthenticateStatus(callback: types.CallbackType): types.CallbackType {
@@ -75,9 +75,9 @@ export class ReplayAuth {
   }
 
   private setStatus(status: types.AuthenticateStatusType): void {
-    if (this._authenticateStatus === status) return;
+    if (this.authenticateStatusState === status) return;
 
-    this._authenticateStatus = status;
+    this.authenticateStatusState = status;
     [...this.authenticateStatusListeners].forEach((callback) => callback());
   }
 }

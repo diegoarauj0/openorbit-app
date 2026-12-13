@@ -10,8 +10,11 @@
     "npm:@types/react-dom@^19.3.0": "19.3.0_@types+react@19.3.0",
     "npm:@types/react@^19.3.0": "19.3.0",
     "npm:@vitejs/plugin-react@^6.1.2": "6.3.0_vite@8.3.8_@types+node@24.19.2",
+    "npm:idb@^8.0.4": "8.0.4",
     "npm:lucide-react@^1.74.0": "1.74.0_@types+react@19.3.0_react@19.3.1",
+    "npm:oxlint@*": "1.94.0",
     "npm:oxlint@^1.90.0": "1.94.0",
+    "npm:prettier@*": "3.10.2",
     "npm:prettier@^3.10.2": "3.10.2",
     "npm:react-dom@^19.3.1": "19.3.1_react@19.3.1",
     "npm:react-hook-form@^7.93.0": "7.93.0_@types+react@19.3.0_react@19.3.1",
@@ -19,7 +22,9 @@
     "npm:react-toastify@^11.2.0": "11.2.0_react@19.3.1_react-dom@19.3.1",
     "npm:react@^19.3.1": "19.3.1",
     "npm:styled-components@^6.7.0": "6.7.0_react@19.3.1_react-dom@19.3.1",
+    "npm:typescript@*": "7.0.2",
     "npm:typescript@~7.0.2": "7.0.2",
+    "npm:vite@*": "8.3.8_@types+node@24.19.2",
     "npm:vite@^8.3.6": "8.3.8_@types+node@24.19.2",
     "npm:zod@^4.6.7": "4.6.7"
   },
@@ -649,6 +654,9 @@
       "os": ["darwin"],
       "scripts": true
     },
+    "idb@8.0.4": {
+      "integrity": "sha512-jd0ITCrN+Zah4J7R/Z2jnR3W7A4BXDAjmo62MwWuSjxCiueUAf7X5rbodEdidWzeknwXHmLpdZkoiiCppNi30Q=="
+    },
     "lightningcss-android-arm64@1.33.0": {
       "integrity": "sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==",
       "os": ["android"],
@@ -994,6 +1002,7 @@
         "npm:@types/react-dom@^19.3.0",
         "npm:@types/react@^19.3.0",
         "npm:@vitejs/plugin-react@^6.1.2",
+        "npm:idb@^8.0.4",
         "npm:lucide-react@^1.74.0",
         "npm:oxlint@^1.90.0",
         "npm:prettier@^3.10.2",

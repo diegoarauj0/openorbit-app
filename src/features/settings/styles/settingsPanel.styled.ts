@@ -1,5 +1,5 @@
 import { NavLink } from "react-router";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 export const RowAvatar = styled.div`
   display: flex;

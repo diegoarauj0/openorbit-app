@@ -1,8 +1,12 @@
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 export const Details = styled.section`
   display: flex;
+  flex: 1;
   flex-direction: column;
+
+  min-width: 0;
+  min-height: 0;
 
   border: 2px solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radii.small};
@@ -14,6 +18,7 @@ export const DetailsHeader = styled.header`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
   gap: 12px;
 
   padding: 14px 18px;
@@ -95,10 +100,14 @@ export const DetailsBadge = styled.span`
 
 export const DetailsBody = styled.div`
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 16px;
 
+  min-height: 0;
   padding: 18px;
+
+  overflow-y: auto;
 `;
 
 export const Field = styled.div`
@@ -166,6 +175,7 @@ export const ReplayUrl = styled.span`
 
 export const Actions = styled.div`
   display: flex;
+  flex-shrink: 0;
 
   padding: 0 18px 18px;
 `;
@@ -198,13 +208,19 @@ export const AddButton = styled.button`
     border-color 0.15s ease,
     box-shadow 0.15s ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: ${({ theme }) => theme.colors.accent.active};
     box-shadow: 0 0 16px ${({ theme }) => theme.colors.accent.glowSoft};
   }
 
-  &:active {
+  &:active:not(:disabled) {
     background: ${({ theme }) => theme.colors.accent.muted};
+  }
+
+  &:disabled {
+    opacity: 0.55;
+
+    cursor: not-allowed;
   }
 
   &:focus-visible {

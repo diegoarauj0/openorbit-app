@@ -6,8 +6,8 @@ export class PeerRoutingService {
   private readonly cache: Map<string, Set<string>> = new Map();
   private readonly replayManager: ReplayProvider;
 
-  constructor(replayManager: ReplayProvider) {
-    this.replayManager = replayManager;
+  constructor(replayProvider: ReplayProvider) {
+    this.replayManager = replayProvider;
 
     this.replayManager.onChange((event, replayId) => {
       if (event === "removed") this.forgetReplay(replayId);

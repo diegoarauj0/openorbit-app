@@ -4,6 +4,8 @@ import { fromHex, toHex } from "@/shared/utils/bytes.util.js";
 
 const MAX_SEEN_MESSAGES = 500;
 
+const noop = (): void => {};
+
 // Application-level event name carried inside the encrypted/encoded content.
 export type PeerMessageEventType = string;
 
@@ -57,8 +59,8 @@ export type PeerMessageHandler<PayloadType = unknown> = (message: {
 export class PeerMessageService {
   private readonly replayManager: ReplayProvider;
 
-  constructor(replayManager: ReplayProvider) {
-    this.replayManager = replayManager;
+  constructor(replayProvider: ReplayProvider) {
+    this.replayManager = replayProvider;
   }
 
   public async send<PayloadType = unknown>(props: InterfaceSendToPeer<PayloadType>): Promise<string> {
@@ -168,7 +170,7 @@ export class PeerMessageService {
     } = props;
 
     return new Promise<ResponseType>((resolve, reject) => {
-      let unsubscribe: () => void = () => {};
+      let unsubscribe: () => void = noop;
 
       const finish = (settle: () => void): void => {
         clearTimeout(timer);

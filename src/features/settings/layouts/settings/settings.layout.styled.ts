@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 export const SettingsLayout = styled.main<{ $outletIsNull: boolean }>`
   display: grid;

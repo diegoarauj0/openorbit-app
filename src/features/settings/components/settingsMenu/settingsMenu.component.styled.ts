@@ -1,5 +1,5 @@
 import { Input } from "@/shared/styles/inputs.styled";
-import styled, { css } from "styled-components";
+import { styled, css } from "styled-components";
 import { NavLink } from "react-router";
 
 export const MenuPane = styled.section<{ $outletIsNull: boolean }>`

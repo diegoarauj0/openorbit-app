@@ -2,14 +2,23 @@ import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay/replay.ma
 import type { PeerType } from "../../types/peer.type";
 import { ArrowLeft, Plus } from "lucide-react";
 import * as S from "./peerDetails.component.styled";
+import { useAddStoredPeerMutation } from "../../mutations/useAddStoredPeer.mutation";
 
 interface InterfacePeerDetailsProps {
   replay: ReplayEntry;
-  peer: PeerType;
   onBack: () => void;
+  peer: PeerType;
 }
 
 export function PeerDetailsComponent({ peer, replay, onBack }: InterfacePeerDetailsProps) {
+  const { mutate, isPending } = useAddStoredPeerMutation();
+
+  const handleAddStoredPeer = () => {
+    if (!peer.publicKey || isPending) return;
+
+    mutate({ id: peer.id, name: peer.publicKey, publicKey: peer.publicKey, contact: true }, { onSuccess: onBack });
+  };
+
   return (
     <S.Details aria-label="Detalhes do peer selecionado">
       <S.DetailsHeader>
@@ -40,7 +49,12 @@ export function PeerDetailsComponent({ peer, replay, onBack }: InterfacePeerDeta
       </S.DetailsBody>
 
       <S.Actions>
-        <S.AddButton type="button" title="Funcionalidade em breve">
+        <S.AddButton
+          type="button"
+          title="Adicionar novo peer"
+          disabled={isPending || !peer.publicKey}
+          onClick={handleAddStoredPeer}
+        >
           <Plus size={16} />
           Adicionar usuário
         </S.AddButton>

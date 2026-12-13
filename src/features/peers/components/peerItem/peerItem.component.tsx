@@ -1,27 +1,31 @@
-import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
 import { formatConnectedAt, formatPublicKeyPreview } from "../../utils/peer.util";
 import type { PeerType } from "../../types/peer.type";
 import { ChevronRight, UserRound } from "lucide-react";
 import * as S from "./peerItem.component.styled";
-import { toHex } from "@/shared/utils/bytes.util";
 
 interface InterfacePeerItemProps {
   onSelect: (peer: PeerType) => void;
   isSelected: boolean;
+  isOwnPeer: boolean;
+  isStored: boolean;
   peer: PeerType;
 }
 
-export function PeerItemComponent({ peer, isSelected, onSelect }: InterfacePeerItemProps) {
-  const { peerPairKey } = usePeerPairKeyContext();
+function getDisabledTitle(isOwnPeer: boolean, isStored: boolean): string | undefined {
+  if (isOwnPeer) return "Este peer é você e não pode ser selecionado.";
+  if (isStored) return "Este peer já está salvo e não pode ser selecionado.";
+  return undefined;
+}
 
-  const isOwnPeer = peerPairKey?.publicKey ? toHex(peerPairKey?.publicKey) === peer.publicKey : false;
+export function PeerItemComponent({ peer, isSelected, isOwnPeer, isStored, onSelect }: InterfacePeerItemProps) {
+  const disabledTitle = getDisabledTitle(isOwnPeer, isStored);
 
   return (
     <S.ItemButton
       type="button"
       $isSelected={isSelected}
-      disabled={isOwnPeer}
-      title={isOwnPeer ? "Este peer é você e não pode ser selecionado." : undefined}
+      disabled={isOwnPeer || isStored}
+      title={disabledTitle}
       aria-pressed={isSelected}
       onClick={() => onSelect(peer)}
     >

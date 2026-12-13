@@ -30,7 +30,7 @@ export function ReplayManagerProvider({ children }: PropsWithChildren) {
     replayManager.getServerSnapshot,
   );
 
-  const previousKeyPairRef = useRef<typeof keyPair>(keyPair);
+  const previousKeyPairRef = useRef<typeof keyPair>(null);
 
   useEffect(() => {
     const previousKeyPair = previousKeyPairRef.current;
