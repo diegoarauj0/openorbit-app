@@ -25,10 +25,10 @@ export function usePeersByReplayQuery(replayId: string | null) {
 
       return replayConnection.request<FindAllPeersResponseType, { start: number; limit: number }>({
         send: {
-          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.FIND_ALL_PEERS,
+          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_LIST,
           payload: { start: pageParam, limit: PEERS_PAGE_SIZE },
         },
-        receive: OPEN_ORBIT_CONSTANT.EVENT_NAME.ON_FIND_ALL_PEERS,
+        receive: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_LIST_RESULT,
       });
     },
     getNextPageParam: (lastPage) => {

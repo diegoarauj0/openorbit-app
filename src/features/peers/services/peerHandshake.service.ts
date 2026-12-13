@@ -44,14 +44,14 @@ class PeerHandshakeService {
 
   public initialize(): void {
     this.peerMessageService.on({
-      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_REQUEST,
+      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_REQUEST,
       handler: ({ from, messageId, replay }) => {
         this.onPeerRequest(from, replay, messageId);
       },
     });
 
     this.peerMessageService.on({
-      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_RESPONSE,
+      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_RESPONSE,
       handler: ({ from, messageId, payload }) => {
         if (messageId === undefined) return;
         if (typeof (payload as { accepted: boolean }).accepted !== "boolean") return;
@@ -60,7 +60,7 @@ class PeerHandshakeService {
     });
 
     this.peerMessageService.on({
-      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.KEY_EXCHANGE,
+      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_KEY_EXCHANGE,
       handler: ({ from, messageId, payload }) => {
         if (messageId === undefined) return;
         if (typeof (payload as { symmetricKey: string }).symmetricKey !== "string") return;
@@ -69,7 +69,7 @@ class PeerHandshakeService {
     });
 
     this.peerMessageService.on({
-      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.KEY_EXCHANGE_CONFIRMED,
+      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_KEY_EXCHANGE_CONFIRMED,
       handler: ({ from, messageId }) => {
         if (messageId === undefined) return;
         this.onKeyExchangeConfirmed(from, messageId);
@@ -135,7 +135,7 @@ class PeerHandshakeService {
         to: from,
         messageId,
         content: {
-          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.KEY_EXCHANGE,
+          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_KEY_EXCHANGE,
           payload: { symmetricKey },
         },
       });
@@ -165,7 +165,7 @@ class PeerHandshakeService {
         to: from,
         messageId,
         content: {
-          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.KEY_EXCHANGE_CONFIRMED,
+          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_KEY_EXCHANGE_CONFIRMED,
           payload: {},
         },
       });
@@ -259,7 +259,7 @@ class PeerHandshakeService {
         to: peerId,
         messageId,
         content: {
-          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_REQUEST,
+          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_REQUEST,
           payload: {},
         },
       });
@@ -285,7 +285,7 @@ class PeerHandshakeService {
         to: publicKey,
         messageId: handshake.messageId,
         content: {
-          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_RESPONSE,
+          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_RESPONSE,
           payload: { accepted: true },
         },
       });
@@ -307,7 +307,7 @@ class PeerHandshakeService {
       to: publicKey,
       messageId: handshake.messageId,
       content: {
-        event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_RESPONSE,
+        event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_RESPONSE,
         payload: { accepted: false },
       },
     });

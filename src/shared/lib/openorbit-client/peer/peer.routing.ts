@@ -70,10 +70,10 @@ export class PeerRoutingService {
   private async hasPeer(replay: ReplayEntry, publicKey: string): Promise<boolean> {
     const { exist } = await replay.connection.request<InterfaceFindPeerByPublicKeyResponse, { publicKey: string }>({
       send: {
-        event: OPEN_ORBIT_CONSTANT.EVENT_NAME.FIND_PEER_BY_PUBLIC_KEY,
+        event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_LOOKUP,
         payload: { publicKey },
       },
-      receive: OPEN_ORBIT_CONSTANT.EVENT_NAME.ON_FIND_PEER_BY_PUBLIC_KEY,
+      receive: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_LOOKUP_RESULT,
     });
 
     return exist;

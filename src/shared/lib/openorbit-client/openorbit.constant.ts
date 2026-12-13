@@ -1,33 +1,32 @@
 export const OPEN_ORBIT_CONSTANT = {
   EVENT_NAME: {
     //Auth
-    ON_AUTHENTICATE: "push.auth.authenticate",
-    AUTHENTICATE: "reply.auth.authenticate",
-    ON_VERIFY: "push.auth.verify",
-    VERIFY: "reply.auth.verify",
-    LOGOUT: "reply.auth.logout",
+    AUTH_START: "reply.auth.start",
+    AUTH_CHALLENGE: "push.auth.challenge",
+    AUTH_VERIFY: "reply.auth.verify",
+    AUTH_VERIFY_RESULT: "push.auth.verify",
+    AUTH_LOGOUT: "reply.auth.logout",
 
     //Peer
-    FIND_ALL_PEERS: "reply.peer.find_all_peers",
-    ON_FIND_ALL_PEERS: "push.peer.find_all_peers",
-    FIND_PEER_BY_PUBLIC_KEY: "reply.peer.find_peer_by_public_key",
-    ON_FIND_PEER_BY_PUBLIC_KEY: "push.peer.find_peer_by_public_key",
+    PEER_LIST: "reply.peer.list",
+    PEER_LIST_RESULT: "push.peer.list",
+    PEER_LOOKUP: "reply.peer.lookup",
+    PEER_LOOKUP_RESULT: "push.peer.lookup",
 
     //Message
-    SEND_MESSAGE: "reply.message.send",
-    ON_MESSAGE_DELIVERED: "push.message.send.delivered",
-    ON_MESSAGE_RECEIVE: "push.message.send.receive",
+    MESSAGE_SEND: "reply.message.send",
+    MESSAGE_DELIVERED: "push.message.delivered",
+    MESSAGE_RECEIVED: "push.message.received",
 
     //Peer Message
-    PEER_REQUEST: "peer.request",
-    PEER_RESPONSE: "peer.response",
-
-    KEY_EXCHANGE: "peer.key.exchange",
-    KEY_EXCHANGE_CONFIRMED: "peer.key.exchange.confirmed",
+    PEER_CONTACT_REQUEST: "peer.contact.request",
+    PEER_CONTACT_RESPONSE: "peer.contact.response",
+    PEER_CONTACT_KEY_EXCHANGE: "peer.contact.key_exchange",
+    PEER_CONTACT_KEY_EXCHANGE_CONFIRMED: "peer.contact.key_exchange_confirmed",
   },
 
   SYSTEM_EVENT_NAME: {
-    EXCEPTION: "exception",
+    EXCEPTION: "push.exception",
   },
 
   REPLAY: {

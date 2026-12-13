@@ -79,9 +79,9 @@ export class PeerMessageService {
     for (const replay of activeReplays) {
       try {
         await replay.connection.request<InterfacePeerMessageDeliveredData, { to: string; content: string }>({
-          receive: OPEN_ORBIT_CONSTANT.EVENT_NAME.ON_MESSAGE_DELIVERED,
+          receive: OPEN_ORBIT_CONSTANT.EVENT_NAME.MESSAGE_DELIVERED,
           send: {
-            event: OPEN_ORBIT_CONSTANT.EVENT_NAME.SEND_MESSAGE,
+            event: OPEN_ORBIT_CONSTANT.EVENT_NAME.MESSAGE_SEND,
             payload: { to, content: encoded },
           },
           timeout: OPEN_ORBIT_CONSTANT.REPLAY.REQUEST_TIMEOUT_MS,
@@ -112,7 +112,7 @@ export class PeerMessageService {
       subscriptions.set(
         entry.id,
         entry.connection.on<InterfacePeerMessageReceivedData>({
-          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.ON_MESSAGE_RECEIVE,
+          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.MESSAGE_RECEIVED,
           callback: async ({ data, replay }) => {
             try {
               const content = this.decodeContent<PeerIncomingContent<PayloadType>>(data.content);

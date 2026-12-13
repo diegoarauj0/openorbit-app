@@ -35,8 +35,8 @@ export class ReplayAuth {
 
     try {
       const { data, enc } = await this.replayService.request<{ data: string; enc: string }, { publicKey: string }>({
-        send: { event: OPEN_ORBIT_CONSTANT.EVENT_NAME.AUTHENTICATE, payload: { publicKey } },
-        receive: OPEN_ORBIT_CONSTANT.EVENT_NAME.ON_AUTHENTICATE,
+        send: { event: OPEN_ORBIT_CONSTANT.EVENT_NAME.AUTH_START, payload: { publicKey } },
+        receive: OPEN_ORBIT_CONSTANT.EVENT_NAME.AUTH_CHALLENGE,
         timeout: OPEN_ORBIT_CONSTANT.REPLAY.REQUEST_TIMEOUT_MS,
       });
 
@@ -44,8 +44,8 @@ export class ReplayAuth {
       const decryptedInHex = toHex(decrypted);
 
       const { accepted } = await this.replayService.request<{ accepted: boolean }, { decrypted: string }>({
-        send: { event: OPEN_ORBIT_CONSTANT.EVENT_NAME.VERIFY, payload: { decrypted: decryptedInHex } },
-        receive: OPEN_ORBIT_CONSTANT.EVENT_NAME.ON_VERIFY,
+        send: { event: OPEN_ORBIT_CONSTANT.EVENT_NAME.AUTH_VERIFY, payload: { decrypted: decryptedInHex } },
+        receive: OPEN_ORBIT_CONSTANT.EVENT_NAME.AUTH_VERIFY_RESULT,
         timeout: OPEN_ORBIT_CONSTANT.REPLAY.REQUEST_TIMEOUT_MS,
       });
 
@@ -59,7 +59,7 @@ export class ReplayAuth {
 
   public logout(): void {
     if (this.replayService.connectionStatus === "connected") {
-      this.replayService.send({ event: OPEN_ORBIT_CONSTANT.EVENT_NAME.LOGOUT }).catch((err) => console.warn(err));
+      this.replayService.send({ event: OPEN_ORBIT_CONSTANT.EVENT_NAME.AUTH_LOGOUT }).catch((err) => console.warn(err));
     }
 
     this.setStatus("unauthenticated");
