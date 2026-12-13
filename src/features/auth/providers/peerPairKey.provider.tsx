@@ -12,6 +12,7 @@ function parsePairKey(pairKeyInString: string): InterfacePeerPairKey {
   }
 
   const parts = pairKeyInString.split(":");
+  
   if (parts.length !== 2) {
     throw new Error("Pair key must be in the format '<publicKeyHex>:<privateKeyHex>'.");
   }

@@ -1,4 +1,14 @@
+import { NotificationConfirmationComponent } from "@/shared/components/notificationConfirmation/notificationConfirmation.component";
+import { createElement } from "react";
 import { toast } from "react-toastify";
+
+interface InterfaceNotificationConfirmationOptions {
+  onAccept: () => void;
+  onReject?: () => void;
+  acceptLabel?: string;
+  rejectLabel?: string;
+  closeOnAccept?: boolean;
+}
 
 class NotificationService {
   public readonly CLOSE_IN_MS: number = 5000;
@@ -40,6 +50,42 @@ class NotificationService {
     }
 
     return toast.loading(content, { isLoading: true, type: "default", toastId: id }) as string;
+  }
+
+  public confirmation(content: string, options: InterfaceNotificationConfirmationOptions): string {
+    let answered = false;
+
+    return toast(
+      ({ closeToast }) =>
+        createElement(NotificationConfirmationComponent, {
+          message: content,
+          acceptLabel: options.acceptLabel ?? "Aceitar",
+          rejectLabel: options.rejectLabel ?? "Recusar",
+          onAccept: () => {
+            if (answered) return;
+
+            answered = true;
+            if (options.closeOnAccept ?? true) closeToast();
+            options.onAccept();
+          },
+          onReject: () => {
+            if (answered) return;
+
+            answered = true;
+            closeToast();
+            options.onReject?.();
+          },
+        }),
+      {
+        className: "orbit-toast-confirmation",
+        type: "warning",
+        autoClose: false,
+        closeOnClick: false,
+        closeButton: false,
+        draggable: false,
+        hideProgressBar: true,
+      },
+    ) as string;
   }
 
   public close(id: string): void {

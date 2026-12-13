@@ -14,9 +14,16 @@ export const OPEN_ORBIT_CONSTANT = {
     ON_FIND_PEER_BY_PUBLIC_KEY: "push.peer.find_peer_by_public_key",
 
     //Message
-    SEND_MESSAGE: "reply.peer.send_message",
-    ON_MESSAGE_DELIVERED: "push.peer.message_delivered",
-    ON_MESSAGE_RECEIVE: "push.peer.message_receive",
+    SEND_MESSAGE: "reply.message.send",
+    ON_MESSAGE_DELIVERED: "push.message.send.delivered",
+    ON_MESSAGE_RECEIVE: "push.message.send.receive",
+
+    //Peer Message
+    PEER_REQUEST: "peer.request",
+    PEER_RESPONSE: "peer.response",
+
+    KEY_EXCHANGE: "peer.key.exchange",
+    KEY_EXCHANGE_CONFIRMED: "peer.key.exchange.confirmed",
   },
 
   SYSTEM_EVENT_NAME: {

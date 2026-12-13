@@ -113,6 +113,10 @@ export const NotificationStyles = createGlobalStyle`
     }
   }
 
+  .Toastify__toast.orbit-toast-confirmation {
+    padding: 16px 18px 18px;
+  }
+
   .Toastify__toast--info {
     --orbit-toast-accent: ${({ theme }) => theme.colors.semantic.info};
   }

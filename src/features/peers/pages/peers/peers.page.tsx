@@ -2,15 +2,15 @@ import { useReplayManagerContext } from "@/features/replays/contexts/replayManag
 import { PeerDetailsComponent } from "../../components/peerDetails/peerDetails.component";
 import { PeersContentComponent } from "../../components/peersContent/peersContent.component";
 import { ReplaySelectComponent } from "../../components/replaySelect/replaySelect.component";
+import { usePeerStorageContext } from "../../contexts/peerStorage.context";
 import { usePeersByReplayQuery } from "../../queries/usePeersByReplay.query";
-import { useStoredPeersQuery } from "../../queries/useStoredPeers.query";
 import type { PeerType } from "../../types/peer.type";
 import { useMemo, useState } from "react";
 import * as S from "./peers.page.styled";
 
 export function PeersPage() {
   const { replays } = useReplayManagerContext();
-  const { data: storedPeers } = useStoredPeersQuery();
+  const { peers: storedPeers } = usePeerStorageContext();
 
   const [selectedReplayId, setSelectedReplayId] = useState<string | null>(null);
   const [selectedPeerId, setSelectedPeerId] = useState<string | null>(null);
@@ -23,10 +23,7 @@ export function PeersPage() {
 
   const peers = useMemo(() => data?.pages.flatMap((page) => page.peers) ?? [], [data]);
 
-  const storedPeerPublicKeys = useMemo(
-    () => new Set((storedPeers ?? []).map(({ publicKey }) => publicKey)),
-    [storedPeers],
-  );
+  const storedPeerPublicKeys = useMemo(() => new Set(storedPeers.map(({ publicKey }) => publicKey)), [storedPeers]);
 
   const selectedPeer = useMemo(() => {
     if (!selectedPeerId) return null;

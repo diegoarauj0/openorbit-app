@@ -1,10 +1,8 @@
-import { type ReplayEntry, type ReplayProvider, replayManager } from "./replay.manager.js";
-import { OPEN_ORBIT_CONSTANT } from "./openorbit.constant.js";
+import { type ReplayEntry, type ReplayProvider, replayManager } from "../replay/replay.manager.js";
+import { OPEN_ORBIT_CONSTANT } from "../openorbit.constant.js";
 import { fromHex, toHex } from "@/shared/utils/bytes.util.js";
 
 const MAX_SEEN_MESSAGES = 500;
-
-const noop = (): void => {};
 
 // Application-level event name carried inside the encrypted/encoded content.
 export type PeerMessageEventType = string;
@@ -90,8 +88,9 @@ export class PeerMessageService {
         });
 
         return messageId;
-      } catch (error) {
-        errors.push(error);
+      } catch (err) {
+        console.error(err);
+        errors.push(err);
       }
     }
 
@@ -170,7 +169,8 @@ export class PeerMessageService {
     } = props;
 
     return new Promise<ResponseType>((resolve, reject) => {
-      let unsubscribe: () => void = noop;
+      // oxlint-disable-next-line unicorn/consistent-function-scoping
+      let unsubscribe = () => {};
 
       const finish = (settle: () => void): void => {
         clearTimeout(timer);
