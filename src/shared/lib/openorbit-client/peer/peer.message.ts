@@ -1,92 +1,42 @@
 import { type ReplayEntry, type ReplayProvider, replayManager } from "../replay/replay.manager.js";
+import { peerRoutingService, type PeerRoutingService } from "./peer.routing.js";
 import { OPEN_ORBIT_CONSTANT } from "../openorbit.constant.js";
 import { fromHex, toHex } from "@/shared/utils/bytes.util.js";
+import type * as types from "./peer.type.js";
+
+const { EVENT_NAME, REPLAY } = OPEN_ORBIT_CONSTANT;
 
 const MAX_SEEN_MESSAGES = 500;
 
-// Application-level event name carried inside the encrypted/encoded content.
-export type PeerMessageEventType = string;
-
-export interface InterfacePeerMessageContent<PayloadType = unknown> {
-  event: PeerMessageEventType;
-  payload: PayloadType;
-}
-
-export type InterfacePeerMessageDeliveredData = {
-  requestId: string;
-  to: string;
-};
-
-export type InterfacePeerMessageReceivedData = {
-  requestId: string;
-  from: string;
-  content: string;
-};
-
-export interface InterfacePeerMessagePacket<PayloadType = unknown> {
-  messageId: string;
-  from: string;
-  replayId: string;
-  content: InterfacePeerMessageContent<PayloadType>;
-}
-
-export interface InterfaceSendToPeer<PayloadType = unknown> {
-  content: InterfacePeerMessageContent<PayloadType>;
-  /** Defaults to every replay of the manager. */
-  replays?: ReplayEntry[];
-  messageId?: string;
-  to: string;
-}
-
-export interface InterfaceRequestToPeer<PayloadType = unknown> extends InterfaceSendToPeer<PayloadType> {
-  /** Event the answer comes back with. Defaults to `content.event`. */
-  responseEvent?: PeerMessageEventType;
-  timeoutMs?: number;
-}
-
-type PeerIncomingContent<PayloadType> = InterfacePeerMessageContent<PayloadType> & { messageId?: string };
-
-export type PeerMessageHandler<PayloadType = unknown> = (message: {
-  messageId: string | undefined;
-  replay: string;
-  from: string;
-  event: PeerMessageEventType;
-  payload: PayloadType;
-}) => void | Promise<void>;
+export type PeerRoutingProvider = Pick<
+  PeerRoutingService,
+  "getReplaysForPeerFromCache" | "findReplaysForPeer" | "clearCache"
+>;
 
 export class PeerMessageService {
+  private readonly peerRoutingService: PeerRoutingProvider;
   private readonly replayManager: ReplayProvider;
 
-  constructor(replayProvider: ReplayProvider) {
+  constructor(replayProvider: ReplayProvider, peerRoutingProvider: PeerRoutingProvider) {
+    this.peerRoutingService = peerRoutingProvider;
     this.replayManager = replayProvider;
   }
 
-  public async send<PayloadType = unknown>(props: InterfaceSendToPeer<PayloadType>): Promise<string> {
-    const { content, messageId = crypto.randomUUID(), replays = this.replayManager.list(), to } = props;
+  public async send<PayloadType = unknown>(props: types.InterfaceSendToPeer<PayloadType>): Promise<string> {
+    const { content, messageId = crypto.randomUUID(), to } = props;
 
     const encoded = this.encodeContent({ ...content, messageId });
+    const replays = await this.resolveReplaysForPeer(to);
 
-    const activeReplays = replays.filter(
-      (replay) => this.replayManager.has(replay.id) && replay.connection.connectionStatus === "connected",
-    );
-
-    if (activeReplays.length === 0) {
+    if (replays.length === 0) {
       throw new Error("No active replay available to reach the peer.");
     }
 
     const errors: unknown[] = [];
 
-    for (const replay of activeReplays) {
+    for (const replay of replays) {
       try {
-        await replay.connection.request<InterfacePeerMessageDeliveredData, { to: string; content: string }>({
-          receive: OPEN_ORBIT_CONSTANT.EVENT_NAME.MESSAGE_DELIVERED,
-          send: {
-            event: OPEN_ORBIT_CONSTANT.EVENT_NAME.MESSAGE_SEND,
-            payload: { to, content: encoded },
-          },
-          timeout: OPEN_ORBIT_CONSTANT.REPLAY.REQUEST_TIMEOUT_MS,
-        });
-
+        await this.deliverThroughReplay(replay, to, encoded);
         return messageId;
       } catch (err) {
         console.error(err);
@@ -94,45 +44,32 @@ export class PeerMessageService {
       }
     }
 
+    this.peerRoutingService.clearCache(to);
+
     throw new AggregateError(errors, "Unable to communicate with the peer.");
   }
 
   public on<PayloadType = unknown>(props: {
-    event: PeerMessageEventType;
-    handler: PeerMessageHandler<PayloadType>;
+    event: types.PeerMessageEventType;
+    handler: types.PeerMessageHandler<PayloadType>;
   }): () => void {
     const { event, handler } = props;
 
     const seen = new Set<string>();
+
     const subscriptions = new Map<string, () => void>();
+
+    const callback = this.createIncomingCallback<PayloadType>(event, handler, seen);
 
     const attach = (entry: ReplayEntry): void => {
       if (subscriptions.has(entry.id)) return;
 
-      subscriptions.set(
-        entry.id,
-        entry.connection.on<InterfacePeerMessageReceivedData>({
-          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.MESSAGE_RECEIVED,
-          callback: async ({ data, replay }) => {
-            try {
-              const content = this.decodeContent<PeerIncomingContent<PayloadType>>(data.content);
+      const unsubscribe = entry.connection.on<types.InterfacePeerMessageReceivedData>({
+        event: EVENT_NAME.MESSAGE_RECEIVED,
+        callback,
+      });
 
-              if (content.event !== event) return;
-
-              const { messageId } = content;
-
-              if (messageId) {
-                if (seen.has(messageId)) return;
-                this.rememberMessage(seen, messageId);
-              }
-
-              await handler({ from: data.from, messageId, replay, event: content.event, payload: content.payload });
-            } catch (err) {
-              console.error("[PeerMessageService] Failed to handle incoming message", err);
-            }
-          },
-        }),
-      );
+      subscriptions.set(entry.id, unsubscribe);
     };
 
     const detach = (id: string): void => {
@@ -142,7 +79,6 @@ export class PeerMessageService {
 
     this.replayManager.list().forEach(attach);
 
-    // Replays added/removed after the subscription are followed automatically.
     const unsubscribeManager = this.replayManager.onChange((type, replayId) => {
       if (type === "removed") return detach(replayId);
 
@@ -157,16 +93,13 @@ export class PeerMessageService {
   }
 
   public request<ResponseType = unknown, PayloadType = unknown>(
-    props: InterfaceRequestToPeer<PayloadType>,
+    props: types.InterfaceRequestToPeer<PayloadType>,
   ): Promise<ResponseType> {
-    const {
-      timeoutMs = OPEN_ORBIT_CONSTANT.REPLAY.REQUEST_TIMEOUT_MS,
-      responseEvent = props.content.event,
-      messageId = crypto.randomUUID(),
-      content,
-      replays,
-      to,
-    } = props;
+    const { content, to } = props;
+
+    const responseEvent = props.responseEvent ?? props.content.event;
+    const timeoutMs = props.timeoutMs ?? REPLAY.REQUEST_TIMEOUT_MS;
+    const messageId = props.messageId ?? crypto.randomUUID();
 
     return new Promise<ResponseType>((resolve, reject) => {
       // oxlint-disable-next-line unicorn/consistent-function-scoping
@@ -183,14 +116,66 @@ export class PeerMessageService {
       unsubscribe = this.on<ResponseType>({
         event: responseEvent,
         handler: ({ from, messageId: incomingMessageId, payload }) => {
-          if (from !== to || incomingMessageId !== messageId) return;
+          const isExpectedResponse = from === to && incomingMessageId === messageId;
+          if (!isExpectedResponse) return;
 
           finish(() => resolve(payload));
         },
       });
 
-      this.send({ replays, to, content, messageId }).catch((error) => finish(() => reject(error)));
+      this.send({ to, content, messageId }).catch((error) => finish(() => reject(error)));
     });
+  }
+
+  private async deliverThroughReplay(replay: ReplayEntry, to: string, encodedContent: string): Promise<void> {
+    await replay.connection.request<types.InterfacePeerMessageDeliveredData, { to: string; content: string }>({
+      receive: EVENT_NAME.MESSAGE_DELIVERED,
+      send: {
+        event: EVENT_NAME.MESSAGE_SEND,
+        payload: { to, content: encodedContent },
+      },
+      timeout: REPLAY.REQUEST_TIMEOUT_MS,
+    });
+  }
+
+  private async resolveReplaysForPeer(publicKey: string): Promise<ReplayEntry[]> {
+    const cached = this.peerRoutingService
+      .getReplaysForPeerFromCache(publicKey)
+      .filter((replay) => this.isReachable(replay));
+
+    if (cached.length > 0) return cached;
+
+    return this.peerRoutingService.findReplaysForPeer(publicKey);
+  }
+
+  private isReachable(replay: ReplayEntry): boolean {
+    return replay.connection.connectionStatus === "connected" && replay.auth.authenticateStatus === "authenticated";
+  }
+
+  private createIncomingCallback<PayloadType>(
+    event: types.PeerMessageEventType,
+    handler: types.PeerMessageHandler<PayloadType>,
+    seen: Set<string>,
+  ) {
+    return async (props: { data: types.InterfacePeerMessageReceivedData; replay: string }): Promise<void> => {
+      const { data, replay } = props;
+
+      try {
+        const content = this.decodeContent<types.PeerIncomingContent<PayloadType>>(data.content);
+        if (content.event !== event) return;
+
+        const { messageId } = content;
+
+        if (messageId) {
+          if (seen.has(messageId)) return;
+          this.rememberMessage(seen, messageId);
+        }
+
+        await handler({ from: data.from, messageId, replay, event: content.event, payload: content.payload });
+      } catch (err) {
+        console.error("[PeerMessageService] Failed to handle incoming message", err);
+      }
+    };
   }
 
   private rememberMessage(seen: Set<string>, id: string): void {
@@ -213,4 +198,4 @@ export class PeerMessageService {
   }
 }
 
-export const peerMessageService = new PeerMessageService(replayManager);
+export const peerMessageService = new PeerMessageService(replayManager, peerRoutingService);
