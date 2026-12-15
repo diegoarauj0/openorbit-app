@@ -123,7 +123,8 @@ export function ConversationPanelComponent({ peer, isHiddenOnMobile, onBack }: I
   });
 
   const messages = useMemo(() => {
-    return messagesQuery.data?.pages.flatMap((page) => page.messages) ?? [];
+    const pages = messagesQuery.data?.pages ?? [];
+    return [...pages].reverse().flatMap((page) => page.messages);
   }, [messagesQuery.data]);
 
   const canDecryptWithPeerKey = peer?.symmetricKey !== undefined && peer.symmetricKey.trim().length > 0;

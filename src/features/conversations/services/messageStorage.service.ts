@@ -82,7 +82,7 @@ class MessageStorageService {
     const transaction = database.transaction(OPEN_ORBIT_DATABASE.STORE.MESSAGES, "readonly");
     const index = transaction.store.index(OPEN_ORBIT_DATABASE.INDEX.MESSAGES_BY_CONVERSATION_ORDER);
 
-    let cursor = await index.openCursor(range);
+    let cursor = await index.openCursor(range, "prev");
     let skipped = 0;
 
     while (cursor && skipped < offset) {
@@ -101,7 +101,7 @@ class MessageStorageService {
     await transaction.done;
 
     return {
-      messages,
+      messages: messages.toSorted(compareStoredMessages),
       hasMore,
       nextOffset: hasMore ? offset + messages.length : null,
     };
