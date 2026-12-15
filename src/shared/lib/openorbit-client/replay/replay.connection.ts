@@ -230,6 +230,7 @@ export class ReplayConnection implements types.InterfaceReplay {
 
   private reconnect(): void {
     this.setStatus("reconnecting");
+    console.warn(`Reconectando ao replay ${this.url} ${this.attempts}/${MAX_ATTEMPTS}`);
     this.resetSocket();
   }
 

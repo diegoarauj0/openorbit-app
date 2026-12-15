@@ -137,7 +137,9 @@ class MessageStorageService {
     const existingHashMessage = await this.findByHash(storedMessage.conversationId, storedMessage.hash);
 
     if (existingHashMessage !== undefined) {
-      throw new Error(`Message hash "${storedMessage.hash}" already exists in conversation "${storedMessage.conversationId}".`);
+      throw new Error(
+        `Message hash "${storedMessage.hash}" already exists in conversation "${storedMessage.conversationId}".`,
+      );
     }
 
     await database.add(OPEN_ORBIT_DATABASE.STORE.MESSAGES, storedMessage);

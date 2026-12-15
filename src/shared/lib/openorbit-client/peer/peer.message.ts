@@ -2,11 +2,20 @@ import { type ReplayEntry, type ReplayProvider, replayManager } from "../replay/
 import { peerRoutingService, type PeerRoutingService } from "./peer.routing.js";
 import { OPEN_ORBIT_CONSTANT } from "../openorbit.constant.js";
 import { fromHex, toHex } from "@/shared/utils/bytes.util.js";
+import { pairKeyService } from "@/shared/services/pairKey.service.js";
+import { pairKeyStorageService } from "@/shared/services/pairKeyStorage.service.js";
 import type * as types from "./peer.type.js";
 
 const { EVENT_NAME, REPLAY } = OPEN_ORBIT_CONSTANT;
 
 const MAX_SEEN_MESSAGES = 500;
+const LOCAL_PEER_PAIR_KEY_STORAGE_NAME = "peerPairKey";
+
+interface EncryptedPeerEnvelope {
+  v: 1;
+  enc: string;
+  ct: string;
+}
 
 export type PeerRoutingProvider = Pick<
   PeerRoutingService,
@@ -25,7 +34,7 @@ export class PeerMessageService {
   public async send<PayloadType = unknown>(props: types.InterfaceSendToPeer<PayloadType>): Promise<string> {
     const { content, messageId = crypto.randomUUID(), to } = props;
 
-    const encoded = this.encodeContent({ ...content, messageId });
+    const encoded = await this.encodeContent({ ...content, messageId }, to);
     const replays = await this.resolveReplaysForPeer(to);
 
     if (replays.length === 0) {
@@ -161,7 +170,7 @@ export class PeerMessageService {
       const { data, replay } = props;
 
       try {
-        const content = this.decodeContent<types.PeerIncomingContent<PayloadType>>(data.content);
+        const content = await this.decodeContent<types.PeerIncomingContent<PayloadType>>(data.content);
         if (content.event !== event) return;
 
         const { messageId } = content;
@@ -187,14 +196,49 @@ export class PeerMessageService {
     }
   }
 
-  private encodeContent(content: unknown): string {
-    const json = JSON.stringify(content);
-    return toHex(new TextEncoder().encode(json));
+  private async encodeContent(content: unknown, recipientPublicKeyHex: string): Promise<string> {
+    try {
+      const json = JSON.stringify(content);
+      const plaintext = new TextEncoder().encode(json);
+      const { enc, ciphertext } = await pairKeyService.encryptBytes(fromHex(recipientPublicKeyHex), plaintext);
+      const envelope: EncryptedPeerEnvelope = {
+        v: 1,
+        enc: toHex(enc),
+        ct: toHex(ciphertext),
+      };
+
+      return toHex(new TextEncoder().encode(JSON.stringify(envelope)));
+    } catch (error) {
+      console.error("[PeerMessageService] Failed to encrypt outgoing peer message", error);
+      throw error instanceof Error ? error : new Error(String(error));
+    }
   }
 
-  private decodeContent<PayloadType>(contentHex: string): PayloadType {
-    const json = new TextDecoder().decode(fromHex(contentHex));
-    return JSON.parse(json) as PayloadType;
+  private async decodeContent<PayloadType>(contentHex: string): Promise<PayloadType> {
+    try {
+      const envelopeJson = new TextDecoder().decode(fromHex(contentHex));
+      const envelope = JSON.parse(envelopeJson) as Partial<EncryptedPeerEnvelope>;
+
+      if (envelope.v !== 1 || typeof envelope.enc !== "string" || typeof envelope.ct !== "string") {
+        throw new Error("Invalid encrypted peer message envelope.");
+      }
+
+      const localPairKey = pairKeyStorageService.get(LOCAL_PEER_PAIR_KEY_STORAGE_NAME);
+      if (localPairKey === null) {
+        throw new Error("Local peer key pair is not configured for decryption.");
+      }
+
+      const plaintext = await pairKeyService.decryptBytes(
+        localPairKey.privateKey,
+        fromHex(envelope.ct),
+        fromHex(envelope.enc),
+      );
+      const json = new TextDecoder().decode(plaintext);
+      return JSON.parse(json) as PayloadType;
+    } catch (error) {
+      console.error("[PeerMessageService] Failed to decrypt incoming peer message", error);
+      throw error instanceof Error ? error : new Error(String(error));
+    }
   }
 }
 
