@@ -104,7 +104,18 @@ export function ConversationPanelComponent({ peer, isHiddenOnMobile, onBack }: I
     },
     onError: async (error, message) => {
       console.error("[ConversationPanel] Failed to retry message", error);
-      notificationService.error(error instanceof Error ? error.message : "Não foi possível reenviar a mensagem.");
+      const detail = error instanceof Error ? error.message : "";
+      const friendly =
+        /symmetric key is missing|signature key is missing|new handshake/i.test(detail)
+          ? "Handshake incompleto ou inválido. Faça um novo handshake com este contato."
+          : /No reachable replay found|not connected|unauthenticated/i.test(detail)
+            ? "Não há replay conectado/autenticado para entregar a mensagem. Verifique a conexão."
+            : /timed out|timeout/i.test(detail)
+              ? "Tempo limite ao enviar a mensagem. Tente novamente."
+              : /Only failed messages can be retried/i.test(detail)
+                ? "Apenas mensagens com falha podem ser reenviadas."
+                : detail || "Não foi possível reenviar a mensagem.";
+      notificationService.error(friendly);
       await queryClient.invalidateQueries({
         queryKey: conversationMessagesQueryKey(message.conversationId),
       });
