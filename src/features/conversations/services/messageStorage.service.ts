@@ -145,6 +145,20 @@ class MessageStorageService {
     return storedMessage;
   }
 
+  public async update(message: InterfaceStoredMessage): Promise<InterfaceStoredMessage> {
+    const storedMessage = this.normalizeMessage(message);
+    const database = await this.getDatabase();
+    const existingMessage = await database.get(OPEN_ORBIT_DATABASE.STORE.MESSAGES, storedMessage.id);
+
+    if (existingMessage === undefined) {
+      throw new Error(`Message "${storedMessage.id}" was not found in storage.`);
+    }
+
+    await database.put(OPEN_ORBIT_DATABASE.STORE.MESSAGES, storedMessage);
+
+    return storedMessage;
+  }
+
   public async remove(messageId: string): Promise<boolean> {
     const normalizedId = messageId.trim();
 
@@ -209,6 +223,11 @@ class MessageStorageService {
       throw new Error("Message signature must not be empty.");
     }
 
+    const status = (message as { status?: unknown }).status;
+    if (status !== "pending" && status !== "sent" && status !== "failed" && status !== "received") {
+      throw new Error("Message status is invalid.");
+    }
+
     return {
       id,
       conversationId,
@@ -219,6 +238,7 @@ class MessageStorageService {
       author,
       hash,
       signature,
+      status,
     };
   }
 

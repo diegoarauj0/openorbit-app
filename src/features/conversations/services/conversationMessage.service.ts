@@ -72,16 +72,21 @@ class ConversationMessageService {
       signaturePrivateKey,
     });
 
-    await peerMessageService.send<InterfaceStoredMessage>({
-      to: peerPublicKey,
-      messageId: message.id,
-      content: {
-        event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CHAT_MESSAGE,
-        payload: message,
-      },
-    });
+    try {
+      await peerMessageService.send<InterfaceStoredMessage>({
+        to: peerPublicKey,
+        messageId: message.id,
+        content: {
+          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CHAT_MESSAGE,
+          payload: message,
+        },
+      });
 
-    return message;
+      return await conversationService.updateMessageStatus(message, "sent");
+    } catch (error) {
+      await conversationService.updateMessageStatus(message, "failed");
+      throw error;
+    }
   }
 
   public async receiveMessage(rawMessage: unknown, fromPeerPublicKey: string, symmetricKey: string, remoteSignaturePublicKey: string): Promise<InterfaceStoredMessage> {
@@ -99,6 +104,40 @@ class ConversationMessageService {
       symmetricKey,
       remoteSignaturePublicKey,
     });
+  }
+
+  public async retrySendMessage(message: InterfaceStoredMessage, peer: InterfaceStoredPeer): Promise<InterfaceStoredMessage> {
+    const localPublicKey = this.getLocalPublicKeyHex();
+
+    if (localPublicKey === null) {
+      throw new Error("Local peer key pair is not configured.");
+    }
+
+    if (message.author !== localPublicKey) {
+      throw new Error("Only local messages can be retried.");
+    }
+
+    if (message.status !== "failed") {
+      throw new Error("Only failed messages can be retried.");
+    }
+
+    const pendingMessage = await conversationService.updateMessageStatus(message, "pending");
+
+    try {
+      await peerMessageService.send<InterfaceStoredMessage>({
+        to: peer.publicKey,
+        messageId: pendingMessage.id,
+        content: {
+          event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CHAT_MESSAGE,
+          payload: pendingMessage,
+        },
+      });
+
+      return await conversationService.updateMessageStatus(pendingMessage, "sent");
+    } catch (error) {
+      await conversationService.updateMessageStatus(pendingMessage, "failed");
+      throw error;
+    }
   }
 
   public async decryptMessageContent(message: InterfaceStoredMessage, symmetricKey: string): Promise<string> {

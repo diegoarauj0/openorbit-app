@@ -1,3 +1,5 @@
+export type MessageDeliveryStatus = "pending" | "sent" | "failed" | "received";
+
 export interface InterfaceStoredMessage {
   conversationId: string;
   parentHash: string | null;
@@ -8,6 +10,7 @@ export interface InterfaceStoredMessage {
   hash: string;
   id: string;
   signature: string;
+  status: MessageDeliveryStatus;
 }
 
-export type AddStoredMessageType = Omit<InterfaceStoredMessage, "depth">;
+export type AddStoredMessageType = Omit<InterfaceStoredMessage, "depth" | "status">;

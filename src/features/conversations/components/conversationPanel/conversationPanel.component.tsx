@@ -2,11 +2,13 @@ import type { InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type
 import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
 import { toHex } from "@/shared/utils/bytes.util";
 import { useMemo, useState, type FormEvent } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { notificationService } from "@/shared/services/notification.service";
 import { buildConversationId } from "../../utils/conversation.util";
 import { conversationMessageService } from "../../services/conversationMessage.service";
 import { useConversationMessagesInfiniteQuery } from "../../queries/useConversationMessagesInfinite.query";
 import { useSendConversationMessageMutation } from "../../mutations/useSendConversationMessage.mutation";
+import { conversationMessagesQueryKey } from "../../queries/useConversationMessagesInfinite.query";
 import type { InterfaceStoredMessage } from "../../types/storedMessage.type";
 import * as S from "./conversationPanel.component.styled";
 
@@ -73,6 +75,8 @@ export function ConversationPanelComponent({ peer, isHiddenOnMobile, onBack }: I
   }, [peer, localPublicKey]);
 
   const messagesQuery = useConversationMessagesInfiniteQuery(conversationId);
+  const queryClient = useQueryClient();
+
   const sendMessageMutation = useSendConversationMessageMutation({
     peer: peer ?? {
       id: "",
@@ -80,6 +84,28 @@ export function ConversationPanelComponent({ peer, isHiddenOnMobile, onBack }: I
       contact: false,
       createdAt: "",
       updatedAt: "",
+    },
+  });
+
+  const retrySendMutation = useMutation({
+    mutationFn: async (message: InterfaceStoredMessage) => {
+      if (peer === null) {
+        throw new Error("Peer is required to retry a message.");
+      }
+
+      return conversationMessageService.retrySendMessage(message, peer);
+    },
+    onSuccess: async (storedMessage) => {
+      await queryClient.invalidateQueries({
+        queryKey: conversationMessagesQueryKey(storedMessage.conversationId),
+      });
+    },
+    onError: async (error, message) => {
+      console.error("[ConversationPanel] Failed to retry message", error);
+      notificationService.error(error instanceof Error ? error.message : "Não foi possível reenviar a mensagem.");
+      await queryClient.invalidateQueries({
+        queryKey: conversationMessagesQueryKey(message.conversationId),
+      });
     },
   });
 
@@ -216,12 +242,33 @@ export function ConversationPanelComponent({ peer, isHiddenOnMobile, onBack }: I
 
         {visibleMessages.map((message) => {
           const isOwn = localPublicKey !== null && message.author === localPublicKey;
+          const statusLabel =
+            !isOwn
+              ? null
+              : message.status === "pending"
+                ? "Enviando..."
+                : message.status === "failed"
+                  ? "Falha no envio"
+                  : "Enviada";
 
           return (
             <S.MessageRow key={message.id} $isOwn={isOwn}>
               <S.MessageBubble $isOwn={isOwn}>
                 <S.MessageText>{message.decryptedContent}</S.MessageText>
-                <S.MessageTime>{formatMessageTime(message.receivedAt)}</S.MessageTime>
+                <S.MessageTime>
+                  {formatMessageTime(message.receivedAt)}
+                  {statusLabel ? ` · ${statusLabel}` : ""}
+                </S.MessageTime>
+                {isOwn && message.status === "failed" ? (
+                  <S.MessageText
+                    as="button"
+                    type="button"
+                    onClick={() => void retrySendMutation.mutateAsync(message)}
+                    style={{ background: "none", border: 0, padding: 0, color: "inherit", textDecoration: "underline", cursor: "pointer", textAlign: "right" }}
+                  >
+                    Tentar novamente
+                  </S.MessageText>
+                ) : null}
               </S.MessageBubble>
             </S.MessageRow>
           );
