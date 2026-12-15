@@ -41,52 +41,72 @@ export function KeysSettingPage() {
     );
   }, [deletePairKey]);
 
-  const onCopyPairKey = useCallback(async () => {
-    const notificationId = notificationService.loading("Copiando par de chaves...", "copyPairKey");
+  const onCopyPairKey = useCallback(() => {
+    notificationService.confirmation(
+      "Copiar o par de chaves? O conteúdo inclui a chave privada. Não compartilhe e evite colar em locais inseguros.",
+      {
+        acceptLabel: "Copiar",
+        rejectLabel: "Cancelar",
+        closeOnAccept: false,
+        onAccept: async () => {
+          const notificationId = notificationService.loading("Copiando par de chaves...", "copyPairKey");
 
-    try {
-      const keys = exportPairKey();
+          try {
+            const keys = exportPairKey();
 
-      if (keys === null) throw new Error("Par de chaves não disponível.");
+            if (keys === null) throw new Error("Par de chaves não disponível.");
 
-      await navigator.clipboard.writeText(keys);
+            await navigator.clipboard.writeText(keys);
 
-      notificationService.success("Par de chaves copiado com sucesso.", notificationId);
-    } catch (erro) {
-      console.error("Falha ao copiar par de chaves:", erro);
-      notificationService.error("Não foi possível copiar o par de chaves.", notificationId);
-    }
+            notificationService.success("Par de chaves copiado. Proteja esse conteúdo.", notificationId);
+          } catch (erro) {
+            console.error("Falha ao copiar par de chaves:", erro);
+            notificationService.error("Não foi possível copiar o par de chaves.", notificationId);
+          }
+        },
+      },
+    );
   }, [exportPairKey]);
 
   const onExportPairKey = useCallback(() => {
-    const notificationId = notificationService.loading("Gerando arquivo ...", "exportPairKey");
+    notificationService.confirmation(
+      "Exportar o par de chaves? O arquivo incluirá a chave privada em texto. Guarde-o em local seguro.",
+      {
+        acceptLabel: "Exportar",
+        rejectLabel: "Cancelar",
+        closeOnAccept: false,
+        onAccept: () => {
+          const notificationId = notificationService.loading("Gerando arquivo ...", "exportPairKey");
 
-    try {
-      const keys = exportPairKey();
+          try {
+            const keys = exportPairKey();
 
-      if (keys === null) throw new Error("Par de chaves não disponível.");
+            if (keys === null) throw new Error("Par de chaves não disponível.");
 
-      const blob = new Blob([keys], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
+            const blob = new Blob([keys], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
 
-      const link = document.createElement("a");
+            const link = document.createElement("a");
 
-      link.href = url;
-      link.download = "pairKey.txt";
+            link.href = url;
+            link.download = "pairKey.txt";
 
-      document.body.appendChild(link);
+            document.body.appendChild(link);
 
-      link.click();
+            link.click();
 
-      document.body.removeChild(link);
+            document.body.removeChild(link);
 
-      URL.revokeObjectURL(url);
+            URL.revokeObjectURL(url);
 
-      notificationService.success("Par de chaves exportado com sucesso.", notificationId);
-    } catch (erro) {
-      console.error("Falha ao exportar par de chaves:", erro);
-      notificationService.error("Não foi possível exportar o par de chaves.", notificationId);
-    }
+            notificationService.success("Par de chaves exportado. Guarde o arquivo com segurança.", notificationId);
+          } catch (erro) {
+            console.error("Falha ao exportar par de chaves:", erro);
+            notificationService.error("Não foi possível exportar o par de chaves.", notificationId);
+          }
+        },
+      },
+    );
   }, [exportPairKey]);
 
   return (
@@ -113,7 +133,7 @@ export function KeysSettingPage() {
           <SettingsRowComponent
             $stacked
             title="Chave privada"
-            description="Nunca sai deste dispositivo. Exibida apenas de forma truncada."
+            description="Armazenada localmente neste dispositivo (sem proteção em repouso, por decisão atual do MVP). Nunca é exibida por completo."
           >
             <S.SettingsKeyValue>{privateKeyPreview ?? "—"}</S.SettingsKeyValue>
           </SettingsRowComponent>

@@ -5,6 +5,10 @@ interface InterfacePairKey {
   publicKey: Uint8Array<ArrayBuffer>;
 }
 
+/**
+ * MVP decision: key material is stored locally in plain text (localStorage).
+ * This avoids extra setup friction but offers no at-rest protection on compromised devices.
+ */
 class PairKeyStorageService {
   public save(name: string, pairKey: InterfacePairKey): void {
     if (name.trim().length === 0) {

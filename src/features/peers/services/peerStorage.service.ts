@@ -13,6 +13,9 @@ type PeerStorageListener = () => void;
 
 const EMPTY_PEERS: readonly InterfaceStoredPeer[] = Object.freeze([]);
 
+/**
+ * MVP decision: peer secrets (symmetric/signature keys) are stored locally in IndexedDB without at-rest encryption.
+ */
 class PeerStorageService {
   private readonly listeners = new Set<PeerStorageListener>();
   private readonly peers = new Map<string, InterfaceStoredPeer>();
