@@ -1,6 +1,7 @@
 import { PeerKeyPairRequired } from "@/features/auth/components/peerKeyPairRequired/peerKeyPairRequired.component";
 import { ConversationsPage } from "@/features/conversations/pages/conversations/conversations.page";
 import { KeysSettingPage } from "@/features/settings/pages/keysSettings/keysSetting.page";
+import { AccountSettingPage } from "@/features/settings/pages/accountSettings/accountSetting.page";
 import { SettingsLayout } from "@/features/settings/layouts/settings/settings.layout";
 import { ReplaysPage } from "@/features/replays/pages/replays/replays.page";
 import { PeersPage } from "@/features/peers/pages/peers/peers.page";
@@ -31,6 +32,10 @@ export const router = createBrowserRouter([
           {
             path: "keys",
             element: <KeysSettingPage />,
+          },
+          {
+            path: "account",
+            element: <AccountSettingPage />,
           },
         ],
       },

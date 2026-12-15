@@ -1,4 +1,4 @@
-import { ChevronRight, KeyRound, Search } from "lucide-react";
+import { ChevronRight, KeyRound, Search, UserRound } from "lucide-react";
 import * as P from "../../styles/settingsPanel.styled";
 import * as S from "./settingsMenu.component.styled";
 
@@ -35,6 +35,19 @@ export function SettingsMenuComponent({ $outletIsNull }: InterfaceSettingsMenuPr
             <S.RowBody>
               <S.RowTitle>Keys</S.RowTitle>
               <S.RowSubtitle>Configurações de par de chaves</S.RowSubtitle>
+            </S.RowBody>
+            <S.RowChevron aria-hidden="true">
+              <ChevronRight size={15} />
+            </S.RowChevron>
+          </S.CategoryNavLink>
+
+          <S.CategoryNavLink to={"/settings/account"}>
+            <P.RowAvatar aria-hidden="true">
+              <UserRound size={20} />
+            </P.RowAvatar>
+            <S.RowBody>
+              <S.RowTitle>Conta</S.RowTitle>
+              <S.RowSubtitle>Apagar dados locais e sair</S.RowSubtitle>
             </S.RowBody>
             <S.RowChevron aria-hidden="true">
               <ChevronRight size={15} />

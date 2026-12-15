@@ -13,33 +13,13 @@ import { useCallback } from "react";
 const PRIVATE_KEY_PREVIEW_LENGTH = 8;
 
 export function KeysSettingPage() {
-  const { exportPairKey, deletePairKey, peerPairKey } = usePeerPairKeyContext();
+  const { exportPairKey, peerPairKey } = usePeerPairKeyContext();
 
   const publicKeyHex = peerPairKey === null ? null : toHex(peerPairKey.publicKey);
   const privateKeyHex = peerPairKey === null ? null : toHex(peerPairKey.privateKey);
   const privateKeyPreview = privateKeyHex === null ? null : privateKeyHex.slice(0, PRIVATE_KEY_PREVIEW_LENGTH) + "....";
 
-  const onDeletePairKey = useCallback(() => {
-    notificationService.confirmation(
-      "Deletar o par de chaves local? Isso removerá sua identidade deste dispositivo e desconectará as sessões autenticadas. Você precisará importar ou gerar novas chaves.",
-      {
-        acceptLabel: "Deletar chaves",
-        rejectLabel: "Cancelar",
-        closeOnAccept: false,
-        onAccept: async () => {
-          const notificationId = notificationService.loading("Deletando par de chaves...", "deletePairKey");
 
-          try {
-            await deletePairKey();
-            notificationService.success("Par de chaves deletado. Sessões locais foram desconectadas.", notificationId);
-          } catch (erro) {
-            console.error("Falha ao deletar par de chaves:", erro);
-            notificationService.error("Não foi possível deletar o par de chaves.", notificationId);
-          }
-        },
-      },
-    );
-  }, [deletePairKey]);
 
   const onCopyPairKey = useCallback(() => {
     notificationService.confirmation(
@@ -153,13 +133,7 @@ export function KeysSettingPage() {
             </S.SettingsRowActions>
           </SettingsRowComponent>
 
-          <SettingsRowComponent title="Deletar par de chaves" description="Delete as chaves deste dispositivo.">
-            <S.SettingsRowActions>
-              <SettingsButton type="button" $variant="danger" onClick={onDeletePairKey}>
-                Deletar chaves
-              </SettingsButton>
-            </S.SettingsRowActions>
-          </SettingsRowComponent>
+
         </S.SettingsSection>
       </S.SettingsBody>
     </>
