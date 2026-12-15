@@ -44,15 +44,31 @@ class ReplayStorageService {
     let parsedValue: unknown;
     try {
       parsedValue = JSON.parse(storedValue);
-    } catch {
-      throw new Error("Stored replays data is not valid JSON.");
+    } catch (error) {
+      console.warn("[ReplayStorageService] Invalid stored replays JSON. Clearing storage key.", error);
+      localStorage.removeItem(REPLAYS_STORAGE_KEY);
+      return [];
     }
 
     if (!Array.isArray(parsedValue)) {
-      throw new Error("Stored replays data must be an array.");
+      console.warn("[ReplayStorageService] Invalid stored replays format. Clearing storage key.");
+      localStorage.removeItem(REPLAYS_STORAGE_KEY);
+      return [];
     }
 
-    return parsedValue.map((item) => this.parseReplayStorageItem(item));
+    const parsedReplays: InterfaceReplayStorageItem[] = [];
+
+    for (const item of parsedValue) {
+      try {
+        parsedReplays.push(this.parseReplayStorageItem(item));
+      } catch (error) {
+        console.warn("[ReplayStorageService] Invalid stored replay item. Clearing storage key.", error);
+        localStorage.removeItem(REPLAYS_STORAGE_KEY);
+        return [];
+      }
+    }
+
+    return parsedReplays;
   }
 
   private parseReplayStorageItem(item: unknown): InterfaceReplayStorageItem {
