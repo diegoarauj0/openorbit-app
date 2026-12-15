@@ -23,6 +23,7 @@ export const OPEN_ORBIT_CONSTANT = {
     PEER_CONTACT_RESPONSE: "peer.contact.response",
     PEER_CONTACT_KEY_EXCHANGE: "peer.contact.key_exchange",
     PEER_CONTACT_KEY_EXCHANGE_CONFIRMED: "peer.contact.key_exchange_confirmed",
+    PEER_CHAT_MESSAGE: "peer.chat.message",
   },
 
   SYSTEM_EVENT_NAME: {

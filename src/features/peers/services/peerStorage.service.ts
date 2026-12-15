@@ -37,6 +37,16 @@ class PeerStorageService {
     return this.peers.has(peerId);
   }
 
+  public getByPublicKey(publicKey: string): InterfaceStoredPeer | undefined {
+    const normalizedPublicKey = publicKey.trim();
+
+    if (normalizedPublicKey.length === 0) {
+      return undefined;
+    }
+
+    return this.snapshot.find((peer) => peer.publicKey === normalizedPublicKey);
+  }
+
   public initialize(): Promise<void> {
     if (this.initializationPromise === null) {
       this.initializationPromise = this.load().catch((error: unknown) => {
@@ -51,6 +61,10 @@ class PeerStorageService {
   public async add(peer: AddStoredPeerType): Promise<InterfaceStoredPeer> {
     const normalizedId = peer.id.trim();
     const normalizedPublicKey = peer.publicKey.trim();
+    const normalizedSymmetricKey = peer.symmetricKey?.trim();
+    const normalizedLocalSignaturePrivateKey = peer.localSignaturePrivateKey?.trim();
+    const normalizedLocalSignaturePublicKey = peer.localSignaturePublicKey?.trim();
+    const normalizedRemoteSignaturePublicKey = peer.remoteSignaturePublicKey?.trim();
 
     if (normalizedId.length === 0) {
       throw new Error("Peer id must not be empty.");
@@ -58,6 +72,22 @@ class PeerStorageService {
 
     if (normalizedPublicKey.length === 0) {
       throw new Error("Peer public key must not be empty.");
+    }
+
+    if (normalizedSymmetricKey !== undefined && !/^[a-f0-9]{64}$/i.test(normalizedSymmetricKey)) {
+      throw new Error("Peer symmetric key must be a 32-byte hexadecimal string.");
+    }
+
+    if (normalizedLocalSignaturePrivateKey !== undefined && !/^[a-f0-9]+$/i.test(normalizedLocalSignaturePrivateKey)) {
+      throw new Error("Peer local signature private key must be a hexadecimal string.");
+    }
+
+    if (normalizedLocalSignaturePublicKey !== undefined && !/^[a-f0-9]+$/i.test(normalizedLocalSignaturePublicKey)) {
+      throw new Error("Peer local signature public key must be a hexadecimal string.");
+    }
+
+    if (normalizedRemoteSignaturePublicKey !== undefined && !/^[a-f0-9]+$/i.test(normalizedRemoteSignaturePublicKey)) {
+      throw new Error("Peer remote signature public key must be a hexadecimal string.");
     }
 
     await this.initialize();
@@ -73,6 +103,10 @@ class PeerStorageService {
       id: normalizedId,
       publicKey: normalizedPublicKey,
       name: normalizedName === undefined || normalizedName.length === 0 ? undefined : normalizedName,
+      symmetricKey: normalizedSymmetricKey,
+      localSignaturePrivateKey: normalizedLocalSignaturePrivateKey,
+      localSignaturePublicKey: normalizedLocalSignaturePublicKey,
+      remoteSignaturePublicKey: normalizedRemoteSignaturePublicKey,
       contact: peer.contact,
       createdAt: now,
       updatedAt: now,

@@ -1,11 +1,12 @@
 import { PeerKeyPairRequired } from "@/features/auth/components/peerKeyPairRequired/peerKeyPairRequired.component";
+import { ConversationsPage } from "@/features/conversations/pages/conversations/conversations.page";
 import { KeysSettingPage } from "@/features/settings/pages/keysSettings/keysSetting.page";
 import { SettingsLayout } from "@/features/settings/layouts/settings/settings.layout";
 import { ReplaysPage } from "@/features/replays/pages/replays/replays.page";
 import { PeersPage } from "@/features/peers/pages/peers/peers.page";
 import { KeySetupPage } from "@/features/auth/pages/keySetup/keySetup.page";
 import { MainLayout } from "@/shared/layouts/main/main.layout";
-import { createBrowserRouter } from "react-router";
+import { Navigate, createBrowserRouter } from "react-router";
 
 export const router = createBrowserRouter([
   {
@@ -19,6 +20,10 @@ export const router = createBrowserRouter([
       </PeerKeyPairRequired>
     ),
     children: [
+      {
+        index: true,
+        element: <Navigate to="/conversations" replace />,
+      },
       {
         path: "/settings",
         element: <SettingsLayout />,
@@ -36,6 +41,14 @@ export const router = createBrowserRouter([
       {
         path: "/peers",
         element: <PeersPage />,
+      },
+      {
+        path: "/conversations",
+        element: <ConversationsPage />,
+      },
+      {
+        path: "*",
+        element: <Navigate to="/conversations" replace />,
       },
     ],
   },

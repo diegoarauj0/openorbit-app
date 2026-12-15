@@ -3,12 +3,17 @@ import { PopupComponent } from "@/shared/components/popup/popup.component";
 import { usePeerPairKeyContext } from "../../contexts/peerPairKey.context";
 import { Input } from "@/shared/styles/inputs.styled";
 import { useState, type SubmitEvent } from "react";
+import { Navigate } from "react-router";
 import * as S from "./keySetup.page.styled";
 
 export function KeySetupPage() {
-  const { generateRandomPairKey, importPairKey } = usePeerPairKeyContext();
+  const { generateRandomPairKey, importPairKey, peerPairKey } = usePeerPairKeyContext();
   const [isImportPopupOpen, setIsImportPopupOpen] = useState<boolean>(false);
   const [pairKeyInput, setPairKeyInput] = useState("");
+
+  if (peerPairKey !== null) {
+    return <Navigate to="/conversations" replace />;
+  }
 
   function handleImportSubmit(event: SubmitEvent) {
     event.preventDefault();

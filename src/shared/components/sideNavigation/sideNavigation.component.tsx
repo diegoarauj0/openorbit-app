@@ -16,6 +16,15 @@ export function SideNavigationComponent() {
         <S.NavLabel $active={pathname.indexOf("/peers") === 0}>Peers</S.NavLabel>
       </S.ItemLink>
       <S.ItemLink
+        to={"/conversations"}
+        $active={pathname.indexOf("/conversations") === 0}
+        aria-label="Conversas"
+        title="Conversas"
+      >
+        <S.NavIcon $src="/icons/chat-icon.svg" aria-hidden="true" />
+        <S.NavLabel $active={pathname.indexOf("/conversations") === 0}>Chat</S.NavLabel>
+      </S.ItemLink>
+      <S.ItemLink
         to={pathname.indexOf("/settings") === 0 ? pathname : "/settings"}
         $active={pathname.indexOf("/settings") === 0}
         aria-label="Configurações"

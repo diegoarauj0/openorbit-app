@@ -1,11 +1,20 @@
 import { type PeerMessageService, peerMessageService } from "@/shared/lib/openorbit-client/peer/peer.message";
 import { OPEN_ORBIT_CONSTANT } from "@/shared/lib/openorbit-client/openorbit.constant";
+import { isHex, toHex } from "@/shared/utils/bytes.util";
 
 const CONTACT_REQUEST_DECISION_TIMEOUT_MS = 5 * 60_000;
 const KEY_EXCHANGE_TIMEOUT_MS = 30_000;
 const SYMMETRIC_KEY_LENGTH_BYTES = 32;
 
 type PeerHandshakeEvent = "peer.request.received" | "peer.request.rejected" | "peer.added" | "peer.error";
+
+interface InterfacePeerAddedEvent {
+  peerId: string;
+  symmetricKey: string;
+  localSignaturePrivateKey: string;
+  localSignaturePublicKey: string;
+  remoteSignaturePublicKey: string;
+}
 
 interface PeerHandshakeEventMap {
   "peer.request.received": {
@@ -16,10 +25,7 @@ interface PeerHandshakeEventMap {
   "peer.request.rejected": {
     peerId: string;
   };
-  "peer.added": {
-    peerId: string;
-    symmetricKey: string;
-  };
+  "peer.added": InterfacePeerAddedEvent;
   "peer.error": {
     peerId: string;
     error: Error;
@@ -28,10 +34,18 @@ interface PeerHandshakeEventMap {
 
 type HandshakeStatus = "outgoingRequest" | "incomingRequest" | "waitingKeyExchange" | "waitingConfirmation";
 
+interface InterfacePeerSignatureKeyPair {
+  publicKey: string;
+  privateKey: string;
+}
+
 interface PeerHandshakeState {
   messageId: string;
   status: HandshakeStatus;
   symmetricKey?: string;
+  localSignaturePublicKey?: string;
+  localSignaturePrivateKey?: string;
+  remoteSignaturePublicKey?: string;
   timeout?: ReturnType<typeof setTimeout>;
 }
 
@@ -54,7 +68,7 @@ class PeerHandshakeService {
       event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_RESPONSE,
       handler: ({ from, messageId, payload }) => {
         if (messageId === undefined) return;
-        if (typeof (payload as { accepted: boolean }).accepted !== "boolean") return;
+        if (typeof (payload as { accepted?: unknown }).accepted !== "boolean") return;
         this.onPeerResponse(from, messageId, payload as { accepted: boolean });
       },
     });
@@ -63,16 +77,15 @@ class PeerHandshakeService {
       event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_KEY_EXCHANGE,
       handler: ({ from, messageId, payload }) => {
         if (messageId === undefined) return;
-        if (typeof (payload as { symmetricKey: string }).symmetricKey !== "string") return;
-        this.onKeyExchange(from, messageId, payload as { symmetricKey: string });
+        void this.onKeyExchange(from, messageId, payload as { symmetricKey?: unknown; publicKey?: unknown });
       },
     });
 
     this.peerMessageService.on({
       event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_KEY_EXCHANGE_CONFIRMED,
-      handler: ({ from, messageId }) => {
+      handler: ({ from, messageId, payload }) => {
         if (messageId === undefined) return;
-        this.onKeyExchangeConfirmed(from, messageId);
+        this.onKeyExchangeConfirmed(from, messageId, payload as { publicKey?: unknown });
       },
     });
   }
@@ -83,6 +96,25 @@ class PeerHandshakeService {
     return Array.from(bytes)
       .map((byte) => byte.toString(16).padStart(2, "0"))
       .join("");
+  }
+
+  private async generateSignatureKeyPair(): Promise<InterfacePeerSignatureKeyPair> {
+    const keyPair = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
+    const publicKey = new Uint8Array(await crypto.subtle.exportKey("raw", keyPair.publicKey));
+    const privateKey = new Uint8Array(await crypto.subtle.exportKey("pkcs8", keyPair.privateKey));
+
+    return {
+      publicKey: toHex(publicKey),
+      privateKey: toHex(privateKey),
+    };
+  }
+
+  private isValidSymmetricKey(value: unknown): value is string {
+    return typeof value === "string" && /^[a-f0-9]{64}$/i.test(value);
+  }
+
+  private isValidSignaturePublicKey(value: unknown): value is string {
+    return typeof value === "string" && isHex(value) && value.length > 0;
   }
 
   private onPeerRequest(from: string, replay: string, messageId?: string): void {
@@ -125,9 +157,12 @@ class PeerHandshakeService {
 
     try {
       const symmetricKey = this.generateSymmetricKey();
+      const signatureKeyPair = await this.generateSignatureKeyPair();
 
       handshake.status = "waitingConfirmation";
       handshake.symmetricKey = symmetricKey;
+      handshake.localSignaturePublicKey = signatureKeyPair.publicKey;
+      handshake.localSignaturePrivateKey = signatureKeyPair.privateKey;
 
       this.setTimeout(from, KEY_EXCHANGE_TIMEOUT_MS);
 
@@ -136,7 +171,10 @@ class PeerHandshakeService {
         messageId,
         content: {
           event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_KEY_EXCHANGE,
-          payload: { symmetricKey },
+          payload: {
+            symmetricKey,
+            publicKey: signatureKeyPair.publicKey,
+          },
         },
       });
     } catch (error) {
@@ -144,52 +182,78 @@ class PeerHandshakeService {
     }
   }
 
-  private async onKeyExchange(from: string, messageId: string, payload: { symmetricKey: string }): Promise<void> {
+  private async onKeyExchange(
+    from: string,
+    messageId: string,
+    payload: { symmetricKey?: unknown; publicKey?: unknown },
+  ): Promise<void> {
     const handshake = this.handshakes.get(from);
 
     if (!handshake || handshake.messageId !== messageId || handshake.status !== "waitingKeyExchange") {
       return;
     }
 
-    if (typeof payload.symmetricKey !== "string" || !/^[a-f0-9]{64}$/i.test(payload.symmetricKey)) {
+    if (!this.isValidSymmetricKey(payload.symmetricKey)) {
       this.fail(from, new Error("Invalid symmetric key."));
+      return;
+    }
+
+    if (!this.isValidSignaturePublicKey(payload.publicKey)) {
+      this.fail(from, new Error("Invalid remote signature public key."));
       return;
     }
 
     this.clearTimeout(handshake);
 
     try {
+      const signatureKeyPair = await this.generateSignatureKeyPair();
+
       handshake.symmetricKey = payload.symmetricKey;
+      handshake.remoteSignaturePublicKey = payload.publicKey;
+      handshake.localSignaturePublicKey = signatureKeyPair.publicKey;
+      handshake.localSignaturePrivateKey = signatureKeyPair.privateKey;
 
       await this.peerMessageService.send({
         to: from,
         messageId,
         content: {
           event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_KEY_EXCHANGE_CONFIRMED,
-          payload: {},
+          payload: {
+            publicKey: signatureKeyPair.publicKey,
+          },
         },
       });
 
       this.handshakes.delete(from);
 
       this.emit("peer.added", {
-        symmetricKey: handshake.symmetricKey,
         peerId: from,
+        symmetricKey: handshake.symmetricKey,
+        localSignaturePrivateKey: handshake.localSignaturePrivateKey,
+        localSignaturePublicKey: handshake.localSignaturePublicKey,
+        remoteSignaturePublicKey: handshake.remoteSignaturePublicKey,
       });
     } catch (error) {
       this.fail(from, error);
     }
   }
 
-  private onKeyExchangeConfirmed(from: string, messageId: string): void {
+  private onKeyExchangeConfirmed(from: string, messageId: string, payload: { publicKey?: unknown }): void {
     const handshake = this.handshakes.get(from);
 
     if (
       !handshake ||
       handshake.messageId !== messageId ||
       handshake.status !== "waitingConfirmation" ||
-      handshake.symmetricKey === undefined
+      handshake.symmetricKey === undefined ||
+      handshake.localSignaturePrivateKey === undefined ||
+      handshake.localSignaturePublicKey === undefined
     ) {
+      return;
+    }
+
+    if (!this.isValidSignaturePublicKey(payload.publicKey)) {
+      this.fail(from, new Error("Invalid remote signature public key."));
       return;
     }
 
@@ -197,8 +261,11 @@ class PeerHandshakeService {
     this.handshakes.delete(from);
 
     this.emit("peer.added", {
-      symmetricKey: handshake.symmetricKey,
       peerId: from,
+      symmetricKey: handshake.symmetricKey,
+      localSignaturePrivateKey: handshake.localSignaturePrivateKey,
+      localSignaturePublicKey: handshake.localSignaturePublicKey,
+      remoteSignaturePublicKey: payload.publicKey,
     });
   }
 

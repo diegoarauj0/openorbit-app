@@ -50,9 +50,23 @@ export function peerHandshakeBootstrap() {
     notificationService.error(`O peer ${peerId} recusou o convite.`, takePeerNotificationId(peerId));
   });
 
-  peerHandshakeService.on("peer.added", ({ peerId }) => {
-    notificationService.success(`Peer ${peerId} foi adicionado com sucesso.`, takePeerNotificationId(peerId));
-    peerStorageService.add({ publicKey: peerId, contact: true, id: crypto.randomUUID(), name: peerId });
+  peerHandshakeService.on("peer.added", (peer) => {
+    notificationService.success(`Peer ${peer.peerId} foi adicionado com sucesso.`, takePeerNotificationId(peer.peerId));
+    void peerStorageService
+      .add({
+        publicKey: peer.peerId,
+        contact: true,
+        id: crypto.randomUUID(),
+        name: peer.peerId,
+        symmetricKey: peer.symmetricKey,
+        localSignaturePrivateKey: peer.localSignaturePrivateKey,
+        localSignaturePublicKey: peer.localSignaturePublicKey,
+        remoteSignaturePublicKey: peer.remoteSignaturePublicKey,
+      })
+      .catch((error: unknown) => {
+        console.error("[PeerHandshakeBootstrap] Failed to store added peer", error);
+        notificationService.error(`Peer ${peer.peerId} foi autenticado, mas não foi possível salvá-lo localmente.`);
+      });
   });
 
   peerHandshakeService.on("peer.error", ({ peerId, error }) => {
