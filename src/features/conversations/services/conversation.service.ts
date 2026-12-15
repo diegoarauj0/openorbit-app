@@ -29,6 +29,18 @@ export interface InterfaceReceiveIncomingMessageInput {
   remoteSignaturePublicKey: string;
 }
 
+export class MissingParentMessageError extends Error {
+  public readonly parentHash: string;
+  public readonly conversationId: string;
+
+  constructor(conversationId: string, parentHash: string) {
+    super(`Parent message "${parentHash}" was not found.`);
+    this.name = "MissingParentMessageError";
+    this.conversationId = conversationId;
+    this.parentHash = parentHash;
+  }
+}
+
 class ConversationService {
   public async createOutgoingMessage(input: InterfaceCreateOutgoingMessageInput): Promise<InterfaceStoredMessage> {
     const conversationId = input.conversationId.trim();
@@ -93,9 +105,12 @@ class ConversationService {
       author,
       hash,
       signature,
+      status: "pending",
     };
 
-    await this.assertMessageIsValidForConversation(message, conversationId, getConversationParticipants(conversationId));
+    await this.assertMessageIsValidForConversation(message, conversationId, getConversationParticipants(conversationId), {
+      requireParent: true,
+    });
 
     return messageStorageService.add(message);
   }
@@ -114,18 +129,96 @@ class ConversationService {
       throw new Error(`Message conversationId does not match expected conversation "${normalizedExpectedConversationId}".`);
     }
 
-    await this.assertMessageIsValidForConversation(message, normalizedExpectedConversationId, participants);
+    await this.assertMessageIsValidForConversation(message, normalizedExpectedConversationId, participants, {
+      requireParent: true,
+    });
 
-    const isSignatureValid = await messageSignatureService.verify(message.hash, message.signature, input.remoteSignaturePublicKey);
-
-    if (!isSignatureValid) {
-      throw new Error("Message signature is invalid.");
-    }
-
-    // Ensures the payload is decryptable with the shared symmetric key.
-    await messageCryptoService.decryptContent(message.content, input.symmetricKey);
+    await this.assertMessageSignatureAndDecryptable(message, input.symmetricKey, input.remoteSignaturePublicKey);
 
     return messageStorageService.add(message);
+  }
+
+  public parseIncomingMessage(rawMessage: unknown, expectedConversationId: string): InterfaceStoredMessage {
+    const normalizedExpectedConversationId = expectedConversationId.trim();
+    const participants = getConversationParticipants(normalizedExpectedConversationId);
+
+    if (participants === null) {
+      throw new Error("Expected conversation id is invalid.");
+    }
+
+    const message = this.normalizeIncomingMessage(rawMessage);
+
+    if (message.conversationId !== normalizedExpectedConversationId) {
+      throw new Error(`Message conversationId does not match expected conversation "${normalizedExpectedConversationId}".`);
+    }
+
+    if (!participants.includes(message.author)) {
+      throw new Error("Message author is not a participant of the conversation.");
+    }
+
+    return message;
+  }
+
+  public async validateIncomingMessageForSync(
+    message: InterfaceStoredMessage,
+    expectedConversationId: string,
+    symmetricKey: string,
+    remoteSignaturePublicKey: string,
+  ): Promise<{ missingParentHash: string | null }> {
+    const participants = getConversationParticipants(expectedConversationId);
+
+    if (participants === null) {
+      throw new Error("Expected conversation id is invalid.");
+    }
+
+    await this.assertMessageIsValidForConversation(message, expectedConversationId, participants, {
+      requireParent: false,
+    });
+
+    await this.assertMessageSignatureAndDecryptable(message, symmetricKey, remoteSignaturePublicKey);
+
+    if (message.parentHash === null) {
+      return { missingParentHash: null };
+    }
+
+    const parentMessage = await messageStorageService.findByHash(message.conversationId, message.parentHash);
+
+    if (parentMessage === undefined) {
+      return { missingParentHash: message.parentHash };
+    }
+
+    if (message.depth !== parentMessage.depth + 1) {
+      throw new Error("Message depth must be exactly parent depth + 1.");
+    }
+
+    return { missingParentHash: null };
+  }
+
+  public async storeValidatedIncomingMessage(message: InterfaceStoredMessage): Promise<InterfaceStoredMessage> {
+    const normalizedMessage: InterfaceStoredMessage = {
+      ...message,
+      status: "received",
+    };
+    const participants = getConversationParticipants(normalizedMessage.conversationId);
+    await this.assertMessageIsValidForConversation(normalizedMessage, normalizedMessage.conversationId, participants, {
+      requireParent: true,
+    });
+
+    return messageStorageService.add(normalizedMessage);
+  }
+
+  public async getMessageByHash(conversationId: string, hash: string): Promise<InterfaceStoredMessage | undefined> {
+    return messageStorageService.findByHash(conversationId, hash);
+  }
+
+  public async updateMessageStatus(
+    message: InterfaceStoredMessage,
+    status: InterfaceStoredMessage["status"],
+  ): Promise<InterfaceStoredMessage> {
+    return messageStorageService.update({
+      ...message,
+      status,
+    });
   }
 
   public async getConversationMessages(conversationId: string): Promise<InterfaceStoredMessage[]> {
@@ -249,10 +342,26 @@ class ConversationService {
     return depth;
   }
 
+  private async assertMessageSignatureAndDecryptable(
+    message: InterfaceStoredMessage,
+    symmetricKey: string,
+    remoteSignaturePublicKey: string,
+  ): Promise<void> {
+    const isSignatureValid = await messageSignatureService.verify(message.hash, message.signature, remoteSignaturePublicKey);
+
+    if (!isSignatureValid) {
+      throw new Error("Message signature is invalid.");
+    }
+
+    // Ensures the payload is decryptable with the shared symmetric key.
+    await messageCryptoService.decryptContent(message.content, symmetricKey);
+  }
+
   private async assertMessageIsValidForConversation(
     message: InterfaceStoredMessage,
     expectedConversationId: string,
     participants: [string, string] | null,
+    options: { requireParent: boolean },
   ): Promise<void> {
     if (participants === null) {
       throw new Error("Conversation participants are invalid.");
@@ -284,6 +393,10 @@ class ConversationService {
 
     if (message.parentHash === null && message.depth !== 0) {
       throw new Error("A root message must have depth 0.");
+    }
+
+    if (message.parentHash !== null && message.depth < 1) {
+      throw new Error("A non-root message must have depth greater than 0.");
     }
 
     if (typeof message.content !== "string" || message.content.length === 0) {
@@ -327,10 +440,10 @@ class ConversationService {
       const parentMessage = conversationMessages.find((conversationMessage) => conversationMessage.hash === message.parentHash);
 
       if (parentMessage === undefined) {
-        throw new Error(`Parent message "${message.parentHash}" was not found.`);
-      }
-
-      if (message.depth !== parentMessage.depth + 1) {
+        if (options.requireParent) {
+          throw new MissingParentMessageError(message.conversationId, message.parentHash);
+        }
+      } else if (message.depth !== parentMessage.depth + 1) {
         throw new Error("Message depth must be exactly parent depth + 1.");
       }
     }
@@ -412,6 +525,7 @@ class ConversationService {
       author: message.author.trim(),
       hash: message.hash.trim(),
       signature: message.signature.trim(),
+      status: "received",
     };
   }
 }
