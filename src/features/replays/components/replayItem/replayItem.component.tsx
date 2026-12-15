@@ -57,8 +57,17 @@ export function ReplayItemComponent({ replay }: InterfaceReplayItemProps) {
 
   const handleRemoveReplay = useCallback(
     (id: string): void => {
-      if (!removeReplay(id)) return;
-      notificationService.success(`Replay "${id}" removido.`);
+      notificationService.confirmation(`Remover o replay "${id}"? A conexão será encerrada e ele será removido da lista salva.`, {
+        acceptLabel: "Remover",
+        rejectLabel: "Cancelar",
+        onAccept: () => {
+          if (!removeReplay(id)) {
+            notificationService.error(`Não foi possível remover o replay "${id}".`);
+            return;
+          }
+          notificationService.success(`Replay "${id}" removido.`);
+        },
+      });
     },
     [removeReplay],
   );
