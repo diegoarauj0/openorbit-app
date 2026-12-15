@@ -1,6 +1,7 @@
 import { type PeerMessageService, peerMessageService } from "@/shared/lib/openorbit-client/peer/peer.message";
 import { OPEN_ORBIT_CONSTANT } from "@/shared/lib/openorbit-client/openorbit.constant";
 import { isHex, toHex } from "@/shared/utils/bytes.util";
+import { peerStorageService } from "./peerStorage.service";
 
 const CONTACT_REQUEST_DECISION_TIMEOUT_MS = 5 * 60_000;
 const KEY_EXCHANGE_TIMEOUT_MS = 30_000;
@@ -119,6 +120,11 @@ class PeerHandshakeService {
 
   private onPeerRequest(from: string, replay: string, messageId?: string): void {
     if (!messageId || this.handshakes.has(from)) return;
+
+    if (peerStorageService.getByPublicKey(from) !== undefined) {
+      console.warn("[PeerHandshakeService] Ignoring contact request from an already added peer.");
+      return;
+    }
 
     const handshake: PeerHandshakeState = {
       messageId,
@@ -307,8 +313,18 @@ class PeerHandshakeService {
     });
   }
 
+  public getStatus(peerId: string): HandshakeStatus | null {
+    return this.handshakes.get(peerId)?.status ?? null;
+  }
+
   public async start(peerId: string): Promise<void> {
-    if (this.handshakes.has(peerId)) return;
+    if (peerStorageService.getByPublicKey(peerId) !== undefined) {
+      throw new Error("Este peer já está na sua lista de contatos.");
+    }
+
+    if (this.handshakes.has(peerId)) {
+      throw new Error("Já existe um convite pendente para este peer.");
+    }
 
     const messageId = crypto.randomUUID();
 

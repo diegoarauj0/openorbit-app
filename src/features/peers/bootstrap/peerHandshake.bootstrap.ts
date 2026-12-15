@@ -51,6 +51,12 @@ export function peerHandshakeBootstrap() {
   });
 
   peerHandshakeService.on("peer.added", (peer) => {
+    const existingPeer = peerStorageService.getByPublicKey(peer.peerId);
+    if (existingPeer !== undefined) {
+      notificationService.success(`O peer ${peer.peerId} já está na sua lista de contatos.`, takePeerNotificationId(peer.peerId));
+      return;
+    }
+
     notificationService.success(`Peer ${peer.peerId} foi adicionado com sucesso.`, takePeerNotificationId(peer.peerId));
     void peerStorageService
       .add({
@@ -65,13 +71,22 @@ export function peerHandshakeBootstrap() {
       })
       .catch((error: unknown) => {
         console.error("[PeerHandshakeBootstrap] Failed to store added peer", error);
-        notificationService.error(`Peer ${peer.peerId} foi autenticado, mas não foi possível salvá-lo localmente.`);
+        const message =
+          error instanceof Error && /already exists/i.test(error.message)
+            ? `O peer ${peer.peerId} já está na sua lista de contatos.`
+            : `Peer ${peer.peerId} foi autenticado, mas não foi possível salvá-lo localmente.`;
+        notificationService.error(message);
       });
   });
 
   peerHandshakeService.on("peer.error", ({ peerId, error }) => {
     console.error(`[PeerHandshakeBootstrap] Peer ${peerId} handshake failed`, error);
 
-    notificationService.error(`Não foi possível adicionar o peer ${peerId}.`, takePeerNotificationId(peerId));
+    const detail = error.message;
+    const message =
+      /expirou|tempo limite|já está|pendente|Invalid|inválid/i.test(detail)
+        ? detail
+        : `Não foi possível concluir o handshake com o peer ${peerId}.`;
+    notificationService.error(message, takePeerNotificationId(peerId));
   });
 }
