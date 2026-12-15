@@ -181,6 +181,13 @@ class ReplayManager {
     entry.auth.logout();
   }
 
+  public retry(id: string): void {
+    const entry = this.replays.get(id);
+    if (!entry || entry.removed) return;
+
+    entry.connection.retry();
+  }
+
   private teardown(entry: InternalEntry, { sendLogout }: { sendLogout: boolean }): void {
     if (entry.removed) return;
     entry.removed = true;

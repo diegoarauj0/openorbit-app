@@ -6,6 +6,7 @@ export interface InterfaceReplayManagerContextValue {
   removeReplay: (id: string) => boolean;
   getReplay: (id: string) => ReplayEntry | undefined;
   hasReplay: (id: string) => boolean;
+  retryReplay: (id: string) => void;
   replays: ReplayEntry[];
 }
 

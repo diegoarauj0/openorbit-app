@@ -22,6 +22,7 @@ export class ReplayConnection implements types.InterfaceReplay {
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private status: types.ConnectionStatusType = "connecting";
   private attempts = 0;
+  private permanentlyClosed = false;
 
   constructor(url: string, id: string) {
     this.webSocketClient = new WebSocketClient(url);
@@ -153,7 +154,8 @@ export class ReplayConnection implements types.InterfaceReplay {
   }
 
   public close(): void {
-    if (this.status === "closed") return;
+    if (this.permanentlyClosed) return;
+    this.permanentlyClosed = true;
 
     this.setStatus("closed");
 
@@ -187,6 +189,38 @@ export class ReplayConnection implements types.InterfaceReplay {
         console.error(err);
       }
     });
+  }
+
+  public retry(): void {
+    if (this.permanentlyClosed) {
+      throw new errors.ReplayClosedError("Replay connection was permanently closed.");
+    }
+
+    if (this.status !== "closed") return;
+
+    if (this.reconnectTimer !== null) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+
+    this.stopSocket();
+    this.attempts = 0;
+    this.connect();
+  }
+
+  private stopSocket(): void {
+    const ws = this.webSocketClient.getWebSocketOrNull();
+
+    if (ws === null) return;
+
+    this.clearWebSocketEvents();
+    this.webSocketClient.clearClient();
+
+    try {
+      ws.close();
+    } catch (err) {
+      console.warn(err);
+    }
   }
 
   private connect(): void {
@@ -251,7 +285,13 @@ export class ReplayConnection implements types.InterfaceReplay {
 
     this.clearWebSocketEvents();
 
-    if (this.attempts >= MAX_ATTEMPTS) return this.close();
+    if (this.attempts >= MAX_ATTEMPTS) {
+      this.stopSocket();
+      this.failPendingRequests(new errors.ReplayDisconnectedError());
+      this.rejectPendingMessages();
+      this.setStatus("closed");
+      return;
+    }
 
     this.attempts += 1;
 

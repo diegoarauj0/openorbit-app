@@ -50,7 +50,7 @@ interface InterfaceReplayItemProps {
 }
 
 export function ReplayItemComponent({ replay }: InterfaceReplayItemProps) {
-  const { removeReplay } = useReplayManagerContext();
+  const { removeReplay, retryReplay } = useReplayManagerContext();
 
   const AuthenticationIcon = authenticateStatusIconMap[replay.auth.authenticateStatus];
   const ConnectionIcon = connectionStatusIconMap[replay.connection.connectionStatus];
@@ -62,6 +62,16 @@ export function ReplayItemComponent({ replay }: InterfaceReplayItemProps) {
     },
     [removeReplay],
   );
+
+  const handleRetryReplay = useCallback(
+    (id: string): void => {
+      retryReplay(id);
+      notificationService.success(`Tentando reconectar o replay "${id}".`);
+    },
+    [retryReplay],
+  );
+
+  const isClosed = replay.connection.connectionStatus === "closed";
 
   return (
     <S.ReplayItem>
@@ -87,6 +97,13 @@ export function ReplayItemComponent({ replay }: InterfaceReplayItemProps) {
       </S.InfoColumn>
 
       <S.Actions>
+        {isClosed && (
+          <S.ActionButton type="button" title="Tentar reconectar" onClick={() => handleRetryReplay(replay.id)}>
+            <lucide.RefreshCw size={14} />
+            Reconectar
+          </S.ActionButton>
+        )}
+
         <S.ActionButton
           type="button"
           $variant="danger"

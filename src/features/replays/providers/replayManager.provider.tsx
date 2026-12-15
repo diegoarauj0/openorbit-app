@@ -84,6 +84,7 @@ export function ReplayManagerProvider({ children }: PropsWithChildren) {
 
   const getReplay = useCallback((id: string) => replayManager.get(id), []);
   const hasReplay = useCallback((id: string) => replayManager.has(id), []);
+  const retryReplay = useCallback((id: string) => replayManager.retry(id), []);
 
   const contextValue = useMemo(() => {
     const replays = replaySnapshot.length >= 0 ? replayManager.list() : replayManager.list();
@@ -93,9 +94,10 @@ export function ReplayManagerProvider({ children }: PropsWithChildren) {
       removeReplay,
       getReplay,
       hasReplay,
+      retryReplay,
       replays,
     };
-  }, [addReplay, getReplay, hasReplay, removeReplay, replaySnapshot]);
+  }, [addReplay, getReplay, hasReplay, removeReplay, retryReplay, replaySnapshot]);
 
   return <ReplayManagerContext.Provider value={contextValue}>{children}</ReplayManagerContext.Provider>;
 }
