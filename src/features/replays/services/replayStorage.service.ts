@@ -25,6 +25,12 @@ class ReplayStorageService {
       throw new Error(`Replay "${normalizedId}" already exists in storage.`);
     }
 
+    const replayUrlAlreadyExists = replays.some((replay) => replay.url === normalizedUrl);
+
+    if (replayUrlAlreadyExists) {
+      throw new Error(`Replay "${normalizedUrl}" already exists in storage.`);
+    }
+
     localStorage.setItem(REPLAYS_STORAGE_KEY, JSON.stringify([...replays, { id: normalizedId, url: normalizedUrl }]));
   }
 
@@ -34,7 +40,10 @@ class ReplayStorageService {
     }
 
     const replays = this.getAll();
-    localStorage.setItem(REPLAYS_STORAGE_KEY, JSON.stringify(replays.filter(({ id }) => id !== replayId)));
+    const nextReplays = replays.filter(({ id }) => id !== replayId);
+    if (nextReplays.length === replays.length) return;
+
+    localStorage.setItem(REPLAYS_STORAGE_KEY, JSON.stringify(nextReplays));
   }
 
   public getAll(): InterfaceReplayStorageItem[] {

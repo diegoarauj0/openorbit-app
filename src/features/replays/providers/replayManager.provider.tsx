@@ -68,18 +68,25 @@ export function ReplayManagerProvider({ children }: PropsWithChildren) {
 
   const addReplay = useCallback((props: { id: string; url: string }) => {
     const replay = replayManager.create(props);
-    replayStorageService.add(props.id, props.url);
+
+    try {
+      replayStorageService.add(props.id, props.url);
+    } catch (error) {
+      try {
+        replayManager.delete(props.id);
+      } catch (rollbackError) {
+        console.error("[ReplayManagerProvider] Failed to rollback replay after storage error", rollbackError);
+      }
+
+      throw error;
+    }
 
     return replay;
   }, []);
 
   const removeReplay = useCallback((id: string) => {
-    const wasRemoved = replayManager.delete(id);
-    if (wasRemoved) {
-      replayStorageService.remove(id);
-    }
-
-    return wasRemoved;
+    replayStorageService.remove(id);
+    return replayManager.delete(id);
   }, []);
 
   const getReplay = useCallback((id: string) => replayManager.get(id), []);
