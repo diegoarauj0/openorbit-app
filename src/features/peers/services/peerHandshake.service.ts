@@ -126,7 +126,7 @@ class PeerHandshakeService {
     };
 
     handshake.timeout = setTimeout(() => {
-      this.handshakes.delete(from);
+      this.fail(from, new Error("Convite de contato expirou."));
     }, CONTACT_REQUEST_DECISION_TIMEOUT_MS);
 
     this.handshakes.set(from, handshake);
