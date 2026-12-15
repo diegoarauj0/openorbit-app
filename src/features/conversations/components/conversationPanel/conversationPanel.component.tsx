@@ -1,5 +1,6 @@
 import type { InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
 import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
+import { useReplayManagerContext } from "@/features/replays/contexts/replayManager.context";
 import { toHex } from "@/shared/utils/bytes.util";
 import { useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -56,6 +57,7 @@ function formatMessageTime(receivedAt: string): string {
 
 export function ConversationPanelComponent({ peer, isHiddenOnMobile, onBack }: InterfaceConversationPanelProps) {
   const { peerPairKey } = usePeerPairKeyContext();
+  const { replays } = useReplayManagerContext();
   const [draftMessage, setDraftMessage] = useState("");
 
   const localPublicKey = useMemo(() => {
@@ -198,6 +200,15 @@ export function ConversationPanelComponent({ peer, isHiddenOnMobile, onBack }: I
 
   const displayName = getPeerDisplayName(peer);
   const canSendMessage = peer.symmetricKey !== undefined && peer.symmetricKey.trim().length > 0 && localPublicKey !== null;
+  const hasHandshake = peer.symmetricKey !== undefined && peer.symmetricKey.trim().length > 0;
+  const hasAuthenticatedReplay = replays.some(
+    (replay) => replay.connection.connectionStatus === "connected" && replay.auth.authenticateStatus === "authenticated",
+  );
+  const connectionLabel = !hasHandshake
+    ? "Sem handshake"
+    : !hasAuthenticatedReplay
+      ? "Sem replay autenticado"
+      : "Conectado para entrega";
   const hasMessages = visibleMessages.length > 0;
 
   return (
@@ -214,7 +225,7 @@ export function ConversationPanelComponent({ peer, isHiddenOnMobile, onBack }: I
 
           <S.HeaderInfo>
             <S.HeaderName>{displayName}</S.HeaderName>
-            <S.HeaderStatus>{peer.symmetricKey ? "conectado" : "handshake pendente"}</S.HeaderStatus>
+            <S.HeaderStatus>{connectionLabel}</S.HeaderStatus>
           </S.HeaderInfo>
         </S.HeaderLeft>
       </S.Header>
