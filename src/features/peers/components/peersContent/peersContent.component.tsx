@@ -1,6 +1,6 @@
 import { PeerListComponent } from "../peerList/peerList.component";
 import type { PeerType } from "../../types/peer.type";
-import * as S from "./peersContent.component.styled";
+import * as S from "./peersContent.component.style";
 
 interface InterfacePeersContentProps {
   storedPeerPublicKeys: ReadonlySet<string>;

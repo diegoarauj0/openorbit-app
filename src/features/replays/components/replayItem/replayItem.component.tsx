@@ -2,7 +2,7 @@ import type { AuthenticateStatusType, ConnectionStatusType } from "@/shared/lib/
 import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay/replay.manager";
 import { notificationService } from "@/shared/services/notification.service";
 import { useReplayManagerContext } from "../../contexts/replayManager.context";
-import * as S from "./replayItem.component.styled";
+import * as S from "./replayItem.component.style";
 import * as lucide from "lucide-react";
 import { useCallback } from "react";
 

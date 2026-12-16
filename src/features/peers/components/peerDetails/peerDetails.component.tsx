@@ -1,7 +1,7 @@
 import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay/replay.manager";
 import { peerHandshakeService } from "../../services/peerHandshake.service";
 import type { PeerType } from "../../types/peer.type";
-import * as S from "./peerDetails.component.styled";
+import * as S from "./peerDetails.component.style";
 import { ArrowLeft, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 

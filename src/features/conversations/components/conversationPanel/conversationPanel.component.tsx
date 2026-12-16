@@ -11,7 +11,7 @@ import { useConversationMessagesInfiniteQuery } from "../../queries/useConversat
 import { useSendConversationMessageMutation } from "../../mutations/useSendConversationMessage.mutation";
 import { conversationMessagesQueryKey } from "../../queries/useConversationMessagesInfinite.query";
 import type { InterfaceStoredMessage } from "../../types/storedMessage.type";
-import * as S from "./conversationPanel.component.styled";
+import * as S from "./conversationPanel.component.style";
 import { LoggerService } from "@/shared/services/logger.service";
 
 const logger = new LoggerService("ConversationPanel");

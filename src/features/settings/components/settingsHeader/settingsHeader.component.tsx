@@ -1,5 +1,5 @@
 import type { LucideProps } from "lucide-react/dist/lucide-react.prefixed.js";
-import * as S from "./settingsHeader.component.styled";
+import * as S from "./settingsHeader.component.style";
 import type React from "react";
 
 interface InterfaceSettingHeaderProps {

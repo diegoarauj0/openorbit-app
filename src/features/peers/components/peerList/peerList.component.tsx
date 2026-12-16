@@ -2,7 +2,7 @@ import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.cont
 import { PeerItemComponent } from "../peerItem/peerItem.component";
 import type { PeerType } from "../../types/peer.type";
 import { toHex } from "@/shared/utils/bytes.util";
-import * as S from "./peerList.component.styled";
+import * as S from "./peerList.component.style";
 import { useMemo, type ReactNode } from "react";
 
 interface InterfacePeerListProps {

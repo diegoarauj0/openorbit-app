@@ -1,7 +1,7 @@
 import { formatConnectedAt, formatPublicKeyPreview } from "../../utils/peer.util";
 import type { PeerType } from "../../types/peer.type";
 import { ChevronRight, UserRound } from "lucide-react";
-import * as S from "./peerItem.component.styled";
+import * as S from "./peerItem.component.style";
 
 interface InterfacePeerItemProps {
   onSelect: (peer: PeerType) => void;

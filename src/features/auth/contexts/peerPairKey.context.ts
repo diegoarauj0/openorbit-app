@@ -8,10 +8,10 @@ export interface InterfacePeerPairKey {
 }
 
 interface InterfacePeerPairKeyContext {
+  generateRandomPairKey: () => Promise<void>;
   importPairKey: (pairKey: string) => void;
   peerPairKey: InterfacePeerPairKey | null;
   exportPairKey: () => string | null;
-  generateRandomPairKey: () => Promise<void>;
   deletePairKey: () => Promise<void>;
 }
 
@@ -19,6 +19,7 @@ export const PeerPairKeyContext = createContext<InterfacePeerPairKeyContext | nu
 
 export function usePeerPairKeyContext(): InterfacePeerPairKeyContext {
   const context = useContext(PeerPairKeyContext);
+  
   if (context === null) {
     throw new Error("usePeerPairKeyContext must be used within PeerPairKeyProvider.");
   }

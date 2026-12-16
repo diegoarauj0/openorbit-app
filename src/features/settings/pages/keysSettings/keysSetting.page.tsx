@@ -4,10 +4,10 @@ import { SettingsRowComponent } from "../../components/settingsRow/settingsRow.c
 import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
 import { notificationService } from "@/shared/services/notification.service";
 import { SETTINGS_CONSTANT } from "../../constants/settings.constant";
-import { SettingsButton } from "../../styles/settingsButton.styled";
+import { SettingsButton } from "../../styles/settingsButton.style";
 import { LoggerService } from "@/shared/services/logger.service";
-import * as P from "../../styles/settingsPanel.styled";
-import * as S from "../../styles/settingsSpec.styled";
+import * as P from "../../styles/settingsPanel.style";
+import * as S from "../../styles/settingsSpec.style";
 import { ArrowLeft, KeyRound } from "lucide-react";
 import { toHex } from "@/shared/utils/bytes.util";
 import { useCallback } from "react";

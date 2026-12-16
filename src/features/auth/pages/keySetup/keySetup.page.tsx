@@ -1,30 +1,34 @@
-import { PrimaryButton, SecondaryButton } from "@/shared/styles/buttons.styled";
+import { PrimaryButton, SecondaryButton } from "@/shared/styles/buttons.style";
 import { PopupComponent } from "@/shared/components/popup/popup.component";
 import { usePeerPairKeyContext } from "../../contexts/peerPairKey.context";
-import { Input } from "@/shared/styles/inputs.styled";
-import { useState, type SubmitEvent } from "react";
-import * as S from "./keySetup.page.styled";
+import { useCallback, useState, type SubmitEvent } from "react";
+import { Input } from "@/shared/styles/inputs.style";
+import * as S from "./keySetup.page.style";
 
 export function KeySetupPage() {
   const { generateRandomPairKey, importPairKey } = usePeerPairKeyContext();
+
   const [isImportPopupOpen, setIsImportPopupOpen] = useState<boolean>(false);
   const [pairKeyInput, setPairKeyInput] = useState("");
 
-  function handleImportSubmit(event: SubmitEvent) {
-    event.preventDefault();
+  const handleImportSubmit = useCallback(
+    (event: SubmitEvent) => {
+      event.preventDefault();
 
-    const pairKey = pairKeyInput.trim();
-    if (pairKey === "") return;
+      const pairKey = pairKeyInput.trim();
+      if (pairKey === "") return;
 
-    importPairKey(pairKey);
+      importPairKey(pairKey);
+      setPairKeyInput("");
+      setIsImportPopupOpen(false);
+    },
+    [importPairKey, pairKeyInput],
+  );
+
+  const handleClosePopup = useCallback(() => {
     setPairKeyInput("");
     setIsImportPopupOpen(false);
-  }
-
-  function handleClosePopup() {
-    setPairKeyInput("");
-    setIsImportPopupOpen(false);
-  }
+  }, []);
 
   return (
     <S.Page>
@@ -53,6 +57,7 @@ export function KeySetupPage() {
         <PrimaryButton type="button" onClick={generateRandomPairKey}>
           Gerar par de chaves
         </PrimaryButton>
+
         <SecondaryButton type="button" onClick={() => setIsImportPopupOpen(true)}>
           Importar chaves
         </SecondaryButton>

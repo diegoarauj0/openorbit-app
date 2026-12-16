@@ -1,4 +1,4 @@
-import * as S from "./notificationConfirmation.component.styled";
+import * as S from "./notificationConfirmation.component.style";
 import type { CallbackType } from "@/shared/types/common.type";
 
 interface InterfaceNotificationConfirmationProps {

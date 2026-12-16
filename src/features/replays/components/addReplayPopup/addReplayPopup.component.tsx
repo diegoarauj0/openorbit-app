@@ -1,12 +1,12 @@
 import { addReplayValidator, type AddReplayFormType } from "../../validators/addReplay.validator";
-import { PrimaryButton, SecondaryButton } from "@/shared/styles/buttons.styled";
+import { PrimaryButton, SecondaryButton } from "@/shared/styles/buttons.style";
 import { useReplayManagerContext } from "../../contexts/replayManager.context";
 import { notificationService } from "@/shared/services/notification.service";
 import { PopupComponent } from "@/shared/components/popup/popup.component";
 import { LoggerService } from "@/shared/services/logger.service";
-import * as S from "./addReplayPopup.component.styled";
+import * as S from "./addReplayPopup.component.style";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Input } from "@/shared/styles/inputs.styled";
+import { Input } from "@/shared/styles/inputs.style";
 import { useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
 

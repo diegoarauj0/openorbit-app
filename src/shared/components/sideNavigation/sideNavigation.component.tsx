@@ -1,4 +1,4 @@
-import * as S from "./sideNavigation.component.styled";
+import * as S from "./sideNavigation.component.style";
 import { useLocation } from "react-router";
 import { ROUTE_CONSTANT } from "@/app/constants/route.constant";
 

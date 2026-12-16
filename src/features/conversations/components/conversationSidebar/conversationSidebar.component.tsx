@@ -1,7 +1,7 @@
 import type { InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
-import * as S from "./conversationSidebar.component.styled";
+import * as S from "./conversationSidebar.component.style";
 
 interface InterfaceConversationSidebarProps {
   peers: readonly InterfaceStoredPeer[];

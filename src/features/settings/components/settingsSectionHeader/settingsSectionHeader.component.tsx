@@ -1,4 +1,4 @@
-import * as S from "./settingsSectionHeader.component.styled";
+import * as S from "./settingsSectionHeader.component.style";
 
 interface InterfaceSettingsSectionHeaderProps {
   title: string;

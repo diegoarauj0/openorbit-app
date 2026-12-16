@@ -1,4 +1,4 @@
-import { NotificationStyles } from "@/shared/styles/notification.styled";
+import { NotificationStyles } from "@/shared/styles/notification.style";
 import { ToastContainer } from "react-toastify";
 
 export function NotificationContainerComponent() {

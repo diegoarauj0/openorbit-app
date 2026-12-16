@@ -6,7 +6,7 @@ import { usePeerStorageContext } from "../../contexts/peerStorage.context";
 import { usePeersByReplayQuery } from "../../queries/usePeersByReplay.query";
 import type { PeerType } from "../../types/peer.type";
 import { useMemo, useState } from "react";
-import * as S from "./peers.page.styled";
+import * as S from "./peers.page.style";
 
 export function PeersPage() {
   const { replays } = useReplayManagerContext();

@@ -1,5 +1,5 @@
 import { SettingsMenuComponent } from "../../components/settingsMenu/settingsMenu.component";
-import * as S from "./settings.layout.styled";
+import * as S from "./settings.layout.style";
 import { useOutlet } from "react-router";
 
 export function SettingsLayout() {

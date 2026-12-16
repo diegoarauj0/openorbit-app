@@ -6,10 +6,10 @@ import { getOpenOrbitDatabase, OPEN_ORBIT_DATABASE } from "@/shared/openOrbitDat
 import { usePeerStorageContext } from "@/features/peers/contexts/peerStorage.context";
 import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
 import { notificationService } from "@/shared/services/notification.service";
-import { SettingsButton } from "../../styles/settingsButton.styled";
+import { SettingsButton } from "../../styles/settingsButton.style";
 import { LoggerService } from "@/shared/services/logger.service";
-import * as P from "../../styles/settingsPanel.styled";
-import * as S from "../../styles/settingsSpec.styled";
+import * as P from "../../styles/settingsPanel.style";
+import * as S from "../../styles/settingsSpec.style";
 import { ArrowLeft, UserRound } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useCallback } from "react";

@@ -1,7 +1,7 @@
 import { AddReplayPopupComponent } from "../../components/addReplayPopup/addReplayPopup.component";
 import { ReplayListComponent } from "../../components/replayList/replayList.component";
 import { useReplayManagerContext } from "../../contexts/replayManager.context";
-import * as S from "./replays.page.styled";
+import * as S from "./replays.page.style";
 import * as lucide from "lucide-react";
 import { useState } from "react";
 
