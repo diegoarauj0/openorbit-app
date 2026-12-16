@@ -2,12 +2,14 @@ import * as S from "./settingsRow.component.styled";
 import type { PropsWithChildren } from "react";
 
 export interface InterfaceSettingsRowProps extends PropsWithChildren {
-  $stacked?: boolean;
   description: string;
+  $stacked?: boolean;
   title: string;
 }
 
-export function SettingsRowComponent({ children, description, title, $stacked }: InterfaceSettingsRowProps) {
+export function SettingsRowComponent(props: InterfaceSettingsRowProps) {
+  const { children, description, title, $stacked } = props;
+
   return (
     <S.SettingsRow $stacked={$stacked}>
       <S.SettingsRowText>

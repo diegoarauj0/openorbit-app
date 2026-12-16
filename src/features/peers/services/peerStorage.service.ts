@@ -1,13 +1,5 @@
 import { getOpenOrbitDatabase, OPEN_ORBIT_DATABASE } from "@/shared/openOrbitDatabase";
 import type { AddStoredPeerType, InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
-import type { DBSchema } from "idb";
-
-interface InterfacePeerDatabase extends DBSchema {
-  [OPEN_ORBIT_DATABASE.STORE.PEERS]: {
-    value: InterfaceStoredPeer;
-    key: string;
-  };
-}
 
 type PeerStorageListener = () => void;
 
@@ -175,7 +167,7 @@ class PeerStorageService {
   }
 
   private getDatabase() {
-    return getOpenOrbitDatabase<InterfacePeerDatabase>();
+    return getOpenOrbitDatabase();
   }
 }
 

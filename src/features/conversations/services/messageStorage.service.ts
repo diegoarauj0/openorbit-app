@@ -1,18 +1,6 @@
 import { getOpenOrbitDatabase, OPEN_ORBIT_DATABASE } from "@/shared/openOrbitDatabase";
 import type { InterfaceStoredMessage } from "@/features/conversations/types/storedMessage.type";
-import type { DBSchema } from "idb";
 import { compareStoredMessages } from "../utils/conversation.util";
-
-interface InterfaceMessageDatabase extends DBSchema {
-  [OPEN_ORBIT_DATABASE.STORE.MESSAGES]: {
-    value: InterfaceStoredMessage;
-    key: string;
-    indexes: {
-      [OPEN_ORBIT_DATABASE.INDEX.MESSAGES_BY_CONVERSATION_ID]: string;
-      [OPEN_ORBIT_DATABASE.INDEX.MESSAGES_BY_CONVERSATION_ORDER]: [string, number, string, string];
-    };
-  };
-}
 
 export interface InterfaceGetConversationMessagesPageInput {
   conversationId: string;
@@ -245,7 +233,7 @@ class MessageStorageService {
   }
 
   private getDatabase() {
-    return getOpenOrbitDatabase<InterfaceMessageDatabase>();
+    return getOpenOrbitDatabase();
   }
 }
 

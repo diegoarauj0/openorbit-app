@@ -56,39 +56,50 @@ class PeerHandshakeService {
   private readonly peerMessageService: PeerMessageService = peerMessageService;
 
   private readonly handshakes = new Map<string, PeerHandshakeState>();
+  private messageUnsubscribes: Array<() => void> | null = null;
 
-  public initialize(): void {
-    this.peerMessageService.on({
-      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_REQUEST,
-      handler: ({ from, messageId, replay }) => {
-        this.onPeerRequest(from, replay, messageId);
-      },
-    });
+  public initialize(): () => void {
+    if (this.messageUnsubscribes !== null) {
+      return () => this.dispose();
+    }
 
-    this.peerMessageService.on({
-      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_RESPONSE,
-      handler: ({ from, messageId, payload }) => {
-        if (messageId === undefined) return;
-        if (typeof (payload as { accepted?: unknown }).accepted !== "boolean") return;
-        this.onPeerResponse(from, messageId, payload as { accepted: boolean });
-      },
-    });
+    this.messageUnsubscribes = [
+      this.peerMessageService.on({
+        event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_REQUEST,
+        handler: ({ from, messageId, replay }) => {
+          this.onPeerRequest(from, replay, messageId);
+        },
+      }),
+      this.peerMessageService.on({
+        event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_RESPONSE,
+        handler: ({ from, messageId, payload }) => {
+          if (messageId === undefined) return;
+          if (typeof (payload as { accepted?: unknown }).accepted !== "boolean") return;
+          this.onPeerResponse(from, messageId, payload as { accepted: boolean });
+        },
+      }),
+      this.peerMessageService.on({
+        event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_KEY_EXCHANGE,
+        handler: ({ from, messageId, payload }) => {
+          if (messageId === undefined) return;
+          void this.onKeyExchange(from, messageId, payload as { symmetricKey?: unknown; publicKey?: unknown });
+        },
+      }),
+      this.peerMessageService.on({
+        event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_KEY_EXCHANGE_CONFIRMED,
+        handler: ({ from, messageId, payload }) => {
+          if (messageId === undefined) return;
+          this.onKeyExchangeConfirmed(from, messageId, payload as { publicKey?: unknown });
+        },
+      }),
+    ];
 
-    this.peerMessageService.on({
-      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_KEY_EXCHANGE,
-      handler: ({ from, messageId, payload }) => {
-        if (messageId === undefined) return;
-        void this.onKeyExchange(from, messageId, payload as { symmetricKey?: unknown; publicKey?: unknown });
-      },
-    });
+    return () => this.dispose();
+  }
 
-    this.peerMessageService.on({
-      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_KEY_EXCHANGE_CONFIRMED,
-      handler: ({ from, messageId, payload }) => {
-        if (messageId === undefined) return;
-        this.onKeyExchangeConfirmed(from, messageId, payload as { publicKey?: unknown });
-      },
-    });
+  public dispose(): void {
+    this.messageUnsubscribes?.forEach((unsubscribe) => unsubscribe());
+    this.messageUnsubscribes = null;
   }
 
   private generateSymmetricKey(): string {

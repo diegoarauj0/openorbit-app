@@ -1,20 +1,17 @@
 import * as S from "./notificationConfirmation.component.styled";
+import type { CallbackType } from "@/shared/types/common.type";
 
 interface InterfaceNotificationConfirmationProps {
-  message: string;
+  onAccept: CallbackType;
+  onReject: CallbackType;
   acceptLabel: string;
   rejectLabel: string;
-  onAccept: () => void;
-  onReject: () => void;
+  message: string;
 }
 
-export function NotificationConfirmationComponent({
-  message,
-  acceptLabel,
-  rejectLabel,
-  onAccept,
-  onReject,
-}: InterfaceNotificationConfirmationProps) {
+export function NotificationConfirmationComponent(props: InterfaceNotificationConfirmationProps) {
+  const { message, acceptLabel, rejectLabel, onAccept, onReject } = props;
+
   return (
     <S.Content>
       <S.Message>{message}</S.Message>

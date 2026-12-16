@@ -35,82 +35,94 @@ function getPeerSecurityContext(from: string): { symmetricKey: string; remoteSig
   return { symmetricKey, remoteSignaturePublicKey };
 }
 
-export function peerChatBootstrap(): void {
-  peerMessageService.on<unknown>({
-    event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CHAT_MESSAGE,
-    handler: async ({ from, messageId, payload }) => {
-      const securityContext = getPeerSecurityContext(from);
-      if (securityContext === null) return;
+export function peerChatBootstrap(): () => void {
+  const unsubscribes: Array<() => void> = [];
 
-      try {
-        const expectedConversationId = conversationMessageService.getConversationIdForPeer(from);
-        const storedMessages = await conversationSyncService.handleIncomingMessage({
-          rawMessage: payload,
-          fromPeerPublicKey: from,
-          expectedConversationId,
-          symmetricKey: securityContext.symmetricKey,
-          remoteSignaturePublicKey: securityContext.remoteSignaturePublicKey,
-        });
+  unsubscribes.push(
+    peerMessageService.on<unknown>({
+      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CHAT_MESSAGE,
+      handler: async ({ from, messageId, payload }) => {
+        const securityContext = getPeerSecurityContext(from);
+        if (securityContext === null) return;
 
-        if (storedMessages.length > 0) {
-          await queryClient.invalidateQueries({
-            queryKey: ["conversation-messages", storedMessages[0].conversationId],
+        try {
+          const expectedConversationId = conversationMessageService.getConversationIdForPeer(from);
+          const storedMessages = await conversationSyncService.handleIncomingMessage({
+            rawMessage: payload,
+            fromPeerPublicKey: from,
+            expectedConversationId,
+            symmetricKey: securityContext.symmetricKey,
+            remoteSignaturePublicKey: securityContext.remoteSignaturePublicKey,
+          });
+
+          if (storedMessages.length > 0) {
+            await queryClient.invalidateQueries({
+              queryKey: ["conversation-messages", storedMessages[0].conversationId],
+            });
+          }
+        } catch (error) {
+          console.warn("[PeerChatBootstrap] Ignoring invalid incoming chat message.", {
+            from,
+            messageId,
+            error: error instanceof Error ? error.message : String(error),
           });
         }
-      } catch (error) {
-        console.warn("[PeerChatBootstrap] Ignoring invalid incoming chat message.", {
-          from,
-          messageId,
-          error: error instanceof Error ? error.message : String(error),
-        });
-      }
-    },
-  });
+      },
+    }),
+  );
 
-  peerMessageService.on<unknown>({
-    event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CHAT_MESSAGE_SYNC_REQUEST,
-    handler: async ({ from, payload }) => {
-      const securityContext = getPeerSecurityContext(from);
-      if (securityContext === null) return;
+  unsubscribes.push(
+    peerMessageService.on<unknown>({
+      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CHAT_MESSAGE_SYNC_REQUEST,
+      handler: async ({ from, payload }) => {
+        const securityContext = getPeerSecurityContext(from);
+        if (securityContext === null) return;
 
-      try {
-        await conversationSyncService.handleSyncRequest(from, payload);
-      } catch (error) {
-        console.warn("[PeerChatBootstrap] Failed to handle message sync request.", {
-          from,
-          error: error instanceof Error ? error.message : String(error),
-        });
-      }
-    },
-  });
-
-  peerMessageService.on<unknown>({
-    event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CHAT_MESSAGE_SYNC_RESPONSE,
-    handler: async ({ from, payload }) => {
-      const securityContext = getPeerSecurityContext(from);
-      if (securityContext === null) return;
-
-      try {
-        const expectedConversationId = conversationMessageService.getConversationIdForPeer(from);
-        const storedMessages = await conversationSyncService.handleSyncResponse({
-          fromPeerPublicKey: from,
-          payload,
-          expectedConversationId,
-          symmetricKey: securityContext.symmetricKey,
-          remoteSignaturePublicKey: securityContext.remoteSignaturePublicKey,
-        });
-
-        if (storedMessages.length > 0) {
-          await queryClient.invalidateQueries({
-            queryKey: ["conversation-messages", storedMessages[0].conversationId],
+        try {
+          await conversationSyncService.handleSyncRequest(from, payload);
+        } catch (error) {
+          console.warn("[PeerChatBootstrap] Failed to handle message sync request.", {
+            from,
+            error: error instanceof Error ? error.message : String(error),
           });
         }
-      } catch (error) {
-        console.warn("[PeerChatBootstrap] Failed to handle message sync response.", {
-          from,
-          error: error instanceof Error ? error.message : String(error),
-        });
-      }
-    },
-  });
+      },
+    }),
+  );
+
+  unsubscribes.push(
+    peerMessageService.on<unknown>({
+      event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CHAT_MESSAGE_SYNC_RESPONSE,
+      handler: async ({ from, payload }) => {
+        const securityContext = getPeerSecurityContext(from);
+        if (securityContext === null) return;
+
+        try {
+          const expectedConversationId = conversationMessageService.getConversationIdForPeer(from);
+          const storedMessages = await conversationSyncService.handleSyncResponse({
+            fromPeerPublicKey: from,
+            payload,
+            expectedConversationId,
+            symmetricKey: securityContext.symmetricKey,
+            remoteSignaturePublicKey: securityContext.remoteSignaturePublicKey,
+          });
+
+          if (storedMessages.length > 0) {
+            await queryClient.invalidateQueries({
+              queryKey: ["conversation-messages", storedMessages[0].conversationId],
+            });
+          }
+        } catch (error) {
+          console.warn("[PeerChatBootstrap] Failed to handle message sync response.", {
+            from,
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
+      },
+    }),
+  );
+
+  return () => {
+    unsubscribes.forEach((unsubscribe) => unsubscribe());
+  };
 }

@@ -1,4 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import type { InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
+import type { InterfaceStoredMessage } from "@/features/conversations/types/storedMessage.type";
 
 export const OPEN_ORBIT_DATABASE = {
   NAME: "openorbit",
@@ -13,6 +15,21 @@ export const OPEN_ORBIT_DATABASE = {
   },
 } as const;
 
+export interface OpenOrbitDatabaseSchema extends DBSchema {
+  [OPEN_ORBIT_DATABASE.STORE.PEERS]: {
+    key: string;
+    value: InterfaceStoredPeer;
+  };
+  [OPEN_ORBIT_DATABASE.STORE.MESSAGES]: {
+    key: string;
+    value: InterfaceStoredMessage;
+    indexes: {
+      [OPEN_ORBIT_DATABASE.INDEX.MESSAGES_BY_CONVERSATION_ID]: string;
+      [OPEN_ORBIT_DATABASE.INDEX.MESSAGES_BY_CONVERSATION_ORDER]: [string, number, string, string];
+    };
+  };
+}
+
 const DATABASE_STORES = [
   {
     name: OPEN_ORBIT_DATABASE.STORE.PEERS,
@@ -24,11 +41,11 @@ const DATABASE_STORES = [
   },
 ] as const;
 
-let databasePromise: Promise<IDBPDatabase> | null = null;
+let databasePromise: Promise<IDBPDatabase<OpenOrbitDatabaseSchema>> | null = null;
 
-export function getOpenOrbitDatabase<SchemaType extends DBSchema>(): Promise<IDBPDatabase<SchemaType>> {
+export function getOpenOrbitDatabase(): Promise<IDBPDatabase<OpenOrbitDatabaseSchema>> {
   if (databasePromise === null) {
-    databasePromise = openDB(OPEN_ORBIT_DATABASE.NAME, OPEN_ORBIT_DATABASE.VERSION, {
+    databasePromise = openDB<OpenOrbitDatabaseSchema>(OPEN_ORBIT_DATABASE.NAME, OPEN_ORBIT_DATABASE.VERSION, {
       upgrade(database, _oldVersion, _newVersion, transaction) {
         for (const store of DATABASE_STORES) {
           if (!database.objectStoreNames.contains(store.name)) {
@@ -58,5 +75,5 @@ export function getOpenOrbitDatabase<SchemaType extends DBSchema>(): Promise<IDB
     });
   }
 
-  return databasePromise as Promise<IDBPDatabase<SchemaType>>;
+  return databasePromise;
 }

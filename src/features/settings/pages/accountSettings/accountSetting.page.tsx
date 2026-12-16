@@ -1,39 +1,29 @@
 import { SettingsSectionHeaderComponent } from "../../components/settingsSectionHeader/settingsSectionHeader.component";
 import { SettingHeaderComponent } from "../../components/settingsHeader/settingsHeader.component";
 import { SettingsRowComponent } from "../../components/settingsRow/settingsRow.component";
+import { getOpenOrbitDatabase, OPEN_ORBIT_DATABASE } from "@/shared/openOrbitDatabase";
 import { notificationService } from "@/shared/services/notification.service";
 import { SettingsButton } from "../../styles/settingsButton.styled";
-import { getOpenOrbitDatabase, OPEN_ORBIT_DATABASE } from "@/shared/openOrbitDatabase";
 import * as P from "../../styles/settingsPanel.styled";
 import * as S from "../../styles/settingsSpec.styled";
 import { ArrowLeft, UserRound } from "lucide-react";
 import { useCallback } from "react";
-import type { DBSchema } from "idb";
-
-interface LocalSchema extends DBSchema {
-  peers: { key: string; value: unknown };
-  messages: {
-    key: string;
-    value: unknown;
-    indexes: { byConversationId: string; byConversationOrder: [string, number, string, string] };
-  };
-}
-
-async function clearAllLocalData(): Promise<void> {
-  localStorage.clear();
-
-  const database = await getOpenOrbitDatabase<LocalSchema>();
-  const storeNames = [OPEN_ORBIT_DATABASE.STORE.PEERS, OPEN_ORBIT_DATABASE.STORE.MESSAGES] as const;
-
-  await Promise.all(
-    storeNames.map(async (storeName) => {
-      if (!database.objectStoreNames.contains(storeName)) return;
-      await database.clear(storeName);
-    }),
-  );
-}
 
 export function AccountSettingPage() {
+  const clearAllLocalData = useCallback(async () => {
+    localStorage.clear();
+
+    const database = await getOpenOrbitDatabase();
+    const storeNames = [OPEN_ORBIT_DATABASE.STORE.PEERS, OPEN_ORBIT_DATABASE.STORE.MESSAGES] as const;
+
+    await Promise.all(
+      storeNames.map(async (storeName) => {
+        if (!database.objectStoreNames.contains(storeName)) return;
+        await database.clear(storeName);
+      }),
+    );
+  }, []);
+
   const onDeleteAccount = useCallback(() => {
     notificationService.confirmation(
       "Deletar conta e sair? Isso apagará chaves, contatos, conversas e replays salvos neste dispositivo. Esta ação não pode ser desfeita.",
@@ -55,7 +45,7 @@ export function AccountSettingPage() {
         },
       },
     );
-  }, []);
+  }, [clearAllLocalData]);
 
   return (
     <>

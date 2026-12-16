@@ -1,25 +1,12 @@
-import { PeerKeyPairRequired } from "@/features/auth/components/peerKeyPairRequired/peerKeyPairRequired.component";
-import { ConversationsPage } from "@/features/conversations/pages/conversations/conversations.page";
-import { KeysSettingPage } from "@/features/settings/pages/keysSettings/keysSetting.page";
-import { AccountSettingPage } from "@/features/settings/pages/accountSettings/accountSetting.page";
-import { SettingsLayout } from "@/features/settings/layouts/settings/settings.layout";
-import { ReplaysPage } from "@/features/replays/pages/replays/replays.page";
-import { PeersPage } from "@/features/peers/pages/peers/peers.page";
-import { KeySetupPage } from "@/features/auth/pages/keySetup/keySetup.page";
-import { MainLayout } from "@/shared/layouts/main/main.layout";
 import { Navigate, createBrowserRouter } from "react-router";
 
 export const router = createBrowserRouter([
   {
     path: "/auth/key-setup",
-    element: <KeySetupPage />,
+    lazy: () => import("@/app/routes/keySetup.route"),
   },
   {
-    element: (
-      <PeerKeyPairRequired>
-        <MainLayout />
-      </PeerKeyPairRequired>
-    ),
+    lazy: () => import("@/app/routes/protectedMainLayout.route"),
     children: [
       {
         index: true,
@@ -27,29 +14,52 @@ export const router = createBrowserRouter([
       },
       {
         path: "/settings",
-        element: <SettingsLayout />,
+        lazy: async () => {
+          const { SettingsLayout } = await import("@/features/settings/layouts/settings/settings.layout");
+          return { Component: SettingsLayout };
+        },
         children: [
           {
+            index: true,
+            element: <Navigate to="keys" replace />,
+          },
+          {
             path: "keys",
-            element: <KeysSettingPage />,
+            lazy: async () => {
+              const { KeysSettingPage } = await import("@/features/settings/pages/keysSettings/keysSetting.page");
+              return { Component: KeysSettingPage };
+            },
           },
           {
             path: "account",
-            element: <AccountSettingPage />,
+            lazy: async () => {
+              const { AccountSettingPage } =
+                await import("@/features/settings/pages/accountSettings/accountSetting.page");
+              return { Component: AccountSettingPage };
+            },
           },
         ],
       },
       {
         path: "/replay",
-        element: <ReplaysPage />,
+        lazy: async () => {
+          const { ReplaysPage } = await import("@/features/replays/pages/replays/replays.page");
+          return { Component: ReplaysPage };
+        },
       },
       {
         path: "/peers",
-        element: <PeersPage />,
+        lazy: async () => {
+          const { PeersPage } = await import("@/features/peers/pages/peers/peers.page");
+          return { Component: PeersPage };
+        },
       },
       {
         path: "/conversations",
-        element: <ConversationsPage />,
+        lazy: async () => {
+          const { ConversationsPage } = await import("@/features/conversations/pages/conversations/conversations.page");
+          return { Component: ConversationsPage };
+        },
       },
       {
         path: "*",

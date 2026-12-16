@@ -1,0 +1,3 @@
+export const SETTINGS_CONSTANT = {
+  PRIVATE_KEY_PREVIEW_LENGTH: 8
+}

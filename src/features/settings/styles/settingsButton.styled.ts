@@ -4,6 +4,36 @@ interface InterfaceSettingsButtonProps {
   $variant?: "normal" | "danger";
 }
 
+const ButtonDangerCss = css`
+  border-color: ${({ theme }) => theme.colors.semantic.danger};
+  color: ${({ theme }) => theme.colors.semantic.danger};
+
+  &:hover:not(:disabled) {
+    background: rgba(248, 81, 73, 0.12);
+    box-shadow: 0 0 12px rgba(248, 81, 73, 0.18);
+  }
+
+  &:active:not(:disabled) {
+    background: rgba(248, 81, 73, 0.2);
+  }
+`;
+
+const ButtonNormalCss = css`
+  border-color: ${({ theme }) => theme.colors.border.default};
+  background: ${({ theme }) => theme.colors.background.surface};
+  color: ${({ theme }) => theme.colors.text.primary};
+
+  &:hover:not(:disabled) {
+    border-color: ${({ theme }) => theme.colors.accent.default};
+    background: ${({ theme }) => theme.colors.accent.muted};
+    box-shadow: 0 0 12px ${({ theme }) => theme.colors.accent.glowSoft};
+  }
+
+  &:active:not(:disabled) {
+    background: ${({ theme }) => theme.colors.background.elevated};
+  }
+`;
+
 export const SettingsButton = styled.button<InterfaceSettingsButtonProps>`
   display: inline-flex;
   align-items: center;
@@ -41,38 +71,5 @@ export const SettingsButton = styled.button<InterfaceSettingsButtonProps>`
     cursor: not-allowed;
   }
 
-  ${({ theme, $variant = "normal" }) =>
-    $variant === "danger"
-      ? css`
-          border-color: ${theme.colors.semantic.danger};
-
-          background: transparent;
-          color: ${theme.colors.semantic.danger};
-
-          &:hover:not(:disabled) {
-            background: rgba(248, 81, 73, 0.12);
-            box-shadow: 0 0 12px rgba(248, 81, 73, 0.18);
-          }
-
-          &:active:not(:disabled) {
-            background: rgba(248, 81, 73, 0.2);
-          }
-        `
-      : css`
-          border-color: ${theme.colors.border.default};
-
-          background: ${theme.colors.background.surface};
-          color: ${theme.colors.text.primary};
-
-          &:hover:not(:disabled) {
-            border-color: ${theme.colors.accent.default};
-
-            background: ${theme.colors.accent.muted};
-            box-shadow: 0 0 12px ${theme.colors.accent.glowSoft};
-          }
-
-          &:active:not(:disabled) {
-            background: ${theme.colors.background.elevated};
-          }
-        `}
+  ${({ $variant = "normal" }) => ($variant === "danger" ? ButtonDangerCss : ButtonNormalCss)}
 `;

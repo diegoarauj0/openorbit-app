@@ -9,17 +9,17 @@ import * as S from "../../styles/settingsSpec.styled";
 import { toHex } from "@/shared/utils/bytes.util";
 import { ArrowLeft, KeyRound } from "lucide-react";
 import { useCallback } from "react";
-
-const PRIVATE_KEY_PREVIEW_LENGTH = 8;
+import { SETTINGS_CONSTANT } from "../../constants/settings.constant";
 
 export function KeysSettingPage() {
   const { exportPairKey, peerPairKey } = usePeerPairKeyContext();
 
   const publicKeyHex = peerPairKey === null ? null : toHex(peerPairKey.publicKey);
   const privateKeyHex = peerPairKey === null ? null : toHex(peerPairKey.privateKey);
-  const privateKeyPreview = privateKeyHex === null ? null : privateKeyHex.slice(0, PRIVATE_KEY_PREVIEW_LENGTH) + "....";
 
+  const privateKeyPreviewLength = SETTINGS_CONSTANT.PRIVATE_KEY_PREVIEW_LENGTH;
 
+  const privateKeyPreview = privateKeyHex === null ? null : privateKeyHex.slice(0, privateKeyPreviewLength) + "....";
 
   const onCopyPairKey = useCallback(() => {
     notificationService.confirmation(
@@ -132,8 +132,6 @@ export function KeysSettingPage() {
               </SettingsButton>
             </S.SettingsRowActions>
           </SettingsRowComponent>
-
-
         </S.SettingsSection>
       </S.SettingsBody>
     </>
