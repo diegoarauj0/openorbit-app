@@ -2,6 +2,7 @@ import { type PeerMessageService, peerMessageService } from "@/shared/lib/openor
 import { OPEN_ORBIT_CONSTANT } from "@/shared/lib/openorbit-client/openorbit.constant";
 import { isHex, toHex } from "@/shared/utils/bytes.util";
 import { peerStorageService } from "./peerStorage.service";
+import { LoggerService } from "@/shared/services/logger.service";
 
 const CONTACT_REQUEST_DECISION_TIMEOUT_MS = 5 * 60_000;
 const KEY_EXCHANGE_TIMEOUT_MS = 30_000;
@@ -51,6 +52,7 @@ interface PeerHandshakeState {
 }
 
 class PeerHandshakeService {
+  private readonly logger = new LoggerService("PeerHandshakeService");
   private readonly listeners = new Map<PeerHandshakeEvent, Set<(data: any) => void>>();
 
   private readonly peerMessageService: PeerMessageService = peerMessageService;
@@ -133,7 +135,7 @@ class PeerHandshakeService {
     if (!messageId || this.handshakes.has(from)) return;
 
     if (peerStorageService.getByPublicKey(from) !== undefined) {
-      console.warn("[PeerHandshakeService] Ignoring contact request from an already added peer.");
+      this.logger.warn("Convite de contato ignorado: peer já adicionado.", { from });
       return;
     }
 

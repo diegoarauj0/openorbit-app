@@ -2,6 +2,7 @@ import { peerMessageService } from "@/shared/lib/openorbit-client/peer/peer.mess
 import { OPEN_ORBIT_CONSTANT } from "@/shared/lib/openorbit-client/openorbit.constant";
 import type { InterfaceStoredMessage } from "@/features/conversations/types/storedMessage.type";
 import { conversationService, MissingParentMessageError } from "./conversation.service";
+import { LoggerService } from "@/shared/services/logger.service";
 
 interface InterfacePendingOrphanMessage {
   message: InterfaceStoredMessage;
@@ -26,6 +27,7 @@ const MAX_PENDING_ORPHANS = 200;
 const SYNC_REQUEST_COOLDOWN_MS = 3000;
 
 class ConversationSyncService {
+  private readonly logger = new LoggerService("ConversationSyncService");
   private readonly pendingOrphans = new Map<string, InterfacePendingOrphanMessage>();
   private readonly requestedHashes = new Map<string, number>();
 
@@ -171,10 +173,10 @@ class ConversationSyncService {
           continue;
         }
 
-        console.warn("[ConversationSyncService] Failed to process pending orphan message.", {
+        this.logger.warn("Falha ao processar mensagem órfã pendente.", {
           conversationId: item.message.conversationId,
           hash: item.message.hash,
-          error: error instanceof Error ? error.message : String(error),
+          error,
         });
       }
     }
@@ -227,11 +229,11 @@ class ConversationSyncService {
         },
       });
     } catch (error) {
-      console.warn("[ConversationSyncService] Failed to request missing parent message.", {
+      this.logger.warn("Falha ao solicitar mensagem pai ausente.", {
         fromPeerPublicKey,
         conversationId,
         hash,
-        error: error instanceof Error ? error.message : String(error),
+        error,
       });
     }
   }

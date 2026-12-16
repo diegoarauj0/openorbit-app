@@ -8,6 +8,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/shared/styles/inputs.styled";
 import { useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { LoggerService } from "@/shared/services/logger.service";
+
+const logger = new LoggerService("AddReplayPopup");
 
 interface InterfaceAddReplayPopupProps {
   onClose: () => void;
@@ -49,7 +52,7 @@ export function AddReplayPopupComponent({ isOpen, onClose }: InterfaceAddReplayP
       handleClose();
     } catch (error) {
       notificationService.error(`Não foi possível criar o replay "${values.name}".`);
-      console.error(error);
+      logger.error("Falha ao adicionar replay.", { id: values.name, error });
     }
   });
 

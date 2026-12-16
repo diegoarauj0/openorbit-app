@@ -1,6 +1,9 @@
 import { notificationService } from "@/shared/services/notification.service";
 import { peerHandshakeService } from "../services/peerHandshake.service";
 import { peerStorageService } from "../services/peerStorage.service";
+import { LoggerService } from "@/shared/services/logger.service";
+
+const logger = new LoggerService("PeerHandshakeBootstrap");
 
 // Keeps the same notification alive while the handshake of a peer progresses.
 const peerNotificationIds = new Map<string, string>();
@@ -14,6 +17,7 @@ function takePeerNotificationId(peerId: string): string | undefined {
 }
 
 export function peerHandshakeBootstrap(): () => void {
+  logger.debug("Inicializando bootstrap de handshake de peers.");
   const disposeMessages = peerHandshakeService.initialize();
   const unsubscribes: Array<() => void> = [disposeMessages];
 
@@ -31,14 +35,14 @@ export function peerHandshakeBootstrap(): () => void {
           notificationService.loading(`Estabelecendo conexão com o peer ${publicKey}...`, notificationId);
 
           void peerHandshakeService.accept(publicKey).catch((error: unknown) => {
-            console.error("[PeerHandshakeBootstrap] Failed to accept peer request", error);
+            logger.error("Falha ao aceitar convite de contato.", { peerId: publicKey, error });
           });
         },
         onReject: () => {
           peerNotificationIds.delete(publicKey);
 
           void peerHandshakeService.reject(publicKey).catch((error: unknown) => {
-            console.error("[PeerHandshakeBootstrap] Failed to reject peer request", error);
+            logger.error("Falha ao recusar convite de contato.", { peerId: publicKey, error });
 
             notificationService.error(`Não foi possível recusar o convite do peer ${publicKey}.`);
           });
@@ -76,7 +80,7 @@ export function peerHandshakeBootstrap(): () => void {
           remoteSignaturePublicKey: peer.remoteSignaturePublicKey,
         })
         .catch((error: unknown) => {
-          console.error("[PeerHandshakeBootstrap] Failed to store added peer", error);
+          logger.error("Falha ao persistir peer após handshake.", { peerId: peer.peerId, error });
           const message =
             error instanceof Error && /already exists/i.test(error.message)
               ? `O peer ${peer.peerId} já está na sua lista de contatos.`
@@ -88,7 +92,7 @@ export function peerHandshakeBootstrap(): () => void {
 
   unsubscribes.push(
     peerHandshakeService.on("peer.error", ({ peerId, error }) => {
-      console.error(`[PeerHandshakeBootstrap] Peer ${peerId} handshake failed`, error);
+      logger.error("Handshake com peer falhou.", { peerId, error });
 
       const detail = error.message;
       const message =
@@ -101,5 +105,6 @@ export function peerHandshakeBootstrap(): () => void {
 
   return () => {
     unsubscribes.forEach((unsubscribe) => unsubscribe());
+    logger.debug("Bootstrap de handshake de peers finalizado.");
   };
 }

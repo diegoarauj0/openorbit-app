@@ -1,8 +1,10 @@
 import { replayManager, type ReplayEntry, type ReplayProvider } from "../replay/replay.manager.js";
 import type { InterfaceFindPeerByPublicKeyResponse } from "./peer.type.js";
 import { OPEN_ORBIT_CONSTANT } from "../openorbit.constant.js";
+import { LoggerService } from "@/shared/services/logger.service.js";
 
 export class PeerRoutingService {
+  private readonly logger = new LoggerService("PeerRoutingService");
   private readonly cache: Map<string, Set<string>> = new Map();
   private readonly replayManager: ReplayProvider;
 
@@ -24,6 +26,7 @@ export class PeerRoutingService {
 
   public clearCache(publicKey: string): void {
     this.cache.delete(publicKey);
+    this.logger.verbose("Cache de roteamento do peer limpo.", { publicKey });
   }
 
   public clearAllCache(): void {

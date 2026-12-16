@@ -1,3 +1,5 @@
+import { LoggerService } from "@/shared/services/logger.service";
+
 interface InterfaceReplayStorageItem {
   id: string;
   url: string;
@@ -6,6 +8,7 @@ interface InterfaceReplayStorageItem {
 const REPLAYS_STORAGE_KEY = "replays";
 
 class ReplayStorageService {
+  private readonly logger = new LoggerService("ReplayStorageService");
   public add(id: string, url: string): void {
     const normalizedId = id.trim();
     const normalizedUrl = url.trim();
@@ -46,6 +49,11 @@ class ReplayStorageService {
     localStorage.setItem(REPLAYS_STORAGE_KEY, JSON.stringify(nextReplays));
   }
 
+  public clear(): void {
+    localStorage.removeItem(REPLAYS_STORAGE_KEY);
+    this.logger.debug("Storage de replays limpo.");
+  }
+
   public getAll(): InterfaceReplayStorageItem[] {
     const storedValue = localStorage.getItem(REPLAYS_STORAGE_KEY);
     if (storedValue === null) return [];
@@ -54,13 +62,13 @@ class ReplayStorageService {
     try {
       parsedValue = JSON.parse(storedValue);
     } catch (error) {
-      console.warn("[ReplayStorageService] Invalid stored replays JSON. Clearing storage key.", error);
+      this.logger.warn("JSON inválido no storage de replays. Limpando chave.", error);
       localStorage.removeItem(REPLAYS_STORAGE_KEY);
       return [];
     }
 
     if (!Array.isArray(parsedValue)) {
-      console.warn("[ReplayStorageService] Invalid stored replays format. Clearing storage key.");
+      this.logger.warn("Formato inválido no storage de replays. Limpando chave.");
       localStorage.removeItem(REPLAYS_STORAGE_KEY);
       return [];
     }
@@ -71,7 +79,7 @@ class ReplayStorageService {
       try {
         parsedReplays.push(this.parseReplayStorageItem(item));
       } catch (error) {
-        console.warn("[ReplayStorageService] Invalid stored replay item. Clearing storage key.", error);
+        this.logger.warn("Item inválido no storage de replays. Limpando chave.", error);
         localStorage.removeItem(REPLAYS_STORAGE_KEY);
         return [];
       }

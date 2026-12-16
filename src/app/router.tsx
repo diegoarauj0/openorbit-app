@@ -20,7 +20,6 @@ export const router = createBrowserRouter([
         },
         children: [
           {
-            index: true,
             element: <Navigate to="keys" replace />,
           },
           {

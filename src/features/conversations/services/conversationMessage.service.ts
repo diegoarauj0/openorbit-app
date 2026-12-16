@@ -7,6 +7,7 @@ import type { InterfaceStoredMessage } from "@/features/conversations/types/stor
 import { buildConversationId } from "../utils/conversation.util";
 import { conversationService } from "./conversation.service";
 import { messageCryptoService } from "./messageCrypto.service";
+import { LoggerService } from "@/shared/services/logger.service";
 
 const LOCAL_PEER_PAIR_KEY_STORAGE_NAME = "peerPairKey";
 
@@ -16,6 +17,7 @@ export interface InterfaceSendConversationMessageInput {
 }
 
 class ConversationMessageService {
+  private readonly logger = new LoggerService("ConversationMessageService");
   public getLocalPublicKeyHex(): string | null {
     const pairKey = pairKeyStorageService.get(LOCAL_PEER_PAIR_KEY_STORAGE_NAME);
 
@@ -73,6 +75,7 @@ class ConversationMessageService {
     });
 
     try {
+      this.logger.debug("Enviando mensagem de conversa.", { messageId: message.id, conversationId });
       await peerMessageService.send<InterfaceStoredMessage>({
         to: peerPublicKey,
         messageId: message.id,
@@ -82,8 +85,11 @@ class ConversationMessageService {
         },
       });
 
-      return await conversationService.updateMessageStatus(message, "sent");
+      const sentMessage = await conversationService.updateMessageStatus(message, "sent");
+      this.logger.success("Mensagem de conversa enviada.", { messageId: message.id, conversationId });
+      return sentMessage;
     } catch (error) {
+      this.logger.error("Falha ao enviar mensagem de conversa.", { messageId: message.id, conversationId, error });
       await conversationService.updateMessageStatus(message, "failed");
       throw error;
     }
@@ -124,6 +130,7 @@ class ConversationMessageService {
     const pendingMessage = await conversationService.updateMessageStatus(message, "pending");
 
     try {
+      this.logger.debug("Reenviando mensagem de conversa.", { messageId: pendingMessage.id, conversationId: pendingMessage.conversationId });
       await peerMessageService.send<InterfaceStoredMessage>({
         to: peer.publicKey,
         messageId: pendingMessage.id,
@@ -133,8 +140,11 @@ class ConversationMessageService {
         },
       });
 
-      return await conversationService.updateMessageStatus(pendingMessage, "sent");
+      const sentMessage = await conversationService.updateMessageStatus(pendingMessage, "sent");
+      this.logger.success("Mensagem de conversa reenviada.", { messageId: pendingMessage.id, conversationId: pendingMessage.conversationId });
+      return sentMessage;
     } catch (error) {
+      this.logger.error("Falha ao reenviar mensagem de conversa.", { messageId: pendingMessage.id, conversationId: pendingMessage.conversationId, error });
       await conversationService.updateMessageStatus(pendingMessage, "failed");
       throw error;
     }

@@ -3,6 +3,9 @@ import { notificationService } from "@/shared/services/notification.service";
 import type { InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
 import { conversationMessageService, type InterfaceSendConversationMessageInput } from "../services/conversationMessage.service";
 import { conversationMessagesQueryKey } from "../queries/useConversationMessagesInfinite.query";
+import { LoggerService } from "@/shared/services/logger.service";
+
+const logger = new LoggerService("SendConversationMessageMutation");
 
 interface InterfaceUseSendConversationMessageMutationInput {
   peer: InterfaceStoredPeer;
@@ -47,7 +50,7 @@ export function useSendConversationMessageMutation(input: InterfaceUseSendConver
       });
     },
     onError: async (error) => {
-      console.error("[useSendConversationMessageMutation] Failed to send message", error);
+      logger.error("Falha ao enviar mensagem.", { peerId: input.peer.id, error });
       notificationService.error(getSendErrorMessage(error));
 
       const localPublicKey = conversationMessageService.getLocalPublicKeyHex();

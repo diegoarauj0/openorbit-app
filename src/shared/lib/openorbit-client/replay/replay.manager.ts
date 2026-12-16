@@ -1,6 +1,7 @@
 import { ReplayConnection } from "./replay.connection.js";
 import { ReplayAuth } from "./replay.auth.js";
 import type * as types from "./replay.type.js";
+import { LoggerService } from "@/shared/services/logger.service.js";
 
 export type { KeyPair, ReplayManagerEvent, ReplayManagerListener } from "./replay.type.js";
 
@@ -23,6 +24,7 @@ interface InternalEntry extends ReplayEntry {
 const EMPTY_SNAPSHOT: readonly ReplaySnapshot[] = Object.freeze([]);
 
 class ReplayManager {
+  private readonly logger = new LoggerService("ReplayManager");
   private readonly eventListeners = new Set<types.ReplayManagerListener>();
   private readonly storeListeners = new Set<types.CallbackType>();
 
@@ -76,6 +78,7 @@ class ReplayManager {
       throw new Error(`Replay "${url}" already exists.`);
     }
 
+    this.logger.debug("Criando replay.", { id, url });
     const connection = new ReplayConnection(url, id);
     const auth = new ReplayAuth(connection);
 
@@ -103,6 +106,7 @@ class ReplayManager {
     this.rebuildSnapshot();
     this.emit("added", id);
     this.notify();
+    this.logger.success("Replay adicionado ao gerenciador.", { id, url });
 
     return entry;
   }
@@ -110,6 +114,7 @@ class ReplayManager {
   public clearKeyPair(): void {
     if (this.keyPair === null) return;
 
+    this.logger.debug("Limpando key pair do gerenciador de replays.");
     this.keyPair = null;
 
     this.replays.forEach((entry) => {
@@ -121,6 +126,7 @@ class ReplayManager {
     const entry = this.replays.get(id);
     if (!entry) return false;
 
+    this.logger.debug("Removendo replay.", { id });
     this.teardown(entry, { sendLogout: true });
     return true;
   }
@@ -130,6 +136,7 @@ class ReplayManager {
   }
 
   public async updateKeyPair(keys: types.KeyPair): Promise<void> {
+    this.logger.debug("Atualizando key pair dos replays.", { replayCount: this.replays.size });
     await Promise.all([...this.replays.values()].map((entry) => entry.authPromise?.catch(() => undefined)));
 
     this.keyPair = keys;
@@ -185,6 +192,7 @@ class ReplayManager {
     const entry = this.replays.get(id);
     if (!entry || entry.removed) return;
 
+    this.logger.debug("Solicitando retry do replay.", { id });
     entry.connection.retry();
   }
 
@@ -201,7 +209,7 @@ class ReplayManager {
       try {
         entry.auth.logout();
       } catch (err) {
-        console.warn(err);
+        this.logger.warn("Falha ao enviar logout durante teardown do replay.", { id: entry.id, error: err });
       }
     }
 
@@ -211,6 +219,7 @@ class ReplayManager {
     this.rebuildSnapshot();
     this.emit("removed", entry.id);
     this.notify();
+    this.logger.debug("Replay removido do gerenciador.", { id: entry.id, sendLogout });
   }
 
   private buildSnapshot(id: string, url: string, connection: ReplayConnection, auth: ReplayAuth): ReplaySnapshot {
@@ -247,7 +256,7 @@ class ReplayManager {
       try {
         listener();
       } catch (err) {
-        console.error(err);
+        this.logger.error("Erro em listener de snapshot do ReplayManager.", err);
       }
     });
   }
@@ -257,7 +266,7 @@ class ReplayManager {
       try {
         callback(event, id);
       } catch (err) {
-        console.error(err);
+        this.logger.error("Erro em listener de eventos do ReplayManager.", { event, id, error: err });
       }
     });
   }

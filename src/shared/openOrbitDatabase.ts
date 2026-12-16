@@ -1,6 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import type { InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
 import type { InterfaceStoredMessage } from "@/features/conversations/types/storedMessage.type";
+import { LoggerService } from "@/shared/services/logger.service";
 
 export const OPEN_ORBIT_DATABASE = {
   NAME: "openorbit",
@@ -29,6 +30,8 @@ export interface OpenOrbitDatabaseSchema extends DBSchema {
     };
   };
 }
+
+const logger = new LoggerService("OpenOrbitDatabase");
 
 const DATABASE_STORES = [
   {
@@ -70,7 +73,7 @@ export function getOpenOrbitDatabase(): Promise<IDBPDatabase<OpenOrbitDatabaseSc
       },
     }).catch((error: unknown) => {
       databasePromise = null;
-      console.error(error);
+      logger.error("Falha ao abrir IndexedDB.", error);
       throw error;
     });
   }

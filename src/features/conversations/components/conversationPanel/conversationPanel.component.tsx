@@ -12,6 +12,9 @@ import { useSendConversationMessageMutation } from "../../mutations/useSendConve
 import { conversationMessagesQueryKey } from "../../queries/useConversationMessagesInfinite.query";
 import type { InterfaceStoredMessage } from "../../types/storedMessage.type";
 import * as S from "./conversationPanel.component.styled";
+import { LoggerService } from "@/shared/services/logger.service";
+
+const logger = new LoggerService("ConversationPanel");
 
 interface InterfaceConversationPanelProps {
   peer: InterfaceStoredPeer | null;
@@ -103,7 +106,7 @@ export function ConversationPanelComponent({ peer, isHiddenOnMobile, onBack }: I
       });
     },
     onError: async (error, message) => {
-      console.error("[ConversationPanel] Failed to retry message", error);
+      logger.error("Falha ao reenviar mensagem.", { messageId: message.id, conversationId: message.conversationId, error });
       const detail = error instanceof Error ? error.message : "";
       const friendly =
         /symmetric key is missing|signature key is missing|new handshake/i.test(detail)
@@ -156,7 +159,7 @@ export function ConversationPanelComponent({ peer, isHiddenOnMobile, onBack }: I
               decryptedContent,
             };
           } catch (error) {
-            console.warn("[ConversationPanel] Failed to decrypt message", {
+            logger.warn("Falha ao descriptografar mensagem na UI.", {
               messageId: message.id,
               conversationId: message.conversationId,
               error,

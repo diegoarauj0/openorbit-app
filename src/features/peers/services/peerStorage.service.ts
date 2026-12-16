@@ -1,5 +1,6 @@
 import { getOpenOrbitDatabase, OPEN_ORBIT_DATABASE } from "@/shared/openOrbitDatabase";
 import type { AddStoredPeerType, InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
+import { LoggerService } from "@/shared/services/logger.service";
 
 type PeerStorageListener = () => void;
 
@@ -9,6 +10,7 @@ const EMPTY_PEERS: readonly InterfaceStoredPeer[] = Object.freeze([]);
  * MVP decision: peer secrets (symmetric/signature keys) are stored locally in IndexedDB without at-rest encryption.
  */
 class PeerStorageService {
+  private readonly logger = new LoggerService("PeerStorageService");
   private readonly listeners = new Set<PeerStorageListener>();
   private readonly peers = new Map<string, InterfaceStoredPeer>();
 
@@ -113,6 +115,7 @@ class PeerStorageService {
     this.peers.set(storedPeer.id, storedPeer);
     this.rebuildSnapshot();
     this.notify();
+    this.logger.debug("Peer salvo no storage.", { peerId: storedPeer.id, contact: storedPeer.contact });
 
     return storedPeer;
   }
@@ -136,8 +139,19 @@ class PeerStorageService {
     this.peers.delete(normalizedId);
     this.rebuildSnapshot();
     this.notify();
+    this.logger.debug("Peer removido do storage.", { peerId: normalizedId });
 
     return true;
+  }
+
+  public async clear(): Promise<void> {
+    const database = await this.getDatabase();
+    await database.clear(OPEN_ORBIT_DATABASE.STORE.PEERS);
+
+    this.peers.clear();
+    this.rebuildSnapshot();
+    this.notify();
+    this.logger.debug("Storage de peers limpo.");
   }
 
   private async load(): Promise<void> {
@@ -149,6 +163,7 @@ class PeerStorageService {
 
     this.rebuildSnapshot();
     this.notify();
+    this.logger.debug("Peers carregados do storage.", { count: storedPeers.length });
   }
 
   private rebuildSnapshot(): void {
@@ -161,7 +176,7 @@ class PeerStorageService {
       try {
         listener();
       } catch (error) {
-        console.error(error);
+        this.logger.error("Erro em listener do PeerStorageService.", error);
       }
     });
   }

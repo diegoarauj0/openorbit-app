@@ -4,12 +4,15 @@ import { peerStorageService } from "@/features/peers/services/peerStorage.servic
 import { queryClient } from "@/app/queryClient";
 import { conversationMessageService } from "../services/conversationMessage.service";
 import { conversationSyncService } from "../services/conversationSync.service";
+import { LoggerService } from "@/shared/services/logger.service";
+
+const logger = new LoggerService("PeerChatBootstrap");
 
 function getPeerSecurityContext(from: string): { symmetricKey: string; remoteSignaturePublicKey: string } | null {
   const peer = peerStorageService.getByPublicKey(from);
 
   if (peer === undefined) {
-    console.warn("[PeerChatBootstrap] Ignoring chat message from unknown peer.", { from });
+    logger.warn("Mensagem de chat ignorada: peer desconhecido.", { from });
     return null;
   }
 
@@ -17,18 +20,12 @@ function getPeerSecurityContext(from: string): { symmetricKey: string; remoteSig
   const remoteSignaturePublicKey = peer.remoteSignaturePublicKey?.trim();
 
   if (symmetricKey === undefined || symmetricKey.length === 0) {
-    console.warn("[PeerChatBootstrap] Ignoring chat message because peer has no symmetric key.", {
-      from,
-      peerId: peer.id,
-    });
+    logger.warn("Mensagem de chat ignorada: peer sem chave simétrica.", { from, peerId: peer.id });
     return null;
   }
 
   if (remoteSignaturePublicKey === undefined || remoteSignaturePublicKey.length === 0) {
-    console.warn("[PeerChatBootstrap] Ignoring chat message because peer has no remote signature public key.", {
-      from,
-      peerId: peer.id,
-    });
+    logger.warn("Mensagem de chat ignorada: peer sem chave pública de assinatura remota.", { from, peerId: peer.id });
     return null;
   }
 
@@ -36,6 +33,7 @@ function getPeerSecurityContext(from: string): { symmetricKey: string; remoteSig
 }
 
 export function peerChatBootstrap(): () => void {
+  logger.debug("Inicializando bootstrap de chat de peers.");
   const unsubscribes: Array<() => void> = [];
 
   unsubscribes.push(
@@ -61,11 +59,7 @@ export function peerChatBootstrap(): () => void {
             });
           }
         } catch (error) {
-          console.warn("[PeerChatBootstrap] Ignoring invalid incoming chat message.", {
-            from,
-            messageId,
-            error: error instanceof Error ? error.message : String(error),
-          });
+          logger.warn("Mensagem de chat recebida inválida; ignorando.", { from, messageId, error });
         }
       },
     }),
@@ -81,10 +75,7 @@ export function peerChatBootstrap(): () => void {
         try {
           await conversationSyncService.handleSyncRequest(from, payload);
         } catch (error) {
-          console.warn("[PeerChatBootstrap] Failed to handle message sync request.", {
-            from,
-            error: error instanceof Error ? error.message : String(error),
-          });
+          logger.warn("Falha ao tratar pedido de sincronização de mensagens.", { from, error });
         }
       },
     }),
@@ -113,10 +104,7 @@ export function peerChatBootstrap(): () => void {
             });
           }
         } catch (error) {
-          console.warn("[PeerChatBootstrap] Failed to handle message sync response.", {
-            from,
-            error: error instanceof Error ? error.message : String(error),
-          });
+          logger.warn("Falha ao tratar resposta de sincronização de mensagens.", { from, error });
         }
       },
     }),
@@ -124,5 +112,6 @@ export function peerChatBootstrap(): () => void {
 
   return () => {
     unsubscribes.forEach((unsubscribe) => unsubscribe());
+    logger.debug("Bootstrap de chat de peers finalizado.");
   };
 }

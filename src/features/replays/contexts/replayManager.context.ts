@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 export interface InterfaceReplayManagerContextValue {
   addReplay: (props: { id: string; url: string }) => ReplayEntry;
   removeReplay: (id: string) => boolean;
+  clearReplays: () => void;
   getReplay: (id: string) => ReplayEntry | undefined;
   hasReplay: (id: string) => boolean;
   retryReplay: (id: string) => void;

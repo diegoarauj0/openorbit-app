@@ -4,6 +4,7 @@ import { OPEN_ORBIT_CONSTANT } from "../openorbit.constant.js";
 import { fromHex, toHex } from "@/shared/utils/bytes.util.js";
 import { pairKeyService } from "@/shared/services/pairKey.service.js";
 import { pairKeyStorageService } from "@/shared/services/pairKeyStorage.service.js";
+import { LoggerService } from "@/shared/services/logger.service.js";
 import type * as types from "./peer.type.js";
 
 const { EVENT_NAME, REPLAY } = OPEN_ORBIT_CONSTANT;
@@ -23,6 +24,7 @@ export type PeerRoutingProvider = Pick<
 >;
 
 export class PeerMessageService {
+  private readonly logger = new LoggerService("PeerMessageService");
   private readonly peerRoutingService: PeerRoutingProvider;
   private readonly replayManager: ReplayProvider;
 
@@ -34,10 +36,12 @@ export class PeerMessageService {
   public async send<PayloadType = unknown>(props: types.InterfaceSendToPeer<PayloadType>): Promise<string> {
     const { content, messageId = crypto.randomUUID(), to } = props;
 
+    this.logger.debug("Enviando mensagem para peer.", { messageId, event: content.event });
     const encoded = await this.encodeContent({ ...content, messageId }, to);
     const replays = await this.resolveReplaysForPeer(to);
 
     if (replays.length === 0) {
+      this.logger.warn("Nenhum replay ativo encontrado para alcançar o peer.", { messageId, event: content.event });
       throw new Error("No active replay available to reach the peer.");
     }
 
@@ -45,10 +49,12 @@ export class PeerMessageService {
 
     for (const replay of replays) {
       try {
+        this.logger.verbose("Tentando entrega de mensagem via replay.", { messageId, replayId: replay.id, event: content.event });
         await this.deliverThroughReplay(replay, to, encoded);
+        this.logger.success("Mensagem entregue ao replay para encaminhamento.", { messageId, replayId: replay.id, event: content.event });
         return messageId;
       } catch (err) {
-        console.error(err);
+        this.logger.warn("Falha ao entregar mensagem via replay.", { messageId, replayId: replay.id, event: content.event, error: err });
         errors.push(err);
       }
     }
@@ -182,7 +188,7 @@ export class PeerMessageService {
 
         await handler({ from: data.from, messageId, replay, event: content.event, payload: content.payload });
       } catch (err) {
-        console.error("[PeerMessageService] Failed to handle incoming message", err);
+        this.logger.error("Falha ao processar mensagem recebida de peer.", { replay, from: data.from, error: err });
       }
     };
   }
@@ -209,7 +215,7 @@ export class PeerMessageService {
 
       return toHex(new TextEncoder().encode(JSON.stringify(envelope)));
     } catch (error) {
-      console.error("[PeerMessageService] Failed to encrypt outgoing peer message", error);
+      this.logger.error("Falha ao criptografar mensagem de saída para peer.", error);
       throw error instanceof Error ? error : new Error(String(error));
     }
   }
@@ -236,7 +242,7 @@ export class PeerMessageService {
       const json = new TextDecoder().decode(plaintext);
       return JSON.parse(json) as PayloadType;
     } catch (error) {
-      console.error("[PeerMessageService] Failed to decrypt incoming peer message", error);
+      this.logger.error("Falha ao descriptografar mensagem recebida de peer.", error);
       throw error instanceof Error ? error : new Error(String(error));
     }
   }

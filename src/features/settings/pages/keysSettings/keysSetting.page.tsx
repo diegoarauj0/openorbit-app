@@ -10,6 +10,9 @@ import { toHex } from "@/shared/utils/bytes.util";
 import { ArrowLeft, KeyRound } from "lucide-react";
 import { useCallback } from "react";
 import { SETTINGS_CONSTANT } from "../../constants/settings.constant";
+import { LoggerService } from "@/shared/services/logger.service";
+
+const logger = new LoggerService("KeysSettingPage");
 
 export function KeysSettingPage() {
   const { exportPairKey, peerPairKey } = usePeerPairKeyContext();
@@ -40,7 +43,7 @@ export function KeysSettingPage() {
 
             notificationService.success("Par de chaves copiado. Proteja esse conteúdo.", notificationId);
           } catch (erro) {
-            console.error("Falha ao copiar par de chaves:", erro);
+            logger.error("Falha ao copiar par de chaves.", erro);
             notificationService.error("Não foi possível copiar o par de chaves.", notificationId);
           }
         },
@@ -81,7 +84,7 @@ export function KeysSettingPage() {
 
             notificationService.success("Par de chaves exportado. Guarde o arquivo com segurança.", notificationId);
           } catch (erro) {
-            console.error("Falha ao exportar par de chaves:", erro);
+            logger.error("Falha ao exportar par de chaves.", erro);
             notificationService.error("Não foi possível exportar o par de chaves.", notificationId);
           }
         },

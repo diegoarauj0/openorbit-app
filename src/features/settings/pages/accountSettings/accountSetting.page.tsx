@@ -4,48 +4,60 @@ import { SettingsRowComponent } from "../../components/settingsRow/settingsRow.c
 import { getOpenOrbitDatabase, OPEN_ORBIT_DATABASE } from "@/shared/openOrbitDatabase";
 import { notificationService } from "@/shared/services/notification.service";
 import { SettingsButton } from "../../styles/settingsButton.styled";
+import { LoggerService } from "@/shared/services/logger.service";
 import * as P from "../../styles/settingsPanel.styled";
 import * as S from "../../styles/settingsSpec.styled";
 import { ArrowLeft, UserRound } from "lucide-react";
+import { useNavigate } from "react-router";
 import { useCallback } from "react";
+import { usePeerStorageContext } from "@/features/peers/contexts/peerStorage.context";
+import { useReplayManagerContext } from "@/features/replays/contexts/replayManager.context";
+import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
+
+const logger = new LoggerService("AccountSettingPage");
 
 export function AccountSettingPage() {
+  const navigate = useNavigate();
+  const { clearPeers } = usePeerStorageContext();
+  const { clearReplays } = useReplayManagerContext();
+  const { deletePairKey } = usePeerPairKeyContext();
+
   const clearAllLocalData = useCallback(async () => {
-    localStorage.clear();
+    clearReplays();
+    await clearPeers();
 
     const database = await getOpenOrbitDatabase();
-    const storeNames = [OPEN_ORBIT_DATABASE.STORE.PEERS, OPEN_ORBIT_DATABASE.STORE.MESSAGES] as const;
+    if (database.objectStoreNames.contains(OPEN_ORBIT_DATABASE.STORE.MESSAGES)) {
+      await database.clear(OPEN_ORBIT_DATABASE.STORE.MESSAGES);
+    }
 
-    await Promise.all(
-      storeNames.map(async (storeName) => {
-        if (!database.objectStoreNames.contains(storeName)) return;
-        await database.clear(storeName);
-      }),
-    );
-  }, []);
+    localStorage.clear();
+    await deletePairKey();
+  }, [clearPeers, clearReplays, deletePairKey]);
 
   const onDeleteAccount = useCallback(() => {
-    notificationService.confirmation(
+    const confirmationId = notificationService.confirmation(
       "Deletar conta e sair? Isso apagará chaves, contatos, conversas e replays salvos neste dispositivo. Esta ação não pode ser desfeita.",
       {
         acceptLabel: "Deletar conta e sair",
         rejectLabel: "Cancelar",
         closeOnAccept: false,
         onAccept: async () => {
-          const notificationId = notificationService.loading("Apagando dados locais...", "deleteAccount");
+          notificationService.loading("Apagando dados locais...", confirmationId);
 
           try {
             await clearAllLocalData();
-            notificationService.success("Dados locais apagados. Redirecionando...", notificationId);
-            window.location.replace("/auth/key-setup");
+            notificationService.success("Dados locais apagados. Redirecionando...", confirmationId);
+
+            navigate("/auth/key-setup", { replace: true });
           } catch (error) {
-            console.error("Falha ao deletar conta local:", error);
-            notificationService.error("Não foi possível apagar os dados locais.", notificationId);
+            logger.error("Falha ao deletar conta local.", error);
+            notificationService.error("Não foi possível apagar os dados locais.", confirmationId);
           }
         },
       },
     );
-  }, [clearAllLocalData]);
+  }, [clearAllLocalData, navigate]);
 
   return (
     <>

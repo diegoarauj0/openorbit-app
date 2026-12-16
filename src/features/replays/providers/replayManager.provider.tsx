@@ -4,10 +4,14 @@ import { replayManager } from "@/shared/lib/openorbit-client/replay/replay.manag
 import { ReplayManagerContext } from "../contexts/replayManager.context.js";
 import { replayStorageService } from "../services/replayStorage.service.js";
 import { toHex } from "@/shared/utils/bytes.util.js";
+import { LoggerService } from "@/shared/services/logger.service";
+
+const logger = new LoggerService("ReplayManagerProvider");
 
 // Evita vazamento de sockets no HMR do Vite; o dispose destrói a instância ativa.
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
+    logger.debug("Descartando ReplayManager no HMR.");
     replayManager.destroy();
   });
 }
@@ -44,11 +48,11 @@ export function ReplayManagerProvider({ children }: PropsWithChildren) {
     const hasSameKey =
       previousKeyPair?.publicKey === keyPair.publicKey && previousKeyPair?.privateKey === keyPair.privateKey;
 
-    if (hasSameKey) {
-      return;
-    }
+    if (hasSameKey) return;
 
-    void replayManager.updateKeyPair(keyPair).catch(console.error);
+    void replayManager.updateKeyPair(keyPair).catch((error) => {
+      logger.error("Falha ao atualizar key pair nos replays.", error);
+    });
   }, [keyPair]);
 
   useEffect(() => {
@@ -61,7 +65,7 @@ export function ReplayManagerProvider({ children }: PropsWithChildren) {
       try {
         replayManager.create({ id, url });
       } catch (error) {
-        console.error(error);
+        logger.error("Falha ao criar replay carregado do storage.", { id, url, error });
       }
     });
   }, [keyPair]);
@@ -75,7 +79,7 @@ export function ReplayManagerProvider({ children }: PropsWithChildren) {
       try {
         replayManager.delete(props.id);
       } catch (rollbackError) {
-        console.error("[ReplayManagerProvider] Failed to rollback replay after storage error", rollbackError);
+        logger.error("Falha ao fazer rollback do replay após erro de storage.", { id: props.id, error: rollbackError });
       }
 
       throw error;
@@ -89,6 +93,11 @@ export function ReplayManagerProvider({ children }: PropsWithChildren) {
     return replayManager.delete(id);
   }, []);
 
+  const clearReplays = useCallback(() => {
+    replayManager.destroy();
+    replayStorageService.clear();
+  }, []);
+
   const getReplay = useCallback((id: string) => replayManager.get(id), []);
   const hasReplay = useCallback((id: string) => replayManager.has(id), []);
   const retryReplay = useCallback((id: string) => replayManager.retry(id), []);
@@ -99,12 +108,13 @@ export function ReplayManagerProvider({ children }: PropsWithChildren) {
     return {
       addReplay,
       removeReplay,
+      clearReplays,
       getReplay,
       hasReplay,
       retryReplay,
       replays,
     };
-  }, [addReplay, getReplay, hasReplay, removeReplay, retryReplay, replaySnapshot]);
+  }, [addReplay, clearReplays, getReplay, hasReplay, removeReplay, retryReplay, replaySnapshot]);
 
   return <ReplayManagerContext.Provider value={contextValue}>{children}</ReplayManagerContext.Provider>;
 }
