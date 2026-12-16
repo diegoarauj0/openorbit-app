@@ -1,6 +1,7 @@
 import { NotificationConfirmationComponent } from "@/shared/components/notificationConfirmation/notificationConfirmation.component";
 import { createElement } from "react";
 import { toast } from "react-toastify";
+import { NOTIFICATION_CONSTANT } from "@/shared/constants/notification.constant";
 
 interface InterfaceNotificationConfirmationOptions {
   onAccept: () => void;
@@ -11,7 +12,7 @@ interface InterfaceNotificationConfirmationOptions {
 }
 
 class NotificationService {
-  public readonly CLOSE_IN_MS: number = 5000;
+  public readonly CLOSE_IN_MS: number = NOTIFICATION_CONSTANT.CLOSE_IN_MS;
 
   public success(content: string, id?: string): string {
     if (id !== undefined && toast.isActive(id)) {

@@ -2,8 +2,7 @@ import { OPEN_ORBIT_CONSTANT } from "@/shared/lib/openorbit-client/openorbit.con
 import { useReplayManagerContext } from "@/features/replays/contexts/replayManager.context";
 import type { FindAllPeersResponseType } from "@/features/peers/types/peer.type";
 import { useInfiniteQuery } from "@tanstack/react-query";
-
-const PEERS_PAGE_SIZE = 10;
+import { PEER_CONSTANT } from "@/features/peers/constants/peer.constant";
 
 export function getPeersByReplayQueryKey(replayId: string | null) {
   return ["replay", replayId, "peers"] as const;
@@ -26,13 +25,13 @@ export function usePeersByReplayQuery(replayId: string | null) {
       return replayConnection.request<FindAllPeersResponseType, { start: number; limit: number }>({
         send: {
           event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_LIST,
-          payload: { start: pageParam, limit: PEERS_PAGE_SIZE },
+          payload: { start: pageParam, limit: PEER_CONSTANT.PAGE_SIZE },
         },
         receive: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_LIST_RESULT,
       });
     },
     getNextPageParam: (lastPage) => {
-      if (lastPage.peers.length < PEERS_PAGE_SIZE) return undefined;
+      if (lastPage.peers.length < PEER_CONSTANT.PAGE_SIZE) return undefined;
       return lastPage.start + lastPage.peers.length;
     },
   });

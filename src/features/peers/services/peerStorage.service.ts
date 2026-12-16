@@ -1,6 +1,8 @@
 import { getOpenOrbitDatabase, OPEN_ORBIT_DATABASE } from "@/shared/openOrbitDatabase";
 import type { AddStoredPeerType, InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
 import { LoggerService } from "@/shared/services/logger.service";
+import { PEER_CONSTANT } from "@/features/peers/constants/peer.constant";
+import { isHex } from "@/shared/utils/bytes.util";
 
 type PeerStorageListener = () => void;
 
@@ -71,19 +73,22 @@ class PeerStorageService {
       throw new Error("Peer public key must not be empty.");
     }
 
-    if (normalizedSymmetricKey !== undefined && !/^[a-f0-9]{64}$/i.test(normalizedSymmetricKey)) {
+    if (
+      normalizedSymmetricKey !== undefined &&
+      (!isHex(normalizedSymmetricKey) || normalizedSymmetricKey.length !== PEER_CONSTANT.SYMMETRIC_KEY_LENGTH_BYTES * 2)
+    ) {
       throw new Error("Peer symmetric key must be a 32-byte hexadecimal string.");
     }
 
-    if (normalizedLocalSignaturePrivateKey !== undefined && !/^[a-f0-9]+$/i.test(normalizedLocalSignaturePrivateKey)) {
+    if (normalizedLocalSignaturePrivateKey !== undefined && !isHex(normalizedLocalSignaturePrivateKey)) {
       throw new Error("Peer local signature private key must be a hexadecimal string.");
     }
 
-    if (normalizedLocalSignaturePublicKey !== undefined && !/^[a-f0-9]+$/i.test(normalizedLocalSignaturePublicKey)) {
+    if (normalizedLocalSignaturePublicKey !== undefined && !isHex(normalizedLocalSignaturePublicKey)) {
       throw new Error("Peer local signature public key must be a hexadecimal string.");
     }
 
-    if (normalizedRemoteSignaturePublicKey !== undefined && !/^[a-f0-9]+$/i.test(normalizedRemoteSignaturePublicKey)) {
+    if (normalizedRemoteSignaturePublicKey !== undefined && !isHex(normalizedRemoteSignaturePublicKey)) {
       throw new Error("Peer remote signature public key must be a hexadecimal string.");
     }
 

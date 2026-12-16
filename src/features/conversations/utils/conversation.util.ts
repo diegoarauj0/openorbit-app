@@ -1,6 +1,11 @@
 import type { InterfaceStoredMessage } from "@/features/conversations/types/storedMessage.type";
+import { CONVERSATION_CONSTANT } from "@/features/conversations/constants/conversation.constant";
 
-export const CONVERSATION_MESSAGE_PAGE_SIZE = 30;
+export const CONVERSATION_MESSAGE_PAGE_SIZE = CONVERSATION_CONSTANT.MESSAGE_PAGE_SIZE;
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const SHA256_HEX_REGEX = /^[a-f0-9]{64}$/i;
+const MESSAGE_HASH_ALGORITHM = "SHA-256";
 
 export interface InterfaceMessageHashPayload {
   id: string;
@@ -26,7 +31,7 @@ export function buildConversationId(localPublicKey: string, peerPublicKey: strin
 
   const [firstPublicKey, secondPublicKey] = [normalizedLocalPublicKey, normalizedPeerPublicKey].toSorted();
 
-  return `${firstPublicKey}:${secondPublicKey}`;
+  return `${firstPublicKey}${CONVERSATION_CONSTANT.ID_SEPARATOR}${secondPublicKey}`;
 }
 
 export function isConversationParticipant(conversationId: string, publicKey: string): boolean {
@@ -37,9 +42,9 @@ export function isConversationParticipant(conversationId: string, publicKey: str
     return false;
   }
 
-  const participants = normalizedConversationId.split(":");
+  const participants = normalizedConversationId.split(CONVERSATION_CONSTANT.ID_SEPARATOR);
 
-  if (participants.length !== 2) {
+  if (participants.length !== CONVERSATION_CONSTANT.PARTICIPANTS_COUNT) {
     return false;
   }
 
@@ -47,9 +52,9 @@ export function isConversationParticipant(conversationId: string, publicKey: str
 }
 
 export function getConversationParticipants(conversationId: string): [string, string] | null {
-  const participants = conversationId.trim().split(":");
+  const participants = conversationId.trim().split(CONVERSATION_CONSTANT.ID_SEPARATOR);
 
-  if (participants.length !== 2) {
+  if (participants.length !== CONVERSATION_CONSTANT.PARTICIPANTS_COUNT) {
     return null;
   }
 
@@ -63,11 +68,11 @@ export function getConversationParticipants(conversationId: string): [string, st
 }
 
 export function isValidUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+  return UUID_REGEX.test(value);
 }
 
 export function isValidSha256Hex(value: string): boolean {
-  return /^[a-f0-9]{64}$/i.test(value);
+  return SHA256_HEX_REGEX.test(value);
 }
 
 export function buildMessageHashPayload(message: InterfaceMessageHashPayload): InterfaceMessageHashPayload {
@@ -85,7 +90,7 @@ export function buildMessageHashPayload(message: InterfaceMessageHashPayload): I
 export async function generateMessageHash(message: InterfaceMessageHashPayload): Promise<string> {
   const payload = JSON.stringify(buildMessageHashPayload(message));
   const bytes = new TextEncoder().encode(payload);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const digest = await crypto.subtle.digest(MESSAGE_HASH_ALGORITHM, bytes);
 
   return Array.from(new Uint8Array(digest))
     .map((byte) => byte.toString(16).padStart(2, "0"))

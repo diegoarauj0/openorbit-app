@@ -3,6 +3,7 @@ import { OPEN_ORBIT_CONSTANT } from "@/shared/lib/openorbit-client/openorbit.con
 import type { InterfaceStoredMessage } from "@/features/conversations/types/storedMessage.type";
 import { conversationService, MissingParentMessageError } from "./conversation.service";
 import { LoggerService } from "@/shared/services/logger.service";
+import { CONVERSATION_CONSTANT } from "@/features/conversations/constants/conversation.constant";
 
 interface InterfacePendingOrphanMessage {
   message: InterfaceStoredMessage;
@@ -22,9 +23,6 @@ interface InterfaceMessageSyncResponsePayload {
   hash: string;
   message: InterfaceStoredMessage | null;
 }
-
-const MAX_PENDING_ORPHANS = 200;
-const SYNC_REQUEST_COOLDOWN_MS = 3000;
 
 class ConversationSyncService {
   private readonly logger = new LoggerService("ConversationSyncService");
@@ -127,7 +125,7 @@ class ConversationSyncService {
       return;
     }
 
-    if (this.pendingOrphans.size >= MAX_PENDING_ORPHANS) {
+    if (this.pendingOrphans.size >= CONVERSATION_CONSTANT.MAX_PENDING_ORPHANS) {
       const oldestKey = this.pendingOrphans.keys().next().value;
       if (oldestKey !== undefined) {
         this.pendingOrphans.delete(oldestKey);
@@ -211,7 +209,7 @@ class ConversationSyncService {
     const now = Date.now();
     const lastRequestAt = this.requestedHashes.get(key);
 
-    if (lastRequestAt !== undefined && now - lastRequestAt < SYNC_REQUEST_COOLDOWN_MS) {
+    if (lastRequestAt !== undefined && now - lastRequestAt < CONVERSATION_CONSTANT.SYNC_REQUEST_COOLDOWN_MS) {
       return;
     }
 

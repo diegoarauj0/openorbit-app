@@ -1,6 +1,6 @@
 import { SettingsMenuComponent } from "../../components/settingsMenu/settingsMenu.component";
-import { useOutlet } from "react-router";
 import * as S from "./settings.layout.styled";
+import { useOutlet } from "react-router";
 
 export function SettingsLayout() {
   const outlet = useOutlet();

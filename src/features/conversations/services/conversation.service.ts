@@ -1,8 +1,10 @@
+import type { InterfaceStoredMessage } from "@/features/conversations/types/storedMessage.type";
+import { messageSignatureService } from "./messageSignature.service";
 import { messageStorageService } from "./messageStorage.service";
 import { messageCryptoService } from "./messageCrypto.service";
-import { messageSignatureService } from "./messageSignature.service";
-import type { InterfaceStoredMessage } from "@/features/conversations/types/storedMessage.type";
-import {
+import * as util from "../utils/conversation.util";
+
+const {
   buildMessageHashPayload,
   generateMessageHash,
   getConversationParticipants,
@@ -11,7 +13,7 @@ import {
   isValidSha256Hex,
   isValidUuid,
   sortStoredMessages,
-} from "../utils/conversation.util";
+} = util;
 
 export interface InterfaceCreateOutgoingMessageInput {
   conversationId: string;
@@ -108,9 +110,14 @@ class ConversationService {
       status: "pending",
     };
 
-    await this.assertMessageIsValidForConversation(message, conversationId, getConversationParticipants(conversationId), {
-      requireParent: true,
-    });
+    await this.assertMessageIsValidForConversation(
+      message,
+      conversationId,
+      getConversationParticipants(conversationId),
+      {
+        requireParent: true,
+      },
+    );
 
     return messageStorageService.add(message);
   }
@@ -126,7 +133,9 @@ class ConversationService {
     const message = this.normalizeIncomingMessage(input.rawMessage);
 
     if (message.conversationId !== normalizedExpectedConversationId) {
-      throw new Error(`Message conversationId does not match expected conversation "${normalizedExpectedConversationId}".`);
+      throw new Error(
+        `Message conversationId does not match expected conversation "${normalizedExpectedConversationId}".`,
+      );
     }
 
     await this.assertMessageIsValidForConversation(message, normalizedExpectedConversationId, participants, {
@@ -149,7 +158,9 @@ class ConversationService {
     const message = this.normalizeIncomingMessage(rawMessage);
 
     if (message.conversationId !== normalizedExpectedConversationId) {
-      throw new Error(`Message conversationId does not match expected conversation "${normalizedExpectedConversationId}".`);
+      throw new Error(
+        `Message conversationId does not match expected conversation "${normalizedExpectedConversationId}".`,
+      );
     }
 
     if (!participants.includes(message.author)) {
@@ -325,7 +336,9 @@ class ConversationService {
       const parentMessage = conversationMessages.find((message) => message.hash === input.parentHash);
 
       if (parentMessage === undefined) {
-        throw new Error(`Parent message "${input.parentHash}" was not found in conversation "${input.conversationId}".`);
+        throw new Error(
+          `Parent message "${input.parentHash}" was not found in conversation "${input.conversationId}".`,
+        );
       }
 
       depth = parentMessage.depth + 1;
@@ -347,7 +360,11 @@ class ConversationService {
     symmetricKey: string,
     remoteSignaturePublicKey: string,
   ): Promise<void> {
-    const isSignatureValid = await messageSignatureService.verify(message.hash, message.signature, remoteSignaturePublicKey);
+    const isSignatureValid = await messageSignatureService.verify(
+      message.hash,
+      message.signature,
+      remoteSignaturePublicKey,
+    );
 
     if (!isSignatureValid) {
       throw new Error("Message signature is invalid.");
@@ -431,13 +448,17 @@ class ConversationService {
       const hasRoot = conversationMessages.some((conversationMessage) => conversationMessage.parentHash === null);
 
       if (hasRoot) {
-        const existingRoot = conversationMessages.find((conversationMessage) => conversationMessage.parentHash === null);
+        const existingRoot = conversationMessages.find(
+          (conversationMessage) => conversationMessage.parentHash === null,
+        );
         if (existingRoot && existingRoot.hash !== message.hash) {
           throw new Error("Conversation already has a different root message.");
         }
       }
     } else {
-      const parentMessage = conversationMessages.find((conversationMessage) => conversationMessage.hash === message.parentHash);
+      const parentMessage = conversationMessages.find(
+        (conversationMessage) => conversationMessage.hash === message.parentHash,
+      );
 
       if (parentMessage === undefined) {
         if (options.requireParent) {
@@ -451,7 +472,9 @@ class ConversationService {
     const maxAuthorDepth = getMaxDepthForAuthor(conversationMessages, message.author);
 
     if (maxAuthorDepth !== null && message.depth <= maxAuthorDepth) {
-      throw new Error(`Author "${message.author}" already has depth ${maxAuthorDepth} and cannot create depth ${message.depth}.`);
+      throw new Error(
+        `Author "${message.author}" already has depth ${maxAuthorDepth} and cannot create depth ${message.depth}.`,
+      );
     }
 
     const expectedHash = await generateMessageHash(

@@ -1,8 +1,9 @@
 import { Navigate, createBrowserRouter } from "react-router";
+import { ROUTE_CONSTANT } from "@/app/constants/route.constant";
 
 export const router = createBrowserRouter([
   {
-    path: "/auth/key-setup",
+    path: ROUTE_CONSTANT.AUTH_KEY_SETUP,
     lazy: () => import("@/app/routes/keySetup.route"),
   },
   {
@@ -10,10 +11,10 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Navigate to="/conversations" replace />,
+        element: <Navigate to={ROUTE_CONSTANT.CONVERSATIONS} replace />,
       },
       {
-        path: "/settings",
+        path: ROUTE_CONSTANT.SETTINGS,
         lazy: async () => {
           const { SettingsLayout } = await import("@/features/settings/layouts/settings/settings.layout");
           return { Component: SettingsLayout };
@@ -40,21 +41,21 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        path: "/replay",
+        path: ROUTE_CONSTANT.REPLAY,
         lazy: async () => {
           const { ReplaysPage } = await import("@/features/replays/pages/replays/replays.page");
           return { Component: ReplaysPage };
         },
       },
       {
-        path: "/peers",
+        path: ROUTE_CONSTANT.PEERS,
         lazy: async () => {
           const { PeersPage } = await import("@/features/peers/pages/peers/peers.page");
           return { Component: PeersPage };
         },
       },
       {
-        path: "/conversations",
+        path: ROUTE_CONSTANT.CONVERSATIONS,
         lazy: async () => {
           const { ConversationsPage } = await import("@/features/conversations/pages/conversations/conversations.page");
           return { Component: ConversationsPage };
@@ -62,7 +63,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "*",
-        element: <Navigate to="/conversations" replace />,
+        element: <Navigate to={ROUTE_CONSTANT.CONVERSATIONS} replace />,
       },
     ],
   },

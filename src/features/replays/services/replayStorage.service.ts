@@ -1,11 +1,10 @@
 import { LoggerService } from "@/shared/services/logger.service";
+import { REPLAY_CONSTANT } from "@/features/replays/constants/replay.constant";
 
 interface InterfaceReplayStorageItem {
   id: string;
   url: string;
 }
-
-const REPLAYS_STORAGE_KEY = "replays";
 
 class ReplayStorageService {
   private readonly logger = new LoggerService("ReplayStorageService");
@@ -34,7 +33,7 @@ class ReplayStorageService {
       throw new Error(`Replay "${normalizedUrl}" already exists in storage.`);
     }
 
-    localStorage.setItem(REPLAYS_STORAGE_KEY, JSON.stringify([...replays, { id: normalizedId, url: normalizedUrl }]));
+    localStorage.setItem(REPLAY_CONSTANT.STORAGE_KEY, JSON.stringify([...replays, { id: normalizedId, url: normalizedUrl }]));
   }
 
   public remove(replayId: string): void {
@@ -46,16 +45,16 @@ class ReplayStorageService {
     const nextReplays = replays.filter(({ id }) => id !== replayId);
     if (nextReplays.length === replays.length) return;
 
-    localStorage.setItem(REPLAYS_STORAGE_KEY, JSON.stringify(nextReplays));
+    localStorage.setItem(REPLAY_CONSTANT.STORAGE_KEY, JSON.stringify(nextReplays));
   }
 
   public clear(): void {
-    localStorage.removeItem(REPLAYS_STORAGE_KEY);
+    localStorage.removeItem(REPLAY_CONSTANT.STORAGE_KEY);
     this.logger.debug("Storage de replays limpo.");
   }
 
   public getAll(): InterfaceReplayStorageItem[] {
-    const storedValue = localStorage.getItem(REPLAYS_STORAGE_KEY);
+    const storedValue = localStorage.getItem(REPLAY_CONSTANT.STORAGE_KEY);
     if (storedValue === null) return [];
 
     let parsedValue: unknown;
@@ -63,13 +62,13 @@ class ReplayStorageService {
       parsedValue = JSON.parse(storedValue);
     } catch (error) {
       this.logger.warn("JSON inválido no storage de replays. Limpando chave.", error);
-      localStorage.removeItem(REPLAYS_STORAGE_KEY);
+      localStorage.removeItem(REPLAY_CONSTANT.STORAGE_KEY);
       return [];
     }
 
     if (!Array.isArray(parsedValue)) {
       this.logger.warn("Formato inválido no storage de replays. Limpando chave.");
-      localStorage.removeItem(REPLAYS_STORAGE_KEY);
+      localStorage.removeItem(REPLAY_CONSTANT.STORAGE_KEY);
       return [];
     }
 
@@ -80,7 +79,7 @@ class ReplayStorageService {
         parsedReplays.push(this.parseReplayStorageItem(item));
       } catch (error) {
         this.logger.warn("Item inválido no storage de replays. Limpando chave.", error);
-        localStorage.removeItem(REPLAYS_STORAGE_KEY);
+        localStorage.removeItem(REPLAY_CONSTANT.STORAGE_KEY);
         return [];
       }
     }

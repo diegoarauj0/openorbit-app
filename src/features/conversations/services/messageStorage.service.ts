@@ -1,6 +1,7 @@
 import { getOpenOrbitDatabase, OPEN_ORBIT_DATABASE } from "@/shared/openOrbitDatabase";
 import type { InterfaceStoredMessage } from "@/features/conversations/types/storedMessage.type";
 import { compareStoredMessages } from "../utils/conversation.util";
+import { CONVERSATION_CONSTANT } from "@/features/conversations/constants/conversation.constant";
 
 export interface InterfaceGetConversationMessagesPageInput {
   conversationId: string;
@@ -63,8 +64,18 @@ class MessageStorageService {
 
     const database = await this.getDatabase();
     const range = IDBKeyRange.bound(
-      [conversationId, -1, "", ""],
-      [conversationId, Number.MAX_SAFE_INTEGER, "\uffff", "\uffff"],
+      [
+        conversationId,
+        CONVERSATION_CONSTANT.MESSAGE_ORDER_MIN_DEPTH,
+        CONVERSATION_CONSTANT.MESSAGE_ORDER_MIN_STRING,
+        CONVERSATION_CONSTANT.MESSAGE_ORDER_MIN_STRING,
+      ],
+      [
+        conversationId,
+        CONVERSATION_CONSTANT.MESSAGE_ORDER_MAX_DEPTH,
+        CONVERSATION_CONSTANT.MESSAGE_ORDER_MAX_STRING,
+        CONVERSATION_CONSTANT.MESSAGE_ORDER_MAX_STRING,
+      ],
     );
 
     const transaction = database.transaction(OPEN_ORBIT_DATABASE.STORE.MESSAGES, "readonly");

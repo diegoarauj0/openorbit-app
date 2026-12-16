@@ -1,7 +1,10 @@
 import { SettingsSectionHeaderComponent } from "../../components/settingsSectionHeader/settingsSectionHeader.component";
 import { SettingHeaderComponent } from "../../components/settingsHeader/settingsHeader.component";
+import { useReplayManagerContext } from "@/features/replays/contexts/replayManager.context";
 import { SettingsRowComponent } from "../../components/settingsRow/settingsRow.component";
 import { getOpenOrbitDatabase, OPEN_ORBIT_DATABASE } from "@/shared/openOrbitDatabase";
+import { usePeerStorageContext } from "@/features/peers/contexts/peerStorage.context";
+import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
 import { notificationService } from "@/shared/services/notification.service";
 import { SettingsButton } from "../../styles/settingsButton.styled";
 import { LoggerService } from "@/shared/services/logger.service";
@@ -10,17 +13,16 @@ import * as S from "../../styles/settingsSpec.styled";
 import { ArrowLeft, UserRound } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useCallback } from "react";
-import { usePeerStorageContext } from "@/features/peers/contexts/peerStorage.context";
-import { useReplayManagerContext } from "@/features/replays/contexts/replayManager.context";
-import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
+import { ROUTE_CONSTANT } from "@/app/constants/route.constant";
 
 const logger = new LoggerService("AccountSettingPage");
 
 export function AccountSettingPage() {
   const navigate = useNavigate();
-  const { clearPeers } = usePeerStorageContext();
+
   const { clearReplays } = useReplayManagerContext();
   const { deletePairKey } = usePeerPairKeyContext();
+  const { clearPeers } = usePeerStorageContext();
 
   const clearAllLocalData = useCallback(async () => {
     clearReplays();
@@ -49,7 +51,7 @@ export function AccountSettingPage() {
             await clearAllLocalData();
             notificationService.success("Dados locais apagados. Redirecionando...", confirmationId);
 
-            navigate("/auth/key-setup", { replace: true });
+            navigate(ROUTE_CONSTANT.AUTH_KEY_SETUP, { replace: true });
           } catch (error) {
             logger.error("Falha ao deletar conta local.", error);
             notificationService.error("Não foi possível apagar os dados locais.", confirmationId);
@@ -62,7 +64,7 @@ export function AccountSettingPage() {
   return (
     <>
       <P.DetailTopBar>
-        <P.BackToSettingsLink to="/settings" aria-label="Voltar para configurações">
+        <P.BackToSettingsLink to={ROUTE_CONSTANT.SETTINGS} aria-label="Voltar para configurações">
           <ArrowLeft size={20} />
         </P.BackToSettingsLink>
         <SettingHeaderComponent Icon={UserRound} description="Gerencie os dados da sua conta local" title="Conta" />

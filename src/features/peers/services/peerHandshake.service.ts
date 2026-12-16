@@ -3,10 +3,7 @@ import { OPEN_ORBIT_CONSTANT } from "@/shared/lib/openorbit-client/openorbit.con
 import { isHex, toHex } from "@/shared/utils/bytes.util";
 import { peerStorageService } from "./peerStorage.service";
 import { LoggerService } from "@/shared/services/logger.service";
-
-const CONTACT_REQUEST_DECISION_TIMEOUT_MS = 5 * 60_000;
-const KEY_EXCHANGE_TIMEOUT_MS = 30_000;
-const SYMMETRIC_KEY_LENGTH_BYTES = 32;
+import { PEER_CONSTANT } from "@/features/peers/constants/peer.constant";
 
 type PeerHandshakeEvent = "peer.request.received" | "peer.request.rejected" | "peer.added" | "peer.error";
 
@@ -105,7 +102,7 @@ class PeerHandshakeService {
   }
 
   private generateSymmetricKey(): string {
-    const bytes = crypto.getRandomValues(new Uint8Array(SYMMETRIC_KEY_LENGTH_BYTES));
+    const bytes = crypto.getRandomValues(new Uint8Array(PEER_CONSTANT.SYMMETRIC_KEY_LENGTH_BYTES));
 
     return Array.from(bytes)
       .map((byte) => byte.toString(16).padStart(2, "0"))
@@ -124,7 +121,11 @@ class PeerHandshakeService {
   }
 
   private isValidSymmetricKey(value: unknown): value is string {
-    return typeof value === "string" && /^[a-f0-9]{64}$/i.test(value);
+    return (
+      typeof value === "string" &&
+      isHex(value) &&
+      value.length === PEER_CONSTANT.SYMMETRIC_KEY_LENGTH_BYTES * 2
+    );
   }
 
   private isValidSignaturePublicKey(value: unknown): value is string {
@@ -146,7 +147,7 @@ class PeerHandshakeService {
 
     handshake.timeout = setTimeout(() => {
       this.fail(from, new Error("Convite de contato expirou."));
-    }, CONTACT_REQUEST_DECISION_TIMEOUT_MS);
+    }, PEER_CONSTANT.CONTACT_REQUEST_DECISION_TIMEOUT_MS);
 
     this.handshakes.set(from, handshake);
 
@@ -183,7 +184,7 @@ class PeerHandshakeService {
       handshake.localSignaturePublicKey = signatureKeyPair.publicKey;
       handshake.localSignaturePrivateKey = signatureKeyPair.privateKey;
 
-      this.setTimeout(from, KEY_EXCHANGE_TIMEOUT_MS);
+      this.setTimeout(from, PEER_CONSTANT.KEY_EXCHANGE_TIMEOUT_MS);
 
       await this.peerMessageService.send({
         to: from,
@@ -348,7 +349,7 @@ class PeerHandshakeService {
 
     this.handshakes.set(peerId, handshake);
 
-    this.setTimeout(peerId, CONTACT_REQUEST_DECISION_TIMEOUT_MS);
+    this.setTimeout(peerId, PEER_CONSTANT.CONTACT_REQUEST_DECISION_TIMEOUT_MS);
 
     try {
       await this.peerMessageService.send({
@@ -374,7 +375,7 @@ class PeerHandshakeService {
 
     handshake.status = "waitingKeyExchange";
 
-    this.setTimeout(publicKey, KEY_EXCHANGE_TIMEOUT_MS);
+    this.setTimeout(publicKey, PEER_CONSTANT.KEY_EXCHANGE_TIMEOUT_MS);
 
     try {
       await this.peerMessageService.send({

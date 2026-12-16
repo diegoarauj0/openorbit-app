@@ -5,15 +5,14 @@ import { fromHex, toHex } from "@/shared/utils/bytes.util.js";
 import { pairKeyService } from "@/shared/services/pairKey.service.js";
 import { pairKeyStorageService } from "@/shared/services/pairKeyStorage.service.js";
 import { LoggerService } from "@/shared/services/logger.service.js";
+import { STORAGE_KEY_CONSTANT } from "@/shared/constants/storageKey.constant.js";
+import { PEER_MESSAGE_CONSTANT } from "./constants/peerMessage.constant.js";
 import type * as types from "./peer.type.js";
 
 const { EVENT_NAME, REPLAY } = OPEN_ORBIT_CONSTANT;
 
-const MAX_SEEN_MESSAGES = 500;
-const LOCAL_PEER_PAIR_KEY_STORAGE_NAME = "peerPairKey";
-
 interface EncryptedPeerEnvelope {
-  v: 1;
+  v: typeof PEER_MESSAGE_CONSTANT.ENCRYPTED_ENVELOPE_VERSION;
   enc: string;
   ct: string;
 }
@@ -196,7 +195,7 @@ export class PeerMessageService {
   private rememberMessage(seen: Set<string>, id: string): void {
     seen.add(id);
 
-    if (seen.size > MAX_SEEN_MESSAGES) {
+    if (seen.size > PEER_MESSAGE_CONSTANT.MAX_SEEN_MESSAGES) {
       const oldest = seen.values().next().value;
       if (oldest !== undefined) seen.delete(oldest);
     }
@@ -208,7 +207,7 @@ export class PeerMessageService {
       const plaintext = new TextEncoder().encode(json);
       const { enc, ciphertext } = await pairKeyService.encryptBytes(fromHex(recipientPublicKeyHex), plaintext);
       const envelope: EncryptedPeerEnvelope = {
-        v: 1,
+        v: PEER_MESSAGE_CONSTANT.ENCRYPTED_ENVELOPE_VERSION,
         enc: toHex(enc),
         ct: toHex(ciphertext),
       };
@@ -225,11 +224,15 @@ export class PeerMessageService {
       const envelopeJson = new TextDecoder().decode(fromHex(contentHex));
       const envelope = JSON.parse(envelopeJson) as Partial<EncryptedPeerEnvelope>;
 
-      if (envelope.v !== 1 || typeof envelope.enc !== "string" || typeof envelope.ct !== "string") {
+      if (
+        envelope.v !== PEER_MESSAGE_CONSTANT.ENCRYPTED_ENVELOPE_VERSION ||
+        typeof envelope.enc !== "string" ||
+        typeof envelope.ct !== "string"
+      ) {
         throw new Error("Invalid encrypted peer message envelope.");
       }
 
-      const localPairKey = pairKeyStorageService.get(LOCAL_PEER_PAIR_KEY_STORAGE_NAME);
+      const localPairKey = pairKeyStorageService.get(STORAGE_KEY_CONSTANT.PEER_PAIR_KEY);
       if (localPairKey === null) {
         throw new Error("Local peer key pair is not configured for decryption.");
       }

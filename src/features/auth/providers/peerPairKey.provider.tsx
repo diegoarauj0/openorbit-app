@@ -3,8 +3,7 @@ import { pairKeyStorageService } from "@/shared/services/pairKeyStorage.service"
 import { useCallback, useState, type PropsWithChildren } from "react";
 import { pairKeyService } from "@/shared/services/pairKey.service";
 import { fromHex, toHex } from "@/shared/utils/bytes.util";
-
-const PEER_PAIR_KEY_STORAGE_NAME = "peerPairKey";
+import { STORAGE_KEY_CONSTANT } from "@/shared/constants/storageKey.constant";
 
 function parsePairKey(pairKeyInString: string): InterfacePeerPairKey {
   if (typeof pairKeyInString !== "string" || pairKeyInString.trim().length === 0) {
@@ -30,7 +29,7 @@ function parsePairKey(pairKeyInString: string): InterfacePeerPairKey {
 
 export function PeerPairKeyProvider({ children }: PropsWithChildren) {
   const [peerPairKey, setPeerPairKey] = useState<InterfacePeerPairKey | null>(() =>
-    pairKeyStorageService.get(PEER_PAIR_KEY_STORAGE_NAME),
+    pairKeyStorageService.get(STORAGE_KEY_CONSTANT.PEER_PAIR_KEY),
   );
 
   const exportPairKey = useCallback(() => {
@@ -41,19 +40,19 @@ export function PeerPairKeyProvider({ children }: PropsWithChildren) {
   const importPairKey = useCallback((pairKeyInString: string) => {
     const pairKey = parsePairKey(pairKeyInString);
 
-    pairKeyStorageService.save(PEER_PAIR_KEY_STORAGE_NAME, pairKey);
+    pairKeyStorageService.save(STORAGE_KEY_CONSTANT.PEER_PAIR_KEY, pairKey);
     setPeerPairKey(pairKey);
   }, []);
 
   const generateRandomPairKey = useCallback(async () => {
     const pairKey = await pairKeyService.generateRandomPairKey();
 
-    pairKeyStorageService.save(PEER_PAIR_KEY_STORAGE_NAME, pairKey);
+    pairKeyStorageService.save(STORAGE_KEY_CONSTANT.PEER_PAIR_KEY, pairKey);
     setPeerPairKey(pairKey);
   }, []);
 
   const deletePairKey = useCallback(async () => {
-    pairKeyStorageService.delete(PEER_PAIR_KEY_STORAGE_NAME);
+    pairKeyStorageService.delete(STORAGE_KEY_CONSTANT.PEER_PAIR_KEY);
     setPeerPairKey(null);
   }, []);
 

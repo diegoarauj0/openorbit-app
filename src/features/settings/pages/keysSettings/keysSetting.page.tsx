@@ -3,14 +3,15 @@ import { SettingHeaderComponent } from "../../components/settingsHeader/settings
 import { SettingsRowComponent } from "../../components/settingsRow/settingsRow.component";
 import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
 import { notificationService } from "@/shared/services/notification.service";
+import { SETTINGS_CONSTANT } from "../../constants/settings.constant";
 import { SettingsButton } from "../../styles/settingsButton.styled";
+import { LoggerService } from "@/shared/services/logger.service";
 import * as P from "../../styles/settingsPanel.styled";
 import * as S from "../../styles/settingsSpec.styled";
-import { toHex } from "@/shared/utils/bytes.util";
 import { ArrowLeft, KeyRound } from "lucide-react";
+import { toHex } from "@/shared/utils/bytes.util";
 import { useCallback } from "react";
-import { SETTINGS_CONSTANT } from "../../constants/settings.constant";
-import { LoggerService } from "@/shared/services/logger.service";
+import { ROUTE_CONSTANT } from "@/app/constants/route.constant";
 
 const logger = new LoggerService("KeysSettingPage");
 
@@ -95,7 +96,7 @@ export function KeysSettingPage() {
   return (
     <>
       <P.DetailTopBar>
-        <P.BackToSettingsLink to="/settings" aria-label="Voltar para configurações">
+        <P.BackToSettingsLink to={ROUTE_CONSTANT.SETTINGS} aria-label="Voltar para configurações">
           <ArrowLeft size={20} />
         </P.BackToSettingsLink>
         <SettingHeaderComponent Icon={KeyRound} description="Configurações das Chaves" title="Chaves" />
