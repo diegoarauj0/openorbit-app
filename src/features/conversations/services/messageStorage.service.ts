@@ -1,5 +1,6 @@
 import { getOpenOrbitDatabase, OPEN_ORBIT_DATABASE } from "@/shared/openOrbitDatabase";
 import type { InterfaceStoredMessage } from "@/features/conversations/types/storedMessage.type";
+import { AlreadyExistsError, NotFoundError, ValidationError } from "@/shared/errors";
 import { compareStoredMessages } from "../utils/conversation.util";
 import { CONVERSATION_CONSTANT } from "@/features/conversations/constants/conversation.constant";
 
@@ -30,7 +31,7 @@ class MessageStorageService {
     const normalizedConversationId = conversationId.trim();
 
     if (normalizedConversationId.length === 0) {
-      throw new Error("Conversation id must not be empty.");
+      throw new ValidationError("Conversation id must not be empty.");
     }
 
     const database = await this.getDatabase();
@@ -51,15 +52,15 @@ class MessageStorageService {
     const limit = input.limit;
 
     if (conversationId.length === 0) {
-      throw new Error("Conversation id must not be empty.");
+      throw new ValidationError("Conversation id must not be empty.");
     }
 
     if (!Number.isInteger(offset) || offset < 0) {
-      throw new Error("Offset must be a non-negative integer.");
+      throw new ValidationError("Offset must be a non-negative integer.");
     }
 
     if (!Number.isInteger(limit) || limit <= 0) {
-      throw new Error("Limit must be a positive integer.");
+      throw new ValidationError("Limit must be a positive integer.");
     }
 
     const database = await this.getDatabase();
@@ -130,13 +131,13 @@ class MessageStorageService {
     const existingMessage = await database.get(OPEN_ORBIT_DATABASE.STORE.MESSAGES, storedMessage.id);
 
     if (existingMessage !== undefined) {
-      throw new Error(`Message "${storedMessage.id}" already exists in storage.`);
+      throw new AlreadyExistsError(`Message "${storedMessage.id}" already exists in storage.`);
     }
 
     const existingHashMessage = await this.findByHash(storedMessage.conversationId, storedMessage.hash);
 
     if (existingHashMessage !== undefined) {
-      throw new Error(
+      throw new ValidationError(
         `Message hash "${storedMessage.hash}" already exists in conversation "${storedMessage.conversationId}".`,
       );
     }
@@ -152,7 +153,7 @@ class MessageStorageService {
     const existingMessage = await database.get(OPEN_ORBIT_DATABASE.STORE.MESSAGES, storedMessage.id);
 
     if (existingMessage === undefined) {
-      throw new Error(`Message "${storedMessage.id}" was not found in storage.`);
+      throw new NotFoundError(`Message "${storedMessage.id}" was not found in storage.`);
     }
 
     await database.put(OPEN_ORBIT_DATABASE.STORE.MESSAGES, storedMessage);
@@ -164,7 +165,7 @@ class MessageStorageService {
     const normalizedId = messageId.trim();
 
     if (normalizedId.length === 0) {
-      throw new Error("Message id must not be empty.");
+      throw new ValidationError("Message id must not be empty.");
     }
 
     const database = await this.getDatabase();
@@ -189,44 +190,44 @@ class MessageStorageService {
     const signature = message.signature.trim();
 
     if (id.length === 0) {
-      throw new Error("Message id must not be empty.");
+      throw new ValidationError("Message id must not be empty.");
     }
 
     if (hash.length === 0) {
-      throw new Error("Message hash must not be empty.");
+      throw new ValidationError("Message hash must not be empty.");
     }
 
     if (author.length === 0) {
-      throw new Error("Message author must not be empty.");
+      throw new ValidationError("Message author must not be empty.");
     }
 
     if (conversationId.length === 0) {
-      throw new Error("Conversation id must not be empty.");
+      throw new ValidationError("Conversation id must not be empty.");
     }
 
     if (receivedAt.length === 0) {
-      throw new Error("Message receivedAt must not be empty.");
+      throw new ValidationError("Message receivedAt must not be empty.");
     }
 
     if (parentHash !== null && parentHash.length === 0) {
-      throw new Error("Message parentHash must not be empty when provided.");
+      throw new ValidationError("Message parentHash must not be empty when provided.");
     }
 
     if (!Number.isInteger(message.depth) || message.depth < 0) {
-      throw new Error("Message depth must be a non-negative integer.");
+      throw new ValidationError("Message depth must be a non-negative integer.");
     }
 
     if (typeof message.content !== "string" || message.content.length === 0) {
-      throw new Error("Message content must not be empty.");
+      throw new ValidationError("Message content must not be empty.");
     }
 
     if (signature.length === 0) {
-      throw new Error("Message signature must not be empty.");
+      throw new ValidationError("Message signature must not be empty.");
     }
 
     const status = (message as { status?: unknown }).status;
     if (status !== "pending" && status !== "sent" && status !== "failed" && status !== "received") {
-      throw new Error("Message status is invalid.");
+      throw new ValidationError("Message status is invalid.");
     }
 
     return {

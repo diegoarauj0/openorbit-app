@@ -1,4 +1,5 @@
 import { getOpenOrbitDatabase, OPEN_ORBIT_DATABASE } from "@/shared/openOrbitDatabase";
+import { AlreadyExistsError, ValidationError } from "@/shared/errors";
 import type { AddStoredPeerType, InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
 import { LoggerService } from "@/shared/services/logger.service";
 import { PEER_CONSTANT } from "@/features/peers/constants/peer.constant";
@@ -66,36 +67,36 @@ class PeerStorageService {
     const normalizedRemoteSignaturePublicKey = peer.remoteSignaturePublicKey?.trim();
 
     if (normalizedId.length === 0) {
-      throw new Error("Peer id must not be empty.");
+      throw new ValidationError("Peer id must not be empty.");
     }
 
     if (normalizedPublicKey.length === 0) {
-      throw new Error("Peer public key must not be empty.");
+      throw new ValidationError("Peer public key must not be empty.");
     }
 
     if (
       normalizedSymmetricKey !== undefined &&
       (!isHex(normalizedSymmetricKey) || normalizedSymmetricKey.length !== PEER_CONSTANT.SYMMETRIC_KEY_LENGTH_BYTES * 2)
     ) {
-      throw new Error("Peer symmetric key must be a 32-byte hexadecimal string.");
+      throw new ValidationError("Peer symmetric key must be a 32-byte hexadecimal string.");
     }
 
     if (normalizedLocalSignaturePrivateKey !== undefined && !isHex(normalizedLocalSignaturePrivateKey)) {
-      throw new Error("Peer local signature private key must be a hexadecimal string.");
+      throw new ValidationError("Peer local signature private key must be a hexadecimal string.");
     }
 
     if (normalizedLocalSignaturePublicKey !== undefined && !isHex(normalizedLocalSignaturePublicKey)) {
-      throw new Error("Peer local signature public key must be a hexadecimal string.");
+      throw new ValidationError("Peer local signature public key must be a hexadecimal string.");
     }
 
     if (normalizedRemoteSignaturePublicKey !== undefined && !isHex(normalizedRemoteSignaturePublicKey)) {
-      throw new Error("Peer remote signature public key must be a hexadecimal string.");
+      throw new ValidationError("Peer remote signature public key must be a hexadecimal string.");
     }
 
     await this.initialize();
 
     if (this.peers.has(normalizedId)) {
-      throw new Error(`Peer "${normalizedId}" already exists in storage.`);
+      throw new AlreadyExistsError(`Peer "${normalizedId}" already exists in storage.`);
     }
 
     const now = new Date().toISOString();
@@ -129,7 +130,7 @@ class PeerStorageService {
     const normalizedId = peerId.trim();
 
     if (normalizedId.length === 0) {
-      throw new Error("Peer id must not be empty.");
+      throw new ValidationError("Peer id must not be empty.");
     }
 
     await this.initialize();

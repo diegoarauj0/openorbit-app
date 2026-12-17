@@ -1,6 +1,7 @@
 import type { AuthenticateStatusType, ConnectionStatusType } from "@/shared/lib/openorbit-client/replay/replay.type";
 import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay/replay.manager";
-import { useReplayManagerContext } from "../../contexts/replayManager.context";
+import { replayManager } from "@/shared/lib/openorbit-client/replay/replay.manager";
+import { replayService } from "../../services/replay.service";
 import { notificationService } from "@/shared/services/notification.service";
 import * as S from "./replayItem.component.style";
 import * as lucide from "lucide-react";
@@ -37,7 +38,6 @@ interface InterfaceReplayItemProps {
 }
 
 export function ReplayItemComponent({ replay }: InterfaceReplayItemProps) {
-  const { removeReplay, retryReplay } = useReplayManagerContext();
 
   const AuthenticationIcon = authenticateStatusIconMap[replay.auth.authenticateStatus];
   const ConnectionIcon = connectionStatusIconMap[replay.connection.connectionStatus];
@@ -47,19 +47,19 @@ export function ReplayItemComponent({ replay }: InterfaceReplayItemProps) {
       acceptLabel: "Remover",
       rejectLabel: "Cancelar",
       onAccept: () => {
-        if (!removeReplay(replay.id)) {
+        if (!replayService.remove(replay.id)) {
           notificationService.error(`Não foi possível remover o replay "${replay.name}".`);
           return;
         }
         notificationService.success(`Replay "${replay.name}" removido.`);
       },
     });
-  }, [removeReplay, replay.id, replay.name]);
+  }, [replay.id, replay.name]);
 
   const handleRetryReplay = useCallback((): void => {
-    retryReplay(replay.id);
+    replayManager.retry(replay.id);
     notificationService.success(`Tentando reconectar o replay "${replay.name}".`);
-  }, [retryReplay, replay.id, replay.name]);
+  }, [replay.id, replay.name]);
 
   const isClosed = replay.connection.connectionStatus === "closed";
 

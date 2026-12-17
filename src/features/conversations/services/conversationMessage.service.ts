@@ -8,6 +8,7 @@ import { buildConversationId } from "../utils/conversation.util";
 import { conversationService } from "./conversation.service";
 import { messageCryptoService } from "./messageCrypto.service";
 import { LoggerService } from "@/shared/services/logger.service";
+import { ConfigurationError, NotFoundError, ValidationError } from "@/shared/errors";
 
 const LOCAL_PEER_PAIR_KEY_STORAGE_NAME = "peerPairKey";
 
@@ -32,7 +33,7 @@ class ConversationMessageService {
     const localPublicKey = this.getLocalPublicKeyHex();
 
     if (localPublicKey === null) {
-      throw new Error("Local peer key pair is not configured.");
+      throw new ConfigurationError("Local peer key pair is not configured.");
     }
 
     return buildConversationId(localPublicKey, peerPublicKey);
@@ -42,7 +43,7 @@ class ConversationMessageService {
     const localPublicKey = this.getLocalPublicKeyHex();
 
     if (localPublicKey === null) {
-      throw new Error("Local peer key pair is not configured.");
+      throw new ConfigurationError("Local peer key pair is not configured.");
     }
 
     const peerPublicKey = input.peer.publicKey.trim();
@@ -50,15 +51,15 @@ class ConversationMessageService {
     const signaturePrivateKey = input.peer.localSignaturePrivateKey?.trim();
 
     if (peerPublicKey.length === 0) {
-      throw new Error("Peer public key must not be empty.");
+      throw new ValidationError("Peer public key must not be empty.");
     }
 
     if (symmetricKey === undefined || symmetricKey.length === 0) {
-      throw new Error("Peer symmetric key is missing. A new handshake is required.");
+      throw new ConfigurationError("Peer symmetric key is missing. A new handshake is required.");
     }
 
     if (signaturePrivateKey === undefined || signaturePrivateKey.length === 0) {
-      throw new Error("Local signature key is missing. A new handshake is required.");
+      throw new ConfigurationError("Local signature key is missing. A new handshake is required.");
     }
 
     const conversationId = buildConversationId(localPublicKey, peerPublicKey);
@@ -99,7 +100,7 @@ class ConversationMessageService {
     const localPublicKey = this.getLocalPublicKeyHex();
 
     if (localPublicKey === null) {
-      throw new Error("Local peer key pair is not configured.");
+      throw new ConfigurationError("Local peer key pair is not configured.");
     }
 
     const expectedConversationId = buildConversationId(localPublicKey, fromPeerPublicKey);
@@ -116,15 +117,15 @@ class ConversationMessageService {
     const localPublicKey = this.getLocalPublicKeyHex();
 
     if (localPublicKey === null) {
-      throw new Error("Local peer key pair is not configured.");
+      throw new ConfigurationError("Local peer key pair is not configured.");
     }
 
     if (message.author !== localPublicKey) {
-      throw new Error("Only local messages can be retried.");
+      throw new ValidationError("Only local messages can be retried.");
     }
 
     if (message.status !== "failed") {
-      throw new Error("Only failed messages can be retried.");
+      throw new ValidationError("Only failed messages can be retried.");
     }
 
     const pendingMessage = await conversationService.updateMessageStatus(message, "pending");
@@ -197,7 +198,7 @@ class ConversationMessageService {
       const candidate = orderedMessages.find((message) => message.depth >= localMaxDepth);
 
       if (candidate === undefined) {
-        throw new Error("No valid parent message was found for the local author depth constraint.");
+        throw new NotFoundError("No valid parent message was found for the local author depth constraint.");
       }
 
       return candidate.hash;

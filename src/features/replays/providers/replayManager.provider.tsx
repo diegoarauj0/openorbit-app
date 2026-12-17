@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore, type PropsWithChildren } from "react";
+import { useEffect, useMemo, useRef, type PropsWithChildren } from "react";
 import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context.js";
 import { replayManager } from "@/shared/lib/openorbit-client/replay/replay.manager.js";
-import { ReplayManagerContext } from "../contexts/replayManager.context.js";
 import { replayStorageService } from "../services/replayStorage.service.js";
 import { LoggerService } from "@/shared/services/logger.service";
 import { toHex } from "@/shared/utils/bytes.util.js";
@@ -28,22 +27,13 @@ export function ReplayManagerProvider({ children }: PropsWithChildren) {
     };
   }, [peerPairKey]);
 
-  const replaySnapshot = useSyncExternalStore(
-    replayManager.subscribe,
-    replayManager.getSnapshot,
-    replayManager.getServerSnapshot,
-  );
-
   const previousKeyPairRef = useRef<typeof keyPair>(null);
 
   useEffect(() => {
     const previousKeyPair = previousKeyPairRef.current;
     previousKeyPairRef.current = keyPair;
 
-    if (keyPair === null) {
-      replayManager.clearKeyPair();
-      return;
-    }
+    if (keyPair === null) return replayManager.clearKeyPair();
 
     const hasSameKey =
       previousKeyPair?.publicKey === keyPair.publicKey && previousKeyPair?.privateKey === keyPair.privateKey;
@@ -70,52 +60,5 @@ export function ReplayManagerProvider({ children }: PropsWithChildren) {
     });
   }, [keyPair]);
 
-  const addReplay = useCallback((props: { name: string; url: string }) => {
-    const id = crypto.randomUUID();
-    const replay = replayManager.create({ id, name: props.name, url: props.url });
-
-    try {
-      replayStorageService.add(id, props.name, props.url);
-    } catch (error) {
-      try {
-        replayManager.delete(id);
-      } catch (rollbackError) {
-        logger.error("Falha ao fazer rollback do replay após erro de storage.", { id, error: rollbackError });
-      }
-
-      throw error;
-    }
-
-    return replay;
-  }, []);
-
-  const removeReplay = useCallback((id: string) => {
-    replayStorageService.remove(id);
-    return replayManager.delete(id);
-  }, []);
-
-  const clearReplays = useCallback(() => {
-    replayManager.destroy();
-    replayStorageService.clear();
-  }, []);
-
-  const getReplay = useCallback((id: string) => replayManager.get(id), []);
-  const hasReplay = useCallback((id: string) => replayManager.has(id), []);
-  const retryReplay = useCallback((id: string) => replayManager.retry(id), []);
-
-  const contextValue = useMemo(() => {
-    const replays = replaySnapshot.length >= 0 ? replayManager.list() : replayManager.list();
-
-    return {
-      addReplay,
-      removeReplay,
-      clearReplays,
-      getReplay,
-      hasReplay,
-      retryReplay,
-      replays,
-    };
-  }, [addReplay, clearReplays, getReplay, hasReplay, removeReplay, retryReplay, replaySnapshot]);
-
-  return <ReplayManagerContext.Provider value={contextValue}>{children}</ReplayManagerContext.Provider>;
+  return children;
 }

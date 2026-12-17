@@ -2,6 +2,7 @@ import { peerMessageService } from "@/shared/lib/openorbit-client/peer/peer.mess
 import { OPEN_ORBIT_CONSTANT } from "@/shared/lib/openorbit-client/openorbit.constant";
 import type { InterfaceStoredMessage } from "@/features/conversations/types/storedMessage.type";
 import { conversationService, MissingParentMessageError } from "./conversation.service";
+import { AlreadyExistsError } from "@/shared/errors";
 import { LoggerService } from "@/shared/services/logger.service";
 import { CONVERSATION_CONSTANT } from "@/features/conversations/constants/conversation.constant";
 
@@ -196,7 +197,7 @@ class ConversationSyncService {
       }
 
       // Duplicate by id/hash can happen in races; treat as non-fatal.
-      if (error instanceof Error && /already exists/i.test(error.message)) {
+      if (error instanceof AlreadyExistsError) {
         return null;
       }
 

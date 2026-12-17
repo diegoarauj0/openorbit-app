@@ -1,6 +1,7 @@
 import { addReplayValidator, type AddReplayFormType } from "../../validators/addReplay.validator";
 import { PrimaryButton, SecondaryButton } from "@/shared/styles/buttons.style";
-import { useReplayManagerContext } from "../../contexts/replayManager.context";
+import { useReplays } from "../../hooks/useReplays.hook";
+import { replayService } from "../../services/replay.service";
 import { notificationService } from "@/shared/services/notification.service";
 import { PopupComponent } from "@/shared/components/popup/popup.component";
 import { LoggerService } from "@/shared/services/logger.service";
@@ -18,7 +19,7 @@ interface InterfaceAddReplayPopupProps {
 }
 
 export function AddReplayPopupComponent({ isOpen, onClose }: InterfaceAddReplayPopupProps) {
-  const { addReplay, replays } = useReplayManagerContext();
+  const replays = useReplays();
 
   const form = useForm<AddReplayFormType>({
     resolver: zodResolver(addReplayValidator),
@@ -42,7 +43,7 @@ export function AddReplayPopupComponent({ isOpen, onClose }: InterfaceAddReplayP
     }
 
     try {
-      addReplay({ name: values.name, url: values.url });
+      replayService.add({ name: values.name, url: values.url });
       notificationService.success(`Replay "${values.name}" adicionado.`);
 
       handleClose();

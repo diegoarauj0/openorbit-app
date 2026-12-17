@@ -1,3 +1,4 @@
+import { ContextProviderError } from "@/shared/errors";
 import { createContext, useContext } from "react";
 
 export type PeerPairKeyStatusType = "loading" | "loaded";
@@ -21,7 +22,7 @@ export function usePeerPairKeyContext(): InterfacePeerPairKeyContext {
   const context = useContext(PeerPairKeyContext);
   
   if (context === null) {
-    throw new Error("usePeerPairKeyContext must be used within PeerPairKeyProvider.");
+    throw new ContextProviderError("usePeerPairKeyContext must be used within PeerPairKeyProvider.");
   }
 
   return context;

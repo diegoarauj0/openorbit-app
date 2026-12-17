@@ -1,16 +1,16 @@
-import { useReplayManagerContext } from "@/features/replays/contexts/replayManager.context";
+import { useReplays } from "@/features/replays/hooks/useReplays.hook";
 import { PeerDetailsComponent } from "../../components/peerDetails/peerDetails.component";
 import { PeersContentComponent } from "../../components/peersContent/peersContent.component";
 import { ReplaySelectComponent } from "../../components/replaySelect/replaySelect.component";
-import { usePeerStorageContext } from "../../contexts/peerStorage.context";
+import { usePeers } from "../../hooks/usePeers.hook";
 import { usePeersByReplayQuery } from "../../queries/usePeersByReplay.query";
 import type { PeerType } from "../../types/peer.type";
 import { useMemo, useState } from "react";
 import * as S from "./peers.page.style";
 
 export function PeersPage() {
-  const { replays } = useReplayManagerContext();
-  const { peers: storedPeers } = usePeerStorageContext();
+  const replays = useReplays();
+  const storedPeers = usePeers();
 
   const [selectedReplayId, setSelectedReplayId] = useState<string | null>(null);
   const [selectedPeerId, setSelectedPeerId] = useState<string | null>(null);
@@ -90,7 +90,7 @@ export function PeersPage() {
 
         {selectedPeer && activeReplay && (
           <S.DetailsPane>
-            <PeerDetailsComponent peer={selectedPeer} replay={activeReplay} onBack={handleBack} />
+            <PeerDetailsComponent key={selectedPeer.publicKey} peer={selectedPeer} replay={activeReplay} onBack={handleBack} />
           </S.DetailsPane>
         )}
       </S.ContentGrid>

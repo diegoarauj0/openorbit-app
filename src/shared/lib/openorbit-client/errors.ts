@@ -1,9 +1,6 @@
-export class ReplayError extends Error {
-  constructor(message: string, options?: ErrorOptions) {
-    super(message, options);
-    this.name = new.target.name;
-  }
-}
+import { OpenOrbitError } from "@/shared/errors/openOrbit.error";
+
+export class ReplayError extends OpenOrbitError {}
 
 export class ReplayClosedError extends ReplayError {
   constructor(message = "Replay connection closed.") {

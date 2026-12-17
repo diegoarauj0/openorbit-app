@@ -1,9 +1,10 @@
 import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay/replay.manager";
 import { peerHandshakeService } from "../../services/peerHandshake.service";
+import { usePeerHandshakeStatus } from "../../hooks/usePeerHandshakeStatus.hook";
 import type { PeerType } from "../../types/peer.type";
 import * as S from "./peerDetails.component.style";
 import { ArrowLeft, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 interface InterfacePeerDetailsProps {
   replay: ReplayEntry;
@@ -12,39 +13,15 @@ interface InterfacePeerDetailsProps {
 }
 
 export function PeerDetailsComponent({ peer, replay, onBack }: InterfacePeerDetailsProps) {
-  const [pendingStatus, setPendingStatus] = useState<string | null>(() => peerHandshakeService.getStatus(peer.publicKey));
+  const pendingStatus = usePeerHandshakeStatus(peer.publicKey);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    setPendingStatus(peerHandshakeService.getStatus(peer.publicKey));
-    setErrorMessage(null);
-
-    const sync = (peerId: string) => {
-      if (peerId !== peer.publicKey) return;
-      setPendingStatus(peerHandshakeService.getStatus(peer.publicKey));
-    };
-
-    const offAdded = peerHandshakeService.on("peer.added", ({ peerId }) => sync(peerId));
-    const offRejected = peerHandshakeService.on("peer.request.rejected", ({ peerId }) => sync(peerId));
-    const offError = peerHandshakeService.on("peer.error", ({ peerId }) => {
-      sync(peerId);
-    });
-
-    return () => {
-      offAdded();
-      offRejected();
-      offError();
-    };
-  }, [peer.publicKey]);
 
   async function handleAddStoredPeer() {
     setErrorMessage(null);
 
     try {
       await peerHandshakeService.start(peer.publicKey);
-      setPendingStatus(peerHandshakeService.getStatus(peer.publicKey));
     } catch (error) {
-      setPendingStatus(peerHandshakeService.getStatus(peer.publicKey));
       setErrorMessage(error instanceof Error ? error.message : "Não foi possível iniciar o convite.");
     }
   }

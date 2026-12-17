@@ -1,4 +1,5 @@
 import { SettingsSectionHeaderComponent } from "../../components/settingsSectionHeader/settingsSectionHeader.component";
+import { ConfigurationError } from "@/shared/errors";
 import { SettingHeaderComponent } from "../../components/settingsHeader/settingsHeader.component";
 import { SettingsRowComponent } from "../../components/settingsRow/settingsRow.component";
 import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
@@ -38,7 +39,7 @@ export function KeysSettingPage() {
           try {
             const keys = exportPairKey();
 
-            if (keys === null) throw new Error("Par de chaves não disponível.");
+            if (keys === null) throw new ConfigurationError("Par de chaves não disponível.");
 
             await navigator.clipboard.writeText(keys);
 
@@ -65,7 +66,7 @@ export function KeysSettingPage() {
           try {
             const keys = exportPairKey();
 
-            if (keys === null) throw new Error("Par de chaves não disponível.");
+            if (keys === null) throw new ConfigurationError("Par de chaves não disponível.");
 
             const blob = new Blob([keys], { type: "text/plain;charset=utf-8" });
             const url = URL.createObjectURL(blob);

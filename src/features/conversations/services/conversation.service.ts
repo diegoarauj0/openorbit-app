@@ -1,4 +1,5 @@
 import type { InterfaceStoredMessage } from "@/features/conversations/types/storedMessage.type";
+import { AlreadyExistsError, OpenOrbitError, ValidationError } from "@/shared/errors";
 import { messageSignatureService } from "./messageSignature.service";
 import { messageStorageService } from "./messageStorage.service";
 import { messageCryptoService } from "./messageCrypto.service";
@@ -31,13 +32,12 @@ export interface InterfaceReceiveIncomingMessageInput {
   remoteSignaturePublicKey: string;
 }
 
-export class MissingParentMessageError extends Error {
+export class MissingParentMessageError extends OpenOrbitError {
   public readonly parentHash: string;
   public readonly conversationId: string;
 
   constructor(conversationId: string, parentHash: string) {
     super(`Parent message "${parentHash}" was not found.`);
-    this.name = "MissingParentMessageError";
     this.conversationId = conversationId;
     this.parentHash = parentHash;
   }
@@ -53,27 +53,27 @@ class ConversationService {
     const signaturePrivateKey = input.signaturePrivateKey.trim();
 
     if (conversationId.length === 0) {
-      throw new Error("Conversation id must not be empty.");
+      throw new ValidationError("Conversation id must not be empty.");
     }
 
     if (author.length === 0) {
-      throw new Error("Author must not be empty.");
+      throw new ValidationError("Author must not be empty.");
     }
 
     if (!isConversationParticipant(conversationId, author)) {
-      throw new Error("Author does not belong to the conversation.");
+      throw new ValidationError("Author does not belong to the conversation.");
     }
 
     if (typeof content !== "string" || content.trim().length === 0) {
-      throw new Error("Message content must not be empty.");
+      throw new ValidationError("Message content must not be empty.");
     }
 
     if (parentHash !== null && parentHash.length === 0) {
-      throw new Error("Parent hash must not be empty when provided.");
+      throw new ValidationError("Parent hash must not be empty when provided.");
     }
 
     if (signaturePrivateKey.length === 0) {
-      throw new Error("Local signature private key is missing.");
+      throw new ValidationError("Local signature private key is missing.");
     }
 
     const conversationMessages = await messageStorageService.getByConversationId(conversationId);
@@ -127,13 +127,13 @@ class ConversationService {
     const participants = getConversationParticipants(normalizedExpectedConversationId);
 
     if (participants === null) {
-      throw new Error("Expected conversation id is invalid.");
+      throw new ValidationError("Expected conversation id is invalid.");
     }
 
     const message = this.normalizeIncomingMessage(input.rawMessage);
 
     if (message.conversationId !== normalizedExpectedConversationId) {
-      throw new Error(
+      throw new ValidationError(
         `Message conversationId does not match expected conversation "${normalizedExpectedConversationId}".`,
       );
     }
@@ -152,19 +152,19 @@ class ConversationService {
     const participants = getConversationParticipants(normalizedExpectedConversationId);
 
     if (participants === null) {
-      throw new Error("Expected conversation id is invalid.");
+      throw new ValidationError("Expected conversation id is invalid.");
     }
 
     const message = this.normalizeIncomingMessage(rawMessage);
 
     if (message.conversationId !== normalizedExpectedConversationId) {
-      throw new Error(
+      throw new ValidationError(
         `Message conversationId does not match expected conversation "${normalizedExpectedConversationId}".`,
       );
     }
 
     if (!participants.includes(message.author)) {
-      throw new Error("Message author is not a participant of the conversation.");
+      throw new ValidationError("Message author is not a participant of the conversation.");
     }
 
     return message;
@@ -179,7 +179,7 @@ class ConversationService {
     const participants = getConversationParticipants(expectedConversationId);
 
     if (participants === null) {
-      throw new Error("Expected conversation id is invalid.");
+      throw new ValidationError("Expected conversation id is invalid.");
     }
 
     await this.assertMessageIsValidForConversation(message, expectedConversationId, participants, {
@@ -199,7 +199,7 @@ class ConversationService {
     }
 
     if (message.depth !== parentMessage.depth + 1) {
-      throw new Error("Message depth must be exactly parent depth + 1.");
+      throw new ValidationError("Message depth must be exactly parent depth + 1.");
     }
 
     return { missingParentHash: null };
@@ -326,17 +326,17 @@ class ConversationService {
 
     if (conversationMessages.length === 0) {
       if (input.parentHash !== null) {
-        throw new Error("The first message in a conversation must have parentHash set to null.");
+        throw new ValidationError("The first message in a conversation must have parentHash set to null.");
       }
     } else {
       if (input.parentHash === null) {
-        throw new Error("Only the first message in a conversation can have parentHash set to null.");
+        throw new ValidationError("Only the first message in a conversation can have parentHash set to null.");
       }
 
       const parentMessage = conversationMessages.find((message) => message.hash === input.parentHash);
 
       if (parentMessage === undefined) {
-        throw new Error(
+        throw new ValidationError(
           `Parent message "${input.parentHash}" was not found in conversation "${input.conversationId}".`,
         );
       }
@@ -347,7 +347,7 @@ class ConversationService {
     const maxAuthorDepth = getMaxDepthForAuthor(conversationMessages, input.author);
 
     if (maxAuthorDepth !== null && depth <= maxAuthorDepth) {
-      throw new Error(
+      throw new ValidationError(
         `Message depth must increase. Author "${input.author}" already has depth ${maxAuthorDepth} in conversation "${input.conversationId}", so the new depth must be greater than ${maxAuthorDepth}.`,
       );
     }
@@ -367,7 +367,7 @@ class ConversationService {
     );
 
     if (!isSignatureValid) {
-      throw new Error("Message signature is invalid.");
+      throw new ValidationError("Message signature is invalid.");
     }
 
     // Ensures the payload is decryptable with the shared symmetric key.
@@ -381,65 +381,65 @@ class ConversationService {
     options: { requireParent: boolean },
   ): Promise<void> {
     if (participants === null) {
-      throw new Error("Conversation participants are invalid.");
+      throw new ValidationError("Conversation participants are invalid.");
     }
 
     if (message.conversationId !== expectedConversationId) {
-      throw new Error("Message conversationId does not match the expected conversation.");
+      throw new ValidationError("Message conversationId does not match the expected conversation.");
     }
 
     if (!participants.includes(message.author)) {
-      throw new Error("Message author is not a participant of the conversation.");
+      throw new ValidationError("Message author is not a participant of the conversation.");
     }
 
     if (!isValidUuid(message.id)) {
-      throw new Error("Message id must be a valid UUID.");
+      throw new ValidationError("Message id must be a valid UUID.");
     }
 
     if (!isValidSha256Hex(message.hash)) {
-      throw new Error("Message hash must be a valid SHA-256 hex string.");
+      throw new ValidationError("Message hash must be a valid SHA-256 hex string.");
     }
 
     if (message.parentHash !== null && !isValidSha256Hex(message.parentHash)) {
-      throw new Error("Message parentHash must be a valid SHA-256 hex string when provided.");
+      throw new ValidationError("Message parentHash must be a valid SHA-256 hex string when provided.");
     }
 
     if (!Number.isInteger(message.depth) || message.depth < 0) {
-      throw new Error("Message depth must be a non-negative integer.");
+      throw new ValidationError("Message depth must be a non-negative integer.");
     }
 
     if (message.parentHash === null && message.depth !== 0) {
-      throw new Error("A root message must have depth 0.");
+      throw new ValidationError("A root message must have depth 0.");
     }
 
     if (message.parentHash !== null && message.depth < 1) {
-      throw new Error("A non-root message must have depth greater than 0.");
+      throw new ValidationError("A non-root message must have depth greater than 0.");
     }
 
     if (typeof message.content !== "string" || message.content.length === 0) {
-      throw new Error("Message content must not be empty.");
+      throw new ValidationError("Message content must not be empty.");
     }
 
     if (typeof message.signature !== "string" || message.signature.trim().length === 0) {
-      throw new Error("Message signature must not be empty.");
+      throw new ValidationError("Message signature must not be empty.");
     }
 
     const receivedAtDate = new Date(message.receivedAt);
 
     if (Number.isNaN(receivedAtDate.getTime())) {
-      throw new Error("Message receivedAt must be a valid ISO date string.");
+      throw new ValidationError("Message receivedAt must be a valid ISO date string.");
     }
 
     const existingMessage = await messageStorageService.get(message.id);
 
     if (existingMessage !== undefined) {
-      throw new Error(`Message "${message.id}" already exists.`);
+      throw new AlreadyExistsError(`Message "${message.id}" already exists.`);
     }
 
     const existingHashMessage = await messageStorageService.findByHash(message.conversationId, message.hash);
 
     if (existingHashMessage !== undefined) {
-      throw new Error(`Message hash "${message.hash}" already exists in the conversation.`);
+      throw new AlreadyExistsError(`Message hash "${message.hash}" already exists in the conversation.`);
     }
 
     const conversationMessages = await messageStorageService.getByConversationId(message.conversationId);
@@ -452,7 +452,7 @@ class ConversationService {
           (conversationMessage) => conversationMessage.parentHash === null,
         );
         if (existingRoot && existingRoot.hash !== message.hash) {
-          throw new Error("Conversation already has a different root message.");
+          throw new AlreadyExistsError("Conversation already has a different root message.");
         }
       }
     } else {
@@ -465,14 +465,14 @@ class ConversationService {
           throw new MissingParentMessageError(message.conversationId, message.parentHash);
         }
       } else if (message.depth !== parentMessage.depth + 1) {
-        throw new Error("Message depth must be exactly parent depth + 1.");
+        throw new ValidationError("Message depth must be exactly parent depth + 1.");
       }
     }
 
     const maxAuthorDepth = getMaxDepthForAuthor(conversationMessages, message.author);
 
     if (maxAuthorDepth !== null && message.depth <= maxAuthorDepth) {
-      throw new Error(
+      throw new ValidationError(
         `Author "${message.author}" already has depth ${maxAuthorDepth} and cannot create depth ${message.depth}.`,
       );
     }
@@ -490,52 +490,52 @@ class ConversationService {
     );
 
     if (expectedHash !== message.hash) {
-      throw new Error("Message hash does not match the message payload.");
+      throw new ValidationError("Message hash does not match the message payload.");
     }
   }
 
   private normalizeIncomingMessage(rawMessage: unknown): InterfaceStoredMessage {
     if (rawMessage === null || typeof rawMessage !== "object" || Array.isArray(rawMessage)) {
-      throw new Error("Message payload must be an object.");
+      throw new ValidationError("Message payload must be an object.");
     }
 
     const message = rawMessage as Record<string, unknown>;
     const parentHash = message.parentHash;
 
     if (typeof message.id !== "string") {
-      throw new Error("Message id must be a string.");
+      throw new ValidationError("Message id must be a string.");
     }
 
     if (typeof message.conversationId !== "string") {
-      throw new Error("Message conversationId must be a string.");
+      throw new ValidationError("Message conversationId must be a string.");
     }
 
     if (parentHash !== null && typeof parentHash !== "string") {
-      throw new Error("Message parentHash must be a string or null.");
+      throw new ValidationError("Message parentHash must be a string or null.");
     }
 
     if (typeof message.receivedAt !== "string") {
-      throw new Error("Message receivedAt must be a string.");
+      throw new ValidationError("Message receivedAt must be a string.");
     }
 
     if (typeof message.content !== "string") {
-      throw new Error("Message content must be a string.");
+      throw new ValidationError("Message content must be a string.");
     }
 
     if (typeof message.depth !== "number") {
-      throw new Error("Message depth must be a number.");
+      throw new ValidationError("Message depth must be a number.");
     }
 
     if (typeof message.author !== "string") {
-      throw new Error("Message author must be a string.");
+      throw new ValidationError("Message author must be a string.");
     }
 
     if (typeof message.hash !== "string") {
-      throw new Error("Message hash must be a string.");
+      throw new ValidationError("Message hash must be a string.");
     }
 
     if (typeof message.signature !== "string") {
-      throw new Error("Message signature must be a string.");
+      throw new ValidationError("Message signature must be a string.");
     }
 
     return {

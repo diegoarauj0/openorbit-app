@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { ValidationError } from "@/shared/errors";
 import { messageStorageService, type InterfaceConversationMessagesPage } from "../services/messageStorage.service";
 import { CONVERSATION_MESSAGE_PAGE_SIZE } from "../utils/conversation.util";
 
@@ -13,7 +14,7 @@ export function useConversationMessagesInfiniteQuery(conversationId: string | nu
     enabled: conversationId !== null,
     queryFn: async ({ pageParam }) => {
       if (conversationId === null) {
-        throw new Error("Conversation id is required to load messages.");
+        throw new ValidationError("Conversation id is required to load messages.");
       }
 
       return messageStorageService.getByConversationIdPage({

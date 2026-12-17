@@ -1,4 +1,5 @@
 import { ReplayConnection } from "./replay.connection.js";
+import { AlreadyExistsError } from "@/shared/errors";
 import { ReplayAuth } from "./replay.auth.js";
 import type * as types from "./replay.type.js";
 import { LoggerService } from "@/shared/services/logger.service.js";
@@ -72,11 +73,11 @@ class ReplayManager {
 
   public create({ id, name, url }: { id: string; name: string; url: string }): ReplayEntry {
     if (this.replays.has(id)) {
-      throw new Error(`Replay "${id}" already exists.`);
+      throw new AlreadyExistsError(`Replay "${id}" already exists.`);
     }
 
     if ([...this.replays.values()].some((replay) => replay.url === url)) {
-      throw new Error(`Replay "${url}" already exists.`);
+      throw new AlreadyExistsError(`Replay "${url}" already exists.`);
     }
 
     this.logger.debug("Criando replay.", { id, name, url });

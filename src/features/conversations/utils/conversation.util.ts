@@ -1,4 +1,5 @@
 import type { InterfaceStoredMessage } from "@/features/conversations/types/storedMessage.type";
+import { ValidationError } from "@/shared/errors";
 import { CONVERSATION_CONSTANT } from "@/features/conversations/constants/conversation.constant";
 
 export const CONVERSATION_MESSAGE_PAGE_SIZE = CONVERSATION_CONSTANT.MESSAGE_PAGE_SIZE;
@@ -22,11 +23,11 @@ export function buildConversationId(localPublicKey: string, peerPublicKey: strin
   const normalizedPeerPublicKey = peerPublicKey.trim();
 
   if (normalizedLocalPublicKey.length === 0) {
-    throw new Error("Local public key must not be empty.");
+    throw new ValidationError("Local public key must not be empty.");
   }
 
   if (normalizedPeerPublicKey.length === 0) {
-    throw new Error("Peer public key must not be empty.");
+    throw new ValidationError("Peer public key must not be empty.");
   }
 
   const [firstPublicKey, secondPublicKey] = [normalizedLocalPublicKey, normalizedPeerPublicKey].toSorted();

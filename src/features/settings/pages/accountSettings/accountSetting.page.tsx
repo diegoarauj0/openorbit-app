@@ -1,9 +1,9 @@
 import { SettingsSectionHeaderComponent } from "../../components/settingsSectionHeader/settingsSectionHeader.component";
 import { SettingHeaderComponent } from "../../components/settingsHeader/settingsHeader.component";
-import { useReplayManagerContext } from "@/features/replays/contexts/replayManager.context";
+import { replayService } from "@/features/replays/services/replay.service";
 import { SettingsRowComponent } from "../../components/settingsRow/settingsRow.component";
 import { getOpenOrbitDatabase, OPEN_ORBIT_DATABASE } from "@/shared/openOrbitDatabase";
-import { usePeerStorageContext } from "@/features/peers/contexts/peerStorage.context";
+import { peerStorageService } from "@/features/peers/services/peerStorage.service";
 import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
 import { notificationService } from "@/shared/services/notification.service";
 import { SettingsButton } from "../../styles/settingsButton.style";
@@ -20,13 +20,11 @@ const logger = new LoggerService("AccountSettingPage");
 export function AccountSettingPage() {
   const navigate = useNavigate();
 
-  const { clearReplays } = useReplayManagerContext();
   const { deletePairKey } = usePeerPairKeyContext();
-  const { clearPeers } = usePeerStorageContext();
 
   const clearAllLocalData = useCallback(async () => {
-    clearReplays();
-    await clearPeers();
+    replayService.clear();
+    await peerStorageService.clear();
 
     const database = await getOpenOrbitDatabase();
     if (database.objectStoreNames.contains(OPEN_ORBIT_DATABASE.STORE.MESSAGES)) {
@@ -35,7 +33,7 @@ export function AccountSettingPage() {
 
     localStorage.clear();
     await deletePairKey();
-  }, [clearPeers, clearReplays, deletePairKey]);
+  }, [deletePairKey]);
 
   const onDeleteAccount = useCallback(() => {
     const confirmationId = notificationService.confirmation(

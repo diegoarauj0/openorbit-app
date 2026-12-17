@@ -1,4 +1,5 @@
 import { type PeerMessageService, peerMessageService } from "@/shared/lib/openorbit-client/peer/peer.message";
+import { AlreadyExistsError, OpenOrbitError, ValidationError } from "@/shared/errors";
 import { OPEN_ORBIT_CONSTANT } from "@/shared/lib/openorbit-client/openorbit.constant";
 import { isHex, toHex } from "@/shared/utils/bytes.util";
 import { peerStorageService } from "./peerStorage.service";
@@ -31,7 +32,7 @@ interface PeerHandshakeEventMap {
   };
 }
 
-type HandshakeStatus = "outgoingRequest" | "incomingRequest" | "waitingKeyExchange" | "waitingConfirmation";
+export type HandshakeStatus = "outgoingRequest" | "incomingRequest" | "waitingKeyExchange" | "waitingConfirmation";
 
 interface InterfacePeerSignatureKeyPair {
   publicKey: string;
@@ -51,11 +52,19 @@ interface PeerHandshakeState {
 class PeerHandshakeService {
   private readonly logger = new LoggerService("PeerHandshakeService");
   private readonly listeners = new Map<PeerHandshakeEvent, Set<(data: any) => void>>();
+  private readonly changeListeners = new Set<() => void>();
 
   private readonly peerMessageService: PeerMessageService = peerMessageService;
 
   private readonly handshakes = new Map<string, PeerHandshakeState>();
   private messageUnsubscribes: Array<() => void> | null = null;
+
+  public subscribe = (listener: () => void): (() => void) => {
+    this.changeListeners.add(listener);
+    return () => {
+      this.changeListeners.delete(listener);
+    };
+  };
 
   public initialize(): () => void {
     if (this.messageUnsubscribes !== null) {
@@ -69,6 +78,7 @@ class PeerHandshakeService {
           this.onPeerRequest(from, replay, messageId);
         },
       }),
+
       this.peerMessageService.on({
         event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_RESPONSE,
         handler: ({ from, messageId, payload }) => {
@@ -77,6 +87,7 @@ class PeerHandshakeService {
           this.onPeerResponse(from, messageId, payload as { accepted: boolean });
         },
       }),
+
       this.peerMessageService.on({
         event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_KEY_EXCHANGE,
         handler: ({ from, messageId, payload }) => {
@@ -84,6 +95,7 @@ class PeerHandshakeService {
           void this.onKeyExchange(from, messageId, payload as { symmetricKey?: unknown; publicKey?: unknown });
         },
       }),
+
       this.peerMessageService.on({
         event: OPEN_ORBIT_CONSTANT.EVENT_NAME.PEER_CONTACT_KEY_EXCHANGE_CONFIRMED,
         handler: ({ from, messageId, payload }) => {
@@ -121,11 +133,7 @@ class PeerHandshakeService {
   }
 
   private isValidSymmetricKey(value: unknown): value is string {
-    return (
-      typeof value === "string" &&
-      isHex(value) &&
-      value.length === PEER_CONSTANT.SYMMETRIC_KEY_LENGTH_BYTES * 2
-    );
+    return typeof value === "string" && isHex(value) && value.length === PEER_CONSTANT.SYMMETRIC_KEY_LENGTH_BYTES * 2;
   }
 
   private isValidSignaturePublicKey(value: unknown): value is string {
@@ -146,10 +154,11 @@ class PeerHandshakeService {
     };
 
     handshake.timeout = setTimeout(() => {
-      this.fail(from, new Error("Convite de contato expirou."));
+      this.fail(from, new OpenOrbitError("Convite de contato expirou."));
     }, PEER_CONSTANT.CONTACT_REQUEST_DECISION_TIMEOUT_MS);
 
     this.handshakes.set(from, handshake);
+    this.notify();
 
     this.emit("peer.request.received", {
       messageId,
@@ -169,6 +178,7 @@ class PeerHandshakeService {
 
     if (!payload.accepted) {
       this.handshakes.delete(from);
+      this.notify();
 
       return this.emit("peer.request.rejected", {
         peerId: from,
@@ -183,6 +193,7 @@ class PeerHandshakeService {
       handshake.symmetricKey = symmetricKey;
       handshake.localSignaturePublicKey = signatureKeyPair.publicKey;
       handshake.localSignaturePrivateKey = signatureKeyPair.privateKey;
+      this.notify();
 
       this.setTimeout(from, PEER_CONSTANT.KEY_EXCHANGE_TIMEOUT_MS);
 
@@ -214,12 +225,12 @@ class PeerHandshakeService {
     }
 
     if (!this.isValidSymmetricKey(payload.symmetricKey)) {
-      this.fail(from, new Error("Invalid symmetric key."));
+      this.fail(from, new ValidationError("Invalid symmetric key."));
       return;
     }
 
     if (!this.isValidSignaturePublicKey(payload.publicKey)) {
-      this.fail(from, new Error("Invalid remote signature public key."));
+      this.fail(from, new ValidationError("Invalid remote signature public key."));
       return;
     }
 
@@ -245,6 +256,7 @@ class PeerHandshakeService {
       });
 
       this.handshakes.delete(from);
+      this.notify();
 
       this.emit("peer.added", {
         peerId: from,
@@ -273,12 +285,13 @@ class PeerHandshakeService {
     }
 
     if (!this.isValidSignaturePublicKey(payload.publicKey)) {
-      this.fail(from, new Error("Invalid remote signature public key."));
+      this.fail(from, new ValidationError("Invalid remote signature public key."));
       return;
     }
 
     this.clearTimeout(handshake);
     this.handshakes.delete(from);
+    this.notify();
 
     this.emit("peer.added", {
       peerId: from,
@@ -296,7 +309,7 @@ class PeerHandshakeService {
     this.clearTimeout(handshake);
 
     handshake.timeout = setTimeout(() => {
-      this.fail(peerId, new Error("Tempo limite do handshake excedido."));
+      this.fail(peerId, new OpenOrbitError("Tempo limite do handshake excedido."));
     }, duration);
   }
 
@@ -314,10 +327,11 @@ class PeerHandshakeService {
       this.clearTimeout(handshake);
       this.handshakes.delete(peerId);
     }
+    this.notify();
 
     this.emit("peer.error", {
       peerId,
-      error: error instanceof Error ? error : new Error(String(error)),
+      error: error instanceof Error ? error : new OpenOrbitError(String(error), { cause: error }),
     });
   }
 
@@ -327,17 +341,23 @@ class PeerHandshakeService {
     });
   }
 
+  private notify(): void {
+    [...this.changeListeners].forEach((listener) => {
+      listener();
+    });
+  }
+
   public getStatus(peerId: string): HandshakeStatus | null {
     return this.handshakes.get(peerId)?.status ?? null;
   }
 
   public async start(peerId: string): Promise<void> {
     if (peerStorageService.getByPublicKey(peerId) !== undefined) {
-      throw new Error("Este peer já está na sua lista de contatos.");
+      throw new AlreadyExistsError("Este peer já está na sua lista de contatos.");
     }
 
     if (this.handshakes.has(peerId)) {
-      throw new Error("Já existe um convite pendente para este peer.");
+      throw new AlreadyExistsError("Já existe um convite pendente para este peer.");
     }
 
     const messageId = crypto.randomUUID();
@@ -348,6 +368,7 @@ class PeerHandshakeService {
     };
 
     this.handshakes.set(peerId, handshake);
+    this.notify();
 
     this.setTimeout(peerId, PEER_CONSTANT.CONTACT_REQUEST_DECISION_TIMEOUT_MS);
 
@@ -374,6 +395,7 @@ class PeerHandshakeService {
     this.clearTimeout(handshake);
 
     handshake.status = "waitingKeyExchange";
+    this.notify();
 
     this.setTimeout(publicKey, PEER_CONSTANT.KEY_EXCHANGE_TIMEOUT_MS);
 
@@ -399,6 +421,7 @@ class PeerHandshakeService {
 
     this.clearTimeout(handshake);
     this.handshakes.delete(publicKey);
+    this.notify();
 
     await this.peerMessageService.send({
       to: publicKey,

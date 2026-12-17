@@ -1,6 +1,7 @@
 import { notificationService } from "@/shared/services/notification.service";
 import { peerHandshakeService } from "../services/peerHandshake.service";
 import { peerStorageService } from "../services/peerStorage.service";
+import { AlreadyExistsError, OpenOrbitError } from "@/shared/errors";
 import { LoggerService } from "@/shared/services/logger.service";
 
 const logger = new LoggerService("PeerHandshakeBootstrap");
@@ -18,6 +19,7 @@ function takePeerNotificationId(peerId: string): string | undefined {
 
 export function peerHandshakeBootstrap(): () => void {
   logger.debug("Inicializando bootstrap de handshake de peers.");
+
   const disposeMessages = peerHandshakeService.initialize();
   const unsubscribes: Array<() => void> = [disposeMessages];
 
@@ -29,25 +31,30 @@ export function peerHandshakeBootstrap(): () => void {
         notificationService.close(previousNotificationId);
       }
 
-      const notificationId = notificationService.confirmation(`O peer ${publicKey} deseja adicionar você como contato.`, {
-        closeOnAccept: false,
-        onAccept: () => {
-          notificationService.loading(`Estabelecendo conexão com o peer ${publicKey}...`, notificationId);
+      const onAccept = () => {
+        notificationService.loading(`Estabelecendo conexão com o peer ${publicKey}...`, notificationId);
 
-          void peerHandshakeService.accept(publicKey).catch((error: unknown) => {
-            logger.error("Falha ao aceitar convite de contato.", { peerId: publicKey, error });
-          });
-        },
-        onReject: () => {
-          peerNotificationIds.delete(publicKey);
+        void peerHandshakeService.accept(publicKey).catch((error: unknown) => {
+          logger.error("Falha ao aceitar convite de contato.", { peerId: publicKey, error });
+        });
+      };
 
-          void peerHandshakeService.reject(publicKey).catch((error: unknown) => {
-            logger.error("Falha ao recusar convite de contato.", { peerId: publicKey, error });
+      const onReject = () => {
+        peerNotificationIds.delete(publicKey);
 
-            notificationService.error(`Não foi possível recusar o convite do peer ${publicKey}.`);
-          });
-        },
-      });
+        void peerHandshakeService.reject(publicKey).catch((error: unknown) => {
+          logger.error("Falha ao recusar convite de contato.", { peerId: publicKey, error });
+
+          notificationService.error(`Não foi possível recusar o convite do peer ${publicKey}.`);
+        });
+      };
+
+      const options = { closeOnAccept: false, onAccept, onReject };
+
+      const notificationId = notificationService.confirmation(
+        `O peer ${publicKey} deseja adicionar você como contato.`,
+        options,
+      );
 
       peerNotificationIds.set(publicKey, notificationId);
     }),
@@ -62,12 +69,19 @@ export function peerHandshakeBootstrap(): () => void {
   unsubscribes.push(
     peerHandshakeService.on("peer.added", (peer) => {
       const existingPeer = peerStorageService.getByPublicKey(peer.peerId);
+
       if (existingPeer !== undefined) {
-        notificationService.success(`O peer ${peer.peerId} já está na sua lista de contatos.`, takePeerNotificationId(peer.peerId));
-        return;
+        return notificationService.success(
+          `O peer ${peer.peerId} já está na sua lista de contatos.`,
+          takePeerNotificationId(peer.peerId),
+        );
       }
 
-      notificationService.success(`Peer ${peer.peerId} foi adicionado com sucesso.`, takePeerNotificationId(peer.peerId));
+      notificationService.success(
+        `Peer ${peer.peerId} foi adicionado com sucesso.`,
+        takePeerNotificationId(peer.peerId),
+      );
+
       void peerStorageService
         .add({
           publicKey: peer.peerId,
@@ -82,7 +96,7 @@ export function peerHandshakeBootstrap(): () => void {
         .catch((error: unknown) => {
           logger.error("Falha ao persistir peer após handshake.", { peerId: peer.peerId, error });
           const message =
-            error instanceof Error && /already exists/i.test(error.message)
+            error instanceof AlreadyExistsError
               ? `O peer ${peer.peerId} já está na sua lista de contatos.`
               : `Peer ${peer.peerId} foi autenticado, mas não foi possível salvá-lo localmente.`;
           notificationService.error(message);
@@ -94,12 +108,10 @@ export function peerHandshakeBootstrap(): () => void {
     peerHandshakeService.on("peer.error", ({ peerId, error }) => {
       logger.error("Handshake com peer falhou.", { peerId, error });
 
-      const detail = error.message;
       const message =
-        /expirou|tempo limite|já está|pendente|Invalid|inválid/i.test(detail)
-          ? detail
-          : `Não foi possível concluir o handshake com o peer ${peerId}.`;
-      notificationService.error(message, takePeerNotificationId(peerId));
+        error instanceof OpenOrbitError ? error.message : `Não foi possível concluir o handshake com o peer ${peerId}.`;
+      
+        notificationService.error(message, takePeerNotificationId(peerId));
     }),
   );
 

@@ -1,5 +1,6 @@
 import { replayStorageItemValidator } from "../validators/replayStorage.validator";
 import { REPLAY_CONSTANT } from "@/features/replays/constants/replay.constant";
+import { AlreadyExistsError, ValidationError } from "@/shared/errors";
 import { LoggerService } from "@/shared/services/logger.service";
 import { z } from "zod";
 
@@ -13,11 +14,11 @@ class ReplayStorageService {
     const replays = this.getAll();
 
     if (replays.some((item) => item.id === replay.id)) {
-      throw new Error(`Replay "${replay.id}" already exists in storage.`);
+      throw new AlreadyExistsError(`Replay "${replay.id}" already exists in storage.`);
     }
 
     if (replays.some((item) => item.url === replay.url)) {
-      throw new Error(`Replay "${replay.url}" already exists in storage.`);
+      throw new AlreadyExistsError(`Replay "${replay.url}" already exists in storage.`);
     }
 
     this.save([...replays, replay]);
@@ -26,7 +27,7 @@ class ReplayStorageService {
   public remove(id: string): void {
     const normalizedId = id.trim();
 
-    if (!normalizedId) throw new Error("Replay id must not be empty.");
+    if (!normalizedId) throw new ValidationError("Replay id must not be empty.");
 
     const replays = this.getAll();
     const nextReplays = replays.filter((replay) => replay.id !== normalizedId);

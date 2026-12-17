@@ -1,4 +1,5 @@
 import { replayManager, type ReplayEntry, type ReplayProvider } from "../replay/replay.manager.js";
+import { NotFoundError } from "@/shared/errors";
 import type { InterfaceFindPeerByPublicKeyResponse } from "./peer.type.js";
 import { OPEN_ORBIT_CONSTANT } from "../openorbit.constant.js";
 import { LoggerService } from "@/shared/services/logger.service.js";
@@ -54,7 +55,7 @@ export class PeerRoutingService {
     try {
       const replay = await Promise.any(
         this.getReachableReplays().map(async (candidate) => {
-          if (!(await this.hasPeer(candidate, publicKey))) throw new Error("Peer not found in this replay.");
+          if (!(await this.hasPeer(candidate, publicKey))) throw new NotFoundError("Peer not found in this replay.");
           return candidate;
         }),
       );

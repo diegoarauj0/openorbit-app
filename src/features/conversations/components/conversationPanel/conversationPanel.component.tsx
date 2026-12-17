@@ -1,15 +1,15 @@
 import type { InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
+import { ValidationError } from "@/shared/errors";
 import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.context";
-import { useReplayManagerContext } from "@/features/replays/contexts/replayManager.context";
+import { useReplays } from "@/features/replays/hooks/useReplays.hook";
 import { toHex } from "@/shared/utils/bytes.util";
 import { useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notificationService } from "@/shared/services/notification.service";
 import { buildConversationId } from "../../utils/conversation.util";
 import { conversationMessageService } from "../../services/conversationMessage.service";
-import { useConversationMessagesInfiniteQuery } from "../../queries/useConversationMessagesInfinite.query";
+import { conversationMessagesQueryKey, useConversationMessagesInfiniteQuery } from "../../queries/useConversationMessagesInfinite.query";
 import { useSendConversationMessageMutation } from "../../mutations/useSendConversationMessage.mutation";
-import { conversationMessagesQueryKey } from "../../queries/useConversationMessagesInfinite.query";
 import type { InterfaceStoredMessage } from "../../types/storedMessage.type";
 import * as S from "./conversationPanel.component.style";
 import { LoggerService } from "@/shared/services/logger.service";
@@ -60,7 +60,7 @@ function formatMessageTime(receivedAt: string): string {
 
 export function ConversationPanelComponent({ peer, isHiddenOnMobile, onBack }: InterfaceConversationPanelProps) {
   const { peerPairKey } = usePeerPairKeyContext();
-  const { replays } = useReplayManagerContext();
+  const replays = useReplays();
   const [draftMessage, setDraftMessage] = useState("");
 
   const localPublicKey = useMemo(() => {
@@ -95,7 +95,7 @@ export function ConversationPanelComponent({ peer, isHiddenOnMobile, onBack }: I
   const retrySendMutation = useMutation({
     mutationFn: async (message: InterfaceStoredMessage) => {
       if (peer === null) {
-        throw new Error("Peer is required to retry a message.");
+        throw new ValidationError("Peer is required to retry a message.");
       }
 
       return conversationMessageService.retrySendMessage(message, peer);

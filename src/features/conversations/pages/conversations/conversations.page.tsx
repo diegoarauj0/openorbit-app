@@ -1,11 +1,11 @@
-import { usePeerStorageContext } from "@/features/peers/contexts/peerStorage.context";
+import { usePeers } from "@/features/peers/hooks/usePeers.hook";
 import { ConversationPanelComponent } from "../../components/conversationPanel/conversationPanel.component";
 import { ConversationSidebarComponent } from "../../components/conversationSidebar/conversationSidebar.component";
 import { useMemo, useState } from "react";
 import * as S from "./conversations.page.style";
 
 export function ConversationsPage() {
-  const { peers } = usePeerStorageContext();
+  const peers = usePeers();
   const [selectedPeerId, setSelectedPeerId] = useState<string | null>(null);
 
   const selectedPeer = useMemo(() => peers.find((peer) => peer.id === selectedPeerId) ?? null, [peers, selectedPeerId]);

@@ -1,12 +1,12 @@
 import { AddReplayPopupComponent } from "../../components/addReplayPopup/addReplayPopup.component";
 import { ReplayListComponent } from "../../components/replayList/replayList.component";
-import { useReplayManagerContext } from "../../contexts/replayManager.context";
+import { useReplays } from "../../hooks/useReplays.hook";
 import * as S from "./replays.page.style";
 import * as lucide from "lucide-react";
 import { useState } from "react";
 
 export function ReplaysPage() {
-  const { replays } = useReplayManagerContext();
+  const replays = useReplays();
   const [isAddPopupOpen, setIsAddPopupOpen] = useState<boolean>(false);
 
   return (

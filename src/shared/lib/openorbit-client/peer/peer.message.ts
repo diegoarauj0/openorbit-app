@@ -1,4 +1,5 @@
 import { type ReplayEntry, type ReplayProvider, replayManager } from "../replay/replay.manager.js";
+import { ConfigurationError, NotFoundError, OpenOrbitError, ValidationError } from "@/shared/errors";
 import { peerRoutingService, type PeerRoutingService } from "./peer.routing.js";
 import { OPEN_ORBIT_CONSTANT } from "../openorbit.constant.js";
 import { fromHex, toHex } from "@/shared/utils/bytes.util.js";
@@ -41,7 +42,7 @@ export class PeerMessageService {
 
     if (replays.length === 0) {
       this.logger.warn("Nenhum replay ativo encontrado para alcançar o peer.", { messageId, event: content.event });
-      throw new Error("No active replay available to reach the peer.");
+      throw new NotFoundError("No active replay available to reach the peer.");
     }
 
     const errors: unknown[] = [];
@@ -125,7 +126,7 @@ export class PeerMessageService {
         settle();
       };
 
-      const timer = setTimeout(() => finish(() => reject(new Error("Peer request timed out."))), timeoutMs);
+      const timer = setTimeout(() => finish(() => reject(new OpenOrbitError("Peer request timed out."))), timeoutMs);
 
       unsubscribe = this.on<ResponseType>({
         event: responseEvent,
@@ -215,7 +216,7 @@ export class PeerMessageService {
       return toHex(new TextEncoder().encode(JSON.stringify(envelope)));
     } catch (error) {
       this.logger.error("Falha ao criptografar mensagem de saída para peer.", error);
-      throw error instanceof Error ? error : new Error(String(error));
+      throw error instanceof Error ? error : new OpenOrbitError(String(error), { cause: error });
     }
   }
 
@@ -229,12 +230,12 @@ export class PeerMessageService {
         typeof envelope.enc !== "string" ||
         typeof envelope.ct !== "string"
       ) {
-        throw new Error("Invalid encrypted peer message envelope.");
+        throw new ValidationError("Invalid encrypted peer message envelope.");
       }
 
       const localPairKey = pairKeyStorageService.get(STORAGE_KEY_CONSTANT.PEER_PAIR_KEY);
       if (localPairKey === null) {
-        throw new Error("Local peer key pair is not configured for decryption.");
+        throw new ConfigurationError("Local peer key pair is not configured for decryption.");
       }
 
       const plaintext = await pairKeyService.decryptBytes(
@@ -246,7 +247,7 @@ export class PeerMessageService {
       return JSON.parse(json) as PayloadType;
     } catch (error) {
       this.logger.error("Falha ao descriptografar mensagem recebida de peer.", error);
-      throw error instanceof Error ? error : new Error(String(error));
+      throw error instanceof Error ? error : new OpenOrbitError(String(error), { cause: error });
     }
   }
 }

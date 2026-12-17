@@ -1,3 +1,4 @@
+import { ValidationError } from "@/shared/errors";
 export type ByteLike = Uint8Array | ArrayBuffer | ArrayBufferView;
 
 export function isByteLike(value: unknown): value is ByteLike {
@@ -20,7 +21,7 @@ export function toHex(value: ByteLike): string {
 
 export function fromHex(value: string): Uint8Array<ArrayBuffer> {
   if (!isHex(value)) {
-    throw new Error("Invalid hexadecimal string.");
+    throw new ValidationError("Invalid hexadecimal string.");
   }
 
   const bytes = new Uint8Array(value.length / 2);

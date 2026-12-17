@@ -1,4 +1,5 @@
 import { fromHex, isHex, toHex } from "@/shared/utils/bytes.util";
+import { ValidationError } from "@/shared/errors";
 
 class MessageSignatureService {
   public async sign(hash: string, privateKeyHex: string): Promise<string> {
@@ -29,7 +30,7 @@ class MessageSignatureService {
     const normalizedPrivateKeyHex = privateKeyHex.trim();
 
     if (!isHex(normalizedPrivateKeyHex) || normalizedPrivateKeyHex.length === 0) {
-      throw new Error("Signature private key must be a hexadecimal string.");
+      throw new ValidationError("Signature private key must be a hexadecimal string.");
     }
 
     return crypto.subtle.importKey("pkcs8", fromHex(normalizedPrivateKeyHex), { name: "Ed25519" }, false, ["sign"]);
@@ -39,7 +40,7 @@ class MessageSignatureService {
     const normalizedPublicKeyHex = publicKeyHex.trim();
 
     if (!isHex(normalizedPublicKeyHex) || normalizedPublicKeyHex.length === 0) {
-      throw new Error("Signature public key must be a hexadecimal string.");
+      throw new ValidationError("Signature public key must be a hexadecimal string.");
     }
 
     return crypto.subtle.importKey("raw", fromHex(normalizedPublicKeyHex), { name: "Ed25519" }, false, ["verify"]);

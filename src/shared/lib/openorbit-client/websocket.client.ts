@@ -1,3 +1,5 @@
+import { ConfigurationError } from "@/shared/errors";
+
 export class WebSocketClient {
   public readonly url: URL;
 
@@ -17,7 +19,7 @@ export class WebSocketClient {
   }
 
   public getWebSocket(): WebSocket {
-    if (this.webSocket === null) throw new Error("WebSocket is null.");
+    if (this.webSocket === null) throw new ConfigurationError("WebSocket is null.");
     return this.webSocket;
   }
 
