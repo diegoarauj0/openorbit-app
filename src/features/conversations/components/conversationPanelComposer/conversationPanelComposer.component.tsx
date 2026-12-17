@@ -1,21 +1,17 @@
-import type { FormEventHandler } from "react";
 import * as S from "./conversationPanelComposer.component.style";
+import type { SubmitEventHandler } from "react";
 
 interface InterfaceConversationPanelComposerProps {
-  draftMessage: string;
-  canSendMessage: boolean;
-  isPending: boolean;
   onDraftMessageChange: (value: string) => void;
-  onSubmit: FormEventHandler<HTMLFormElement>;
+  onSubmit: SubmitEventHandler<HTMLFormElement>;
+  canSendMessage: boolean;
+  draftMessage: string;
+  isPending: boolean;
 }
 
-export function ConversationPanelComposerComponent({
-  draftMessage,
-  canSendMessage,
-  isPending,
-  onDraftMessageChange,
-  onSubmit,
-}: InterfaceConversationPanelComposerProps) {
+export function ConversationPanelComposerComponent(props: InterfaceConversationPanelComposerProps) {
+  const { draftMessage, canSendMessage, isPending, onDraftMessageChange, onSubmit } = props;
+
   return (
     <S.ComposerArea onSubmit={onSubmit}>
       <S.ComposerInput

@@ -87,7 +87,10 @@ export const MessageText = styled.p`
 `;
 
 export const MessageTime = styled.span`
+  display: inline-flex;
+  align-items: center;
   align-self: flex-end;
+  gap: 2px;
 
   color: ${({ theme }) => theme.colors.text.muted};
 

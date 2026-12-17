@@ -1,6 +1,7 @@
 import type { InterfaceDecryptedMessage } from "../../hooks/useDecryptedConversationMessages.hook";
 import { formatMessageTime } from "../../utils/conversationDisplay.util";
 import * as S from "./conversationPanelMessages.component.style";
+import { Dot } from "lucide-react";
 
 interface InterfaceConversationPanelMessagesProps {
   onRetry: (message: InterfaceDecryptedMessage) => void;
@@ -48,8 +49,13 @@ export function ConversationPanelMessagesComponent(props: InterfaceConversationP
             <S.MessageBubble $isOwn={isOwn}>
               <S.MessageText>{message.decryptedContent}</S.MessageText>
               <S.MessageTime>
-                {formatMessageTime(message.receivedAt)}
-                {statusLabel ? ` · ${statusLabel}` : ""}
+                <span>{formatMessageTime(message.receivedAt)}</span>
+                {statusLabel ? (
+                  <>
+                    <Dot size={14} aria-hidden="true" />
+                    <span>{statusLabel}</span>
+                  </>
+                ) : null}
               </S.MessageTime>
               {isOwn && message.status === "failed" ? (
                 <S.RetryButton type="button" onClick={() => onRetry(message)}>

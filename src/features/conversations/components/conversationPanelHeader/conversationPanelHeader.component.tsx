@@ -1,6 +1,7 @@
 import { getPeerDisplayName, getPeerInitials } from "../../utils/conversationDisplay.util";
 import type { InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
 import * as S from "./conversationPanelHeader.component.style";
+import { ArrowLeft } from "lucide-react";
 
 interface InterfaceConversationPanelHeaderProps {
   peer: InterfaceStoredPeer;
@@ -17,7 +18,7 @@ export function ConversationPanelHeaderComponent(props: InterfaceConversationPan
     <S.Header>
       <S.HeaderLeft>
         <S.BackButton type="button" onClick={onBack} aria-label="Voltar para a lista de contatos">
-          ←
+          <ArrowLeft size={16} aria-hidden="true" />
         </S.BackButton>
 
         <S.Avatar aria-hidden="true">

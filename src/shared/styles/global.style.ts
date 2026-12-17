@@ -10,7 +10,7 @@ export const GlobalStyles = createGlobalStyle`
   }
 
   :root {
-    color-scheme: dark;
+    color-scheme: ${({ theme }) => theme.mode};
   }
 
   * {

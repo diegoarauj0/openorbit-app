@@ -9,7 +9,7 @@ export function formatPublicKeyPreview(publicKey: string | undefined): string {
   if (publicKey === undefined) return "Chave pública indisponível";
   if (publicKey.length <= PUBLIC_KEY_PREVIEW_LENGTH) return publicKey;
 
-  return `${publicKey.slice(0, PUBLIC_KEY_PREVIEW_LENGTH)}…`;
+  return `${publicKey.slice(0, PUBLIC_KEY_PREVIEW_LENGTH)}...`;
 }
 
 export function formatConnectedAt(connectedAt: string): string {

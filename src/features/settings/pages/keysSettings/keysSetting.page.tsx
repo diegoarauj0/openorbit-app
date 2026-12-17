@@ -111,7 +111,7 @@ export function KeysSettingPage() {
             title="Chave pública"
             description="Usada por outros dispositivos para identificar este par de chaves."
           >
-            <S.SettingsKeyValue>{publicKeyHex ?? "—"}</S.SettingsKeyValue>
+            <S.SettingsKeyValue>{publicKeyHex ?? "-"}</S.SettingsKeyValue>
           </SettingsRowComponent>
 
           <SettingsRowComponent
@@ -119,7 +119,7 @@ export function KeysSettingPage() {
             title="Chave privada"
             description="Armazenada localmente neste dispositivo (sem proteção em repouso, por decisão atual do MVP). Nunca é exibida por completo."
           >
-            <S.SettingsKeyValue>{privateKeyPreview ?? "—"}</S.SettingsKeyValue>
+            <S.SettingsKeyValue>{privateKeyPreview ?? "-"}</S.SettingsKeyValue>
           </SettingsRowComponent>
         </S.SettingsSection>
 

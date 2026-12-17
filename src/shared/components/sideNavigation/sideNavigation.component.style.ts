@@ -34,7 +34,10 @@ export const Logo = styled.img`
   width: 40px;
   margin-bottom: 40px;
 
-  filter: invert(1) drop-shadow(0 0 16px ${({ theme }) => theme.colors.accent.glow});
+  filter: ${({ theme }) =>
+    theme.mode === "dark"
+      ? `invert(1) drop-shadow(0 0 16px ${theme.colors.accent.glow})`
+      : `drop-shadow(0 0 16px ${theme.colors.accent.glow})`};
 
   @media screen and (max-width: 1060px) {
     display: none;
@@ -52,7 +55,7 @@ export const ItemLink = styled(NavLink)<{ $active: boolean }>`
 
   border-left: 1px solid ${({ $active, theme }) => ($active ? theme.colors.border.focus : "transparent")};
 
-  color: ${({ $active, theme }) => ($active ? theme.colors.primary.border : theme.colors.text.muted)};
+  color: ${({ $active, theme }) => ($active ? theme.colors.primary.border : theme.colors.text.secondary)};
   text-decoration: none;
 
   &:hover {
@@ -74,7 +77,7 @@ export const ItemLink = styled(NavLink)<{ $active: boolean }>`
     border-radius: ${({ theme }) => theme.radii.small};
 
     background: ${({ $active, theme }) => ($active ? theme.colors.accent.muted : "transparent")};
-    color: ${({ $active, theme }) => ($active ? theme.colors.accent.hover : theme.colors.text.muted)};
+    color: ${({ $active, theme }) => ($active ? theme.colors.accent.hover : theme.colors.text.secondary)};
 
     &:hover {
       border-left: none;

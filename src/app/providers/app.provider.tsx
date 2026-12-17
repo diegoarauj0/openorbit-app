@@ -2,17 +2,16 @@ import { ReplayManagerProvider } from "@/features/replays/providers/replayManage
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { PeerPairKeyProvider } from "@/features/auth/providers/peerPairKey.provider";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { ThemeProvider } from "styled-components";
+import { ThemeModeProvider } from "@/app/providers/themeMode.provider";
 import type { PropsWithChildren } from "react";
 import { queryClient } from "../queryClient";
-import { theme } from "@/app/token.theme";
 
 export function AppProvider({ children }: PropsWithChildren) {
   return (
     <QueryClientProvider client={queryClient}>
       <PeerPairKeyProvider>
         <ReplayManagerProvider>
-          <ThemeProvider theme={theme}>{children}</ThemeProvider>
+          <ThemeModeProvider>{children}</ThemeModeProvider>
         </ReplayManagerProvider>
       </PeerPairKeyProvider>
 

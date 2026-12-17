@@ -38,6 +38,14 @@ export const router = createBrowserRouter([
               return { Component: AccountSettingPage };
             },
           },
+          {
+            path: "interface",
+            lazy: async () => {
+              const { InterfaceSettingPage } =
+                await import("@/features/settings/pages/interfaceSettings/interfaceSetting.page");
+              return { Component: InterfaceSettingPage };
+            },
+          },
         ],
       },
       {

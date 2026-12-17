@@ -1,4 +1,4 @@
-import { ChevronRight, KeyRound, Search, UserRound } from "lucide-react";
+import { ChevronRight, KeyRound, Search, SunMoon, UserRound } from "lucide-react";
 import * as P from "../../styles/settingsPanel.style";
 import * as S from "./settingsMenu.component.style";
 
@@ -28,6 +28,19 @@ export function SettingsMenuComponent({ $outletIsNull }: InterfaceSettingsMenuPr
       <S.ScrollArea>
         <S.SectionLabel>Geral</S.SectionLabel>
         <S.CategoryNav aria-label="Especificações de configurações">
+          <S.CategoryNavLink to={"/settings/interface"}>
+            <P.RowAvatar aria-hidden="true">
+              <SunMoon size={20} />
+            </P.RowAvatar>
+            <S.RowBody>
+              <S.RowTitle>Interface</S.RowTitle>
+              <S.RowSubtitle>Aparência e tema do app</S.RowSubtitle>
+            </S.RowBody>
+            <S.RowChevron aria-hidden="true">
+              <ChevronRight size={15} />
+            </S.RowChevron>
+          </S.CategoryNavLink>
+
           <S.CategoryNavLink to={"/settings/keys"}>
             <P.RowAvatar aria-hidden="true">
               <KeyRound size={20} />

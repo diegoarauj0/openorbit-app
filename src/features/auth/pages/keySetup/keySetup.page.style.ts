@@ -23,7 +23,10 @@ export const Logo = styled.img`
   object-fit: contain;
   image-rendering: pixelated;
 
-  filter: invert(1) drop-shadow(0 0 16px ${({ theme }) => theme.colors.accent.glow});
+  filter: ${({ theme }) =>
+    theme.mode === "dark"
+      ? `invert(1) drop-shadow(0 0 16px ${theme.colors.accent.glow})`
+      : `drop-shadow(0 0 16px ${theme.colors.accent.glow})`};
 `;
 
 export const Title = styled.h1`
