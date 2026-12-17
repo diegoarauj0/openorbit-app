@@ -22,7 +22,7 @@ export function ReplaySelectComponent({ replays, value, onChange }: InterfaceRep
         {hasReplays ? (
           replays.map((replay) => (
             <S.Option key={replay.id} value={replay.id}>
-              {replay.id}
+              {replay.name}
             </S.Option>
           ))
         ) : (

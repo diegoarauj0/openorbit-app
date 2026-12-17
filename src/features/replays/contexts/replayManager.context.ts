@@ -2,12 +2,12 @@ import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay/replay.ma
 import { createContext, useContext } from "react";
 
 export interface InterfaceReplayManagerContextValue {
-  addReplay: (props: { id: string; url: string }) => ReplayEntry;
-  removeReplay: (id: string) => boolean;
-  clearReplays: () => void;
+  addReplay: (props: { name: string; url: string }) => ReplayEntry;
   getReplay: (id: string) => ReplayEntry | undefined;
+  removeReplay: (id: string) => boolean;
   hasReplay: (id: string) => boolean;
   retryReplay: (id: string) => void;
+  clearReplays: () => void;
   replays: ReplayEntry[];
 }
 

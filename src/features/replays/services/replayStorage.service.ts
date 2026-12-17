@@ -1,110 +1,77 @@
-import { LoggerService } from "@/shared/services/logger.service";
+import { replayStorageItemValidator } from "../validators/replayStorage.validator";
 import { REPLAY_CONSTANT } from "@/features/replays/constants/replay.constant";
+import { LoggerService } from "@/shared/services/logger.service";
+import { z } from "zod";
 
-interface InterfaceReplayStorageItem {
-  id: string;
-  url: string;
-}
+const replayStorageValidator = z.array(replayStorageItemValidator);
 
 class ReplayStorageService {
   private readonly logger = new LoggerService("ReplayStorageService");
-  public add(id: string, url: string): void {
-    const normalizedId = id.trim();
-    const normalizedUrl = url.trim();
 
-    if (normalizedId.length === 0) {
-      throw new Error("Replay id must not be empty.");
-    }
-
-    if (normalizedUrl.length === 0) {
-      throw new Error("Replay url must not be empty.");
-    }
-
+  public add(id: string, name: string, url: string): void {
+    const replay = replayStorageItemValidator.parse({ id, url, name });
     const replays = this.getAll();
-    const replayAlreadyExists = replays.some((replay) => replay.id === normalizedId);
 
-    if (replayAlreadyExists) {
-      throw new Error(`Replay "${normalizedId}" already exists in storage.`);
+    if (replays.some((item) => item.id === replay.id)) {
+      throw new Error(`Replay "${replay.id}" already exists in storage.`);
     }
 
-    const replayUrlAlreadyExists = replays.some((replay) => replay.url === normalizedUrl);
-
-    if (replayUrlAlreadyExists) {
-      throw new Error(`Replay "${normalizedUrl}" already exists in storage.`);
+    if (replays.some((item) => item.url === replay.url)) {
+      throw new Error(`Replay "${replay.url}" already exists in storage.`);
     }
 
-    localStorage.setItem(REPLAY_CONSTANT.STORAGE_KEY, JSON.stringify([...replays, { id: normalizedId, url: normalizedUrl }]));
+    this.save([...replays, replay]);
   }
 
-  public remove(replayId: string): void {
-    if (replayId.trim().length === 0) {
-      throw new Error("Replay id must not be empty.");
-    }
+  public remove(id: string): void {
+    const normalizedId = id.trim();
+
+    if (!normalizedId) throw new Error("Replay id must not be empty.");
 
     const replays = this.getAll();
-    const nextReplays = replays.filter(({ id }) => id !== replayId);
+    const nextReplays = replays.filter((replay) => replay.id !== normalizedId);
+
     if (nextReplays.length === replays.length) return;
 
-    localStorage.setItem(REPLAY_CONSTANT.STORAGE_KEY, JSON.stringify(nextReplays));
+    this.save(nextReplays);
   }
 
   public clear(): void {
     localStorage.removeItem(REPLAY_CONSTANT.STORAGE_KEY);
-    this.logger.debug("Storage de replays limpo.");
+    this.logger.debug("Replay storage cleared.");
   }
 
-  public getAll(): InterfaceReplayStorageItem[] {
+  public getAll(): { id: string; name: string; url: string }[] {
     const storedValue = localStorage.getItem(REPLAY_CONSTANT.STORAGE_KEY);
+
     if (storedValue === null) return [];
 
-    let parsedValue: unknown;
     try {
-      parsedValue = JSON.parse(storedValue);
-    } catch (error) {
-      this.logger.warn("JSON inválido no storage de replays. Limpando chave.", error);
-      localStorage.removeItem(REPLAY_CONSTANT.STORAGE_KEY);
-      return [];
-    }
+      const parsedValue: unknown = JSON.parse(storedValue);
+      const result = replayStorageValidator.safeParse(parsedValue);
 
-    if (!Array.isArray(parsedValue)) {
-      this.logger.warn("Formato inválido no storage de replays. Limpando chave.");
-      localStorage.removeItem(REPLAY_CONSTANT.STORAGE_KEY);
-      return [];
-    }
+      if (!result.success) {
+        this.logger.warn("Invalid replay storage format. Clearing storage.", result.error);
 
-    const parsedReplays: InterfaceReplayStorageItem[] = [];
-
-    for (const item of parsedValue) {
-      try {
-        parsedReplays.push(this.parseReplayStorageItem(item));
-      } catch (error) {
-        this.logger.warn("Item inválido no storage de replays. Limpando chave.", error);
-        localStorage.removeItem(REPLAY_CONSTANT.STORAGE_KEY);
+        this.clearStorage();
         return [];
       }
-    }
 
-    return parsedReplays;
+      return result.data;
+    } catch (error) {
+      this.logger.warn("Failed to parse replay storage. Clearing storage.", error);
+
+      this.clearStorage();
+      return [];
+    }
   }
 
-  private parseReplayStorageItem(item: unknown): InterfaceReplayStorageItem {
-    if (typeof item !== "object" || item === null || Array.isArray(item)) {
-      throw new Error("Stored replay item must be an object.");
-    }
+  private save(replays: { id: string; url: string; name: string }[]): void {
+    localStorage.setItem(REPLAY_CONSTANT.STORAGE_KEY, JSON.stringify(replays));
+  }
 
-    const replayItem = item as Record<string, unknown>;
-    if (typeof replayItem.id !== "string" || replayItem.id.trim().length === 0) {
-      throw new Error("Stored replay item has an invalid id.");
-    }
-
-    if (typeof replayItem.url !== "string" || replayItem.url.trim().length === 0) {
-      throw new Error("Stored replay item has an invalid url.");
-    }
-
-    return {
-      id: replayItem.id,
-      url: replayItem.url,
-    };
+  private clearStorage(): void {
+    localStorage.removeItem(REPLAY_CONSTANT.STORAGE_KEY);
   }
 }
 

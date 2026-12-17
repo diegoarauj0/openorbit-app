@@ -10,6 +10,7 @@ export interface ReplayEntry {
   readonly auth: ReplayAuth;
   readonly url: string;
   readonly id: string;
+  readonly name: string;
 }
 
 export type ReplaySnapshot = Readonly<types.InterfaceReplaySnapshot>;
@@ -69,7 +70,7 @@ class ReplayManager {
     return () => this.eventListeners.delete(callback);
   }
 
-  public create({ id, url }: { id: string; url: string }): ReplayEntry {
+  public create({ id, name, url }: { id: string; name: string; url: string }): ReplayEntry {
     if (this.replays.has(id)) {
       throw new Error(`Replay "${id}" already exists.`);
     }
@@ -78,12 +79,12 @@ class ReplayManager {
       throw new Error(`Replay "${url}" already exists.`);
     }
 
-    this.logger.debug("Criando replay.", { id, url });
+    this.logger.debug("Criando replay.", { id, name, url });
     const connection = new ReplayConnection(url, id);
     const auth = new ReplayAuth(connection);
 
     const entry: InternalEntry = {
-      snapshot: this.buildSnapshot(id, url, connection, auth),
+      snapshot: this.buildSnapshot(id, name, url, connection, auth),
       authPromise: null,
       removed: false,
       cleanups: [],
@@ -91,6 +92,7 @@ class ReplayManager {
       auth,
       url,
       id,
+      name,
     };
 
     this.replays.set(id, entry);
@@ -106,7 +108,7 @@ class ReplayManager {
     this.rebuildSnapshot();
     this.emit("added", id);
     this.notify();
-    this.logger.success("Replay adicionado ao gerenciador.", { id, url });
+    this.logger.success("Replay adicionado ao gerenciador.", { id, name, url });
 
     return entry;
   }
@@ -222,12 +224,19 @@ class ReplayManager {
     this.logger.debug("Replay removido do gerenciador.", { id: entry.id, sendLogout });
   }
 
-  private buildSnapshot(id: string, url: string, connection: ReplayConnection, auth: ReplayAuth): ReplaySnapshot {
+  private buildSnapshot(
+    id: string,
+    name: string,
+    url: string,
+    connection: ReplayConnection,
+    auth: ReplayAuth,
+  ): ReplaySnapshot {
     return {
+      id,
+      name,
+      url,
       connectionStatus: connection.connectionStatus,
       authenticateStatus: auth.authenticateStatus,
-      url,
-      id,
     };
   }
 
@@ -240,7 +249,7 @@ class ReplayManager {
     const prev = entry.snapshot;
     if (prev.connectionStatus === connectionStatus && prev.authenticateStatus === authenticateStatus) return;
 
-    entry.snapshot = { id: entry.id, url: entry.url, connectionStatus, authenticateStatus };
+    entry.snapshot = { id: entry.id, name: entry.name, url: entry.url, connectionStatus, authenticateStatus };
 
     this.rebuildSnapshot();
     this.notify();

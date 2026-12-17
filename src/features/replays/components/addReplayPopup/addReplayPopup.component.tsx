@@ -18,7 +18,7 @@ interface InterfaceAddReplayPopupProps {
 }
 
 export function AddReplayPopupComponent({ isOpen, onClose }: InterfaceAddReplayPopupProps) {
-  const { addReplay, hasReplay, replays } = useReplayManagerContext();
+  const { addReplay, replays } = useReplayManagerContext();
 
   const form = useForm<AddReplayFormType>({
     resolver: zodResolver(addReplayValidator),
@@ -37,22 +37,18 @@ export function AddReplayPopupComponent({ isOpen, onClose }: InterfaceAddReplayP
   }, [reset, onClose]);
 
   const handleAddReplaySubmit = handleSubmit(async (values) => {
-    if (hasReplay(values.name)) {
-      return setError("name", { message: "Ja existe um replay com esse nome." });
-    }
-
     if (replays.some((replay) => replay.url === values.url)) {
       return setError("url", { message: "Ja existe um replay com essa url." });
     }
 
     try {
-      addReplay({ url: values.url, id: values.name });
+      addReplay({ name: values.name, url: values.url });
       notificationService.success(`Replay "${values.name}" adicionado.`);
 
       handleClose();
     } catch (error) {
       notificationService.error(`Não foi possível criar o replay "${values.name}".`);
-      logger.error("Falha ao adicionar replay.", { id: values.name, error });
+      logger.error("Falha ao adicionar replay.", { name: values.name, error });
     }
   });
 
@@ -65,11 +61,11 @@ export function AddReplayPopupComponent({ isOpen, onClose }: InterfaceAddReplayP
         </S.FormHeader>
 
         <S.Field>
-          <S.Label htmlFor="replay-name">Nome (ID)</S.Label>
+          <S.Label htmlFor="replay-name">Nome</S.Label>
           <Input
             id="replay-name"
             type="text"
-            placeholder="replay-1"
+            placeholder="Meu replay"
             autoFocus
             aria-invalid={errors.name !== undefined}
             {...register("name")}

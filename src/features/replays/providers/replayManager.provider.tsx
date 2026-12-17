@@ -3,8 +3,8 @@ import { usePeerPairKeyContext } from "@/features/auth/contexts/peerPairKey.cont
 import { replayManager } from "@/shared/lib/openorbit-client/replay/replay.manager.js";
 import { ReplayManagerContext } from "../contexts/replayManager.context.js";
 import { replayStorageService } from "../services/replayStorage.service.js";
-import { toHex } from "@/shared/utils/bytes.util.js";
 import { LoggerService } from "@/shared/services/logger.service";
+import { toHex } from "@/shared/utils/bytes.util.js";
 
 const logger = new LoggerService("ReplayManagerProvider");
 
@@ -59,27 +59,28 @@ export function ReplayManagerProvider({ children }: PropsWithChildren) {
     if (keyPair === null) return;
 
     const storedReplays = replayStorageService.getAll();
-    storedReplays.forEach(({ id, url }) => {
+    storedReplays.forEach(({ id, name, url }) => {
       if (replayManager.has(id)) return;
 
       try {
-        replayManager.create({ id, url });
+        replayManager.create({ id, name, url });
       } catch (error) {
-        logger.error("Falha ao criar replay carregado do storage.", { id, url, error });
+        logger.error("Falha ao criar replay carregado do storage.", { id, name, url, error });
       }
     });
   }, [keyPair]);
 
-  const addReplay = useCallback((props: { id: string; url: string }) => {
-    const replay = replayManager.create(props);
+  const addReplay = useCallback((props: { name: string; url: string }) => {
+    const id = crypto.randomUUID();
+    const replay = replayManager.create({ id, name: props.name, url: props.url });
 
     try {
-      replayStorageService.add(props.id, props.url);
+      replayStorageService.add(id, props.name, props.url);
     } catch (error) {
       try {
-        replayManager.delete(props.id);
+        replayManager.delete(id);
       } catch (rollbackError) {
-        logger.error("Falha ao fazer rollback do replay após erro de storage.", { id: props.id, error: rollbackError });
+        logger.error("Falha ao fazer rollback do replay após erro de storage.", { id, error: rollbackError });
       }
 
       throw error;

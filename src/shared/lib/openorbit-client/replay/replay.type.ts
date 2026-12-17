@@ -13,6 +13,7 @@ export type ConnectCallbackType = (replay: InterfaceReplay) => void;
 
 export interface InterfaceReplaySnapshot {
   id: string;
+  name: string;
   url: string;
   connectionStatus: ConnectionStatusType;
   authenticateStatus: AuthenticateStatusType;

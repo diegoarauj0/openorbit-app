@@ -1,12 +1,7 @@
 import { z } from "zod";
 
 export const addReplayValidator = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "Informe um nome para o replay.")
-    .max(64, "O nome deve ter no máximo 64 caracteres.")
-    .regex(/^[a-zA-Z0-9._-]+$/, "Use apenas letras, números, ponto, hífen ou underscore."),
+  name: z.string().trim().min(1, "Informe um nome para o replay.").max(64, "O nome deve ter no máximo 64 caracteres."),
   url: z
     .string()
     .trim()

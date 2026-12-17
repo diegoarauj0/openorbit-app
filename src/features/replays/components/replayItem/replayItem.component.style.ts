@@ -81,10 +81,7 @@ export const StatusValue = styled.span<InterfaceStatusValueProps>`
   min-width: 0;
 
   color: ${({ theme, $tone }) => {
-    if ($tone === "success") return theme.colors.semantic.success;
-    if ($tone === "warning") return theme.colors.semantic.warning;
-    if ($tone === "danger") return theme.colors.semantic.danger;
-    return theme.colors.text.secondary;
+    return (theme.colors.semantic as Record<string, string>)[$tone] ?? theme.colors.text.secondary;
   }};
 
   font-size: 12px;

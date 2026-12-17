@@ -74,7 +74,7 @@ export function PeerDetailsComponent({ peer, replay, onBack }: InterfacePeerDeta
         <S.Field>
           <S.FieldLabel>Replay em uso</S.FieldLabel>
           <S.ReplayValue>
-            <S.ReplayId>{replay.id}</S.ReplayId>
+            <S.ReplayId>{replay.name}</S.ReplayId>
             <S.ReplayUrl title={replay.url}>{replay.url}</S.ReplayUrl>
           </S.ReplayValue>
         </S.Field>
