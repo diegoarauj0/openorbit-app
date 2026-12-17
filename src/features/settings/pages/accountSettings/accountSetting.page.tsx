@@ -12,7 +12,6 @@ import * as P from "../../styles/settingsPanel.style";
 import * as S from "../../styles/settingsSpec.style";
 import { ArrowLeft, UserRound } from "lucide-react";
 import { useNavigate } from "react-router";
-import { useCallback } from "react";
 import { ROUTE_CONSTANT } from "@/app/constants/route.constant";
 
 const logger = new LoggerService("AccountSettingPage");
@@ -22,7 +21,7 @@ export function AccountSettingPage() {
 
   const { deletePairKey } = usePeerPairKeyContext();
 
-  const clearAllLocalData = useCallback(async () => {
+  async function clearAllLocalData() {
     replayService.clear();
     await peerStorageService.clear();
 
@@ -33,9 +32,9 @@ export function AccountSettingPage() {
 
     localStorage.clear();
     await deletePairKey();
-  }, [deletePairKey]);
+  }
 
-  const onDeleteAccount = useCallback(() => {
+  function onDeleteAccount() {
     const confirmationId = notificationService.confirmation(
       "Deletar conta e sair? Isso apagará chaves, contatos, conversas e replays salvos neste dispositivo. Esta ação não pode ser desfeita.",
       {
@@ -57,7 +56,7 @@ export function AccountSettingPage() {
         },
       },
     );
-  }, [clearAllLocalData, navigate]);
+  }
 
   return (
     <>

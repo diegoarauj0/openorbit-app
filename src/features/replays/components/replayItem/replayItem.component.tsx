@@ -5,7 +5,6 @@ import { replayService } from "../../services/replay.service";
 import { notificationService } from "@/shared/services/notification.service";
 import * as S from "./replayItem.component.style";
 import * as lucide from "lucide-react";
-import { useCallback } from "react";
 
 const authenticateStatusIconMap: Record<AuthenticateStatusType, typeof lucide.ShieldCheck> = {
   authenticated: lucide.ShieldCheck,
@@ -38,11 +37,10 @@ interface InterfaceReplayItemProps {
 }
 
 export function ReplayItemComponent({ replay }: InterfaceReplayItemProps) {
-
   const AuthenticationIcon = authenticateStatusIconMap[replay.auth.authenticateStatus];
   const ConnectionIcon = connectionStatusIconMap[replay.connection.connectionStatus];
 
-  const handleRemoveReplay = useCallback((): void => {
+  function handleRemoveReplay(): void {
     notificationService.confirmation(`Remover o replay "${replay.name}"? A conexão será encerrada e ele será removido da lista salva.`, {
       acceptLabel: "Remover",
       rejectLabel: "Cancelar",
@@ -54,12 +52,12 @@ export function ReplayItemComponent({ replay }: InterfaceReplayItemProps) {
         notificationService.success(`Replay "${replay.name}" removido.`);
       },
     });
-  }, [replay.id, replay.name]);
+  }
 
-  const handleRetryReplay = useCallback((): void => {
+  function handleRetryReplay(): void {
     replayManager.retry(replay.id);
     notificationService.success(`Tentando reconectar o replay "${replay.name}".`);
-  }, [replay.id, replay.name]);
+  }
 
   const isClosed = replay.connection.connectionStatus === "closed";
 

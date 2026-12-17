@@ -11,7 +11,6 @@ import * as P from "../../styles/settingsPanel.style";
 import * as S from "../../styles/settingsSpec.style";
 import { ArrowLeft, KeyRound } from "lucide-react";
 import { toHex } from "@/shared/utils/bytes.util";
-import { useCallback } from "react";
 import { ROUTE_CONSTANT } from "@/app/constants/route.constant";
 
 const logger = new LoggerService("KeysSettingPage");
@@ -26,7 +25,7 @@ export function KeysSettingPage() {
 
   const privateKeyPreview = privateKeyHex === null ? null : privateKeyHex.slice(0, privateKeyPreviewLength) + "....";
 
-  const onCopyPairKey = useCallback(() => {
+  function onCopyPairKey() {
     notificationService.confirmation(
       "Copiar o par de chaves? O conteúdo inclui a chave privada. Não compartilhe e evite colar em locais inseguros.",
       {
@@ -51,9 +50,9 @@ export function KeysSettingPage() {
         },
       },
     );
-  }, [exportPairKey]);
+  }
 
-  const onExportPairKey = useCallback(() => {
+  function onExportPairKey() {
     notificationService.confirmation(
       "Exportar o par de chaves? O arquivo incluirá a chave privada em texto. Guarde-o em local seguro.",
       {
@@ -92,7 +91,7 @@ export function KeysSettingPage() {
         },
       },
     );
-  }, [exportPairKey]);
+  }
 
   return (
     <>

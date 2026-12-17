@@ -1,7 +1,7 @@
 import { PeerPairKeyContext, type InterfacePeerPairKey } from "../contexts/peerPairKey.context";
 import { pairKeyStorageService } from "@/shared/services/pairKeyStorage.service";
 import { STORAGE_KEY_CONSTANT } from "@/shared/constants/storageKey.constant";
-import { useCallback, useState, type PropsWithChildren } from "react";
+import { useState, type PropsWithChildren } from "react";
 import { pairKeyService } from "@/shared/services/pairKey.service";
 import { pairKeyValidator } from "../validators/keyPair.validator";
 import { fromHex, toHex } from "@/shared/utils/bytes.util";
@@ -11,40 +11,37 @@ export function PeerPairKeyProvider({ children }: PropsWithChildren) {
     pairKeyStorageService.get(STORAGE_KEY_CONSTANT.PEER_PAIR_KEY),
   );
 
-  const pairKeyStringToBytes = useCallback((pairKey: { privateKey: string; publicKey: string }) => {
+  function pairKeyStringToBytes(pairKey: { privateKey: string; publicKey: string }) {
     return {
       privateKey: fromHex(pairKey.privateKey),
       publicKey: fromHex(pairKey.publicKey),
     };
-  }, []);
+  }
 
-  const exportPairKey = useCallback(() => {
+  function exportPairKey() {
     if (peerPairKey === null) return null;
     return `${toHex(peerPairKey.publicKey)}:${toHex(peerPairKey.privateKey)}`;
-  }, [peerPairKey]);
+  }
 
-  const importPairKey = useCallback(
-    (pairKeyInString: string) => {
-      const result = pairKeyValidator.parse(pairKeyInString);
-      const pairKey = pairKeyStringToBytes({ privateKey: result.privateKeyHex, publicKey: result.publicKeyHex });
+  function importPairKey(pairKeyInString: string) {
+    const result = pairKeyValidator.parse(pairKeyInString);
+    const pairKey = pairKeyStringToBytes({ privateKey: result.privateKeyHex, publicKey: result.publicKeyHex });
 
-      pairKeyStorageService.save(STORAGE_KEY_CONSTANT.PEER_PAIR_KEY, pairKey);
-      setPeerPairKey(pairKey);
-    },
-    [pairKeyStringToBytes],
-  );
+    pairKeyStorageService.save(STORAGE_KEY_CONSTANT.PEER_PAIR_KEY, pairKey);
+    setPeerPairKey(pairKey);
+  }
 
-  const generateRandomPairKey = useCallback(async () => {
+  async function generateRandomPairKey() {
     const pairKey = await pairKeyService.generateRandomPairKey();
 
     pairKeyStorageService.save(STORAGE_KEY_CONSTANT.PEER_PAIR_KEY, pairKey);
     setPeerPairKey(pairKey);
-  }, []);
+  }
 
-  const deletePairKey = useCallback(async () => {
+  async function deletePairKey() {
     pairKeyStorageService.delete(STORAGE_KEY_CONSTANT.PEER_PAIR_KEY);
     setPeerPairKey(null);
-  }, []);
+  }
 
   return (
     <PeerPairKeyContext.Provider

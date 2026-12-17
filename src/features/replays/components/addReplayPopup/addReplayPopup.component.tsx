@@ -8,7 +8,7 @@ import { LoggerService } from "@/shared/services/logger.service";
 import * as S from "./addReplayPopup.component.style";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/shared/styles/inputs.style";
-import { useCallback, useEffect } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 const logger = new LoggerService("AddReplayPopup");
@@ -32,10 +32,10 @@ export function AddReplayPopupComponent({ isOpen, onClose }: InterfaceAddReplayP
     if (!isOpen) reset();
   }, [isOpen, reset]);
 
-  const handleClose = useCallback(() => {
+  function handleClose() {
     reset();
     onClose();
-  }, [reset, onClose]);
+  }
 
   const handleAddReplaySubmit = handleSubmit(async (values) => {
     if (replays.some((replay) => replay.url === values.url)) {

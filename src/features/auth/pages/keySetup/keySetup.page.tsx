@@ -1,7 +1,7 @@
 import { PrimaryButton, SecondaryButton } from "@/shared/styles/buttons.style";
 import { PopupComponent } from "@/shared/components/popup/popup.component";
 import { usePeerPairKeyContext } from "../../contexts/peerPairKey.context";
-import { useCallback, useState, type SubmitEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Input } from "@/shared/styles/inputs.style";
 import * as S from "./keySetup.page.style";
 
@@ -11,24 +11,21 @@ export function KeySetupPage() {
   const [isImportPopupOpen, setIsImportPopupOpen] = useState<boolean>(false);
   const [pairKeyInput, setPairKeyInput] = useState("");
 
-  const handleImportSubmit = useCallback(
-    (event: SubmitEvent) => {
-      event.preventDefault();
+  function handleImportSubmit(event: SubmitEvent) {
+    event.preventDefault();
 
-      const pairKey = pairKeyInput.trim();
-      if (pairKey === "") return;
+    const pairKey = pairKeyInput.trim();
+    if (pairKey === "") return;
 
-      importPairKey(pairKey);
-      setPairKeyInput("");
-      setIsImportPopupOpen(false);
-    },
-    [importPairKey, pairKeyInput],
-  );
-
-  const handleClosePopup = useCallback(() => {
+    importPairKey(pairKey);
     setPairKeyInput("");
     setIsImportPopupOpen(false);
-  }, []);
+  }
+
+  function handleClosePopup() {
+    setPairKeyInput("");
+    setIsImportPopupOpen(false);
+  }
 
   return (
     <S.Page>
