@@ -1,0 +1,65 @@
+{
+  "PAGE": {
+    "ARIA_LABEL": "Conversations"
+  },
+  "SIDEBAR": {
+    "ARIA_LABEL": "Contacts list",
+    "TITLE": "Conversations",
+    "SEARCH_PLACEHOLDER": "Search contact...",
+    "SEARCH_ARIA_LABEL": "Search contact",
+    "SECTION_SAVED_PEERS": "Saved peers",
+    "EMPTY_TITLE": "No saved peers",
+    "EMPTY_DESCRIPTION": "Save a peer on the Peers screen to start a conversation.",
+    "NO_RESULTS_TITLE": "No results",
+    "NO_RESULTS_DESCRIPTION": "No contact matches your search.",
+    "OPEN_CONVERSATION_ARIA": "Open conversation with {{name}}",
+    "META_NOW": "now",
+    "PREVIEW_HINT": "Tap to open the conversation"
+  },
+  "EMPTY_PANEL": {
+    "TITLE": "Select a conversation",
+    "DESCRIPTION": "Choose a contact from the list to view the conversation."
+  },
+  "PANEL": {
+    "ARIA_NO_SELECTION": "No conversation selected",
+    "ARIA_CONVERSATION_WITH": "Conversation with {{name}}"
+  },
+  "HEADER": {
+    "BACK_ARIA_LABEL": "Back to contacts list"
+  },
+  "CONNECTION": {
+    "NO_HANDSHAKE": "No handshake",
+    "NO_AUTHENTICATED_REPLAY": "No authenticated replay",
+    "READY": "Ready for delivery"
+  },
+  "MESSAGES": {
+    "LOADING": "Loading messages...",
+    "LOAD_ERROR": "Could not load messages.",
+    "LOADING_MORE": "Loading...",
+    "LOAD_MORE": "Load previous messages",
+    "EMPTY": "No messages yet.",
+    "STATUS_SENDING": "Sending...",
+    "STATUS_FAILED": "Failed to send",
+    "STATUS_SENT": "Sent",
+    "RETRY": "Try again"
+  },
+  "COMPOSER": {
+    "PLACEHOLDER_READY": "Type a message...",
+    "PLACEHOLDER_NO_HANDSHAKE": "Handshake required to send messages",
+    "INPUT_ARIA_LABEL": "Type a message",
+    "SEND_ARIA_LABEL": "Send message",
+    "SENDING": "Sending...",
+    "SEND": "Send"
+  },
+  "ERROR": {
+    "MESSAGE_EMPTY": "The message cannot be empty.",
+    "SEND_GENERIC": "Could not send the message.",
+    "INVALID_HANDSHAKE": "Incomplete or invalid handshake. Perform a new handshake with this contact.",
+    "INVALID_LOCAL_CONFIG_SEND": "Invalid local configuration for sending messages.",
+    "TIMEOUT": "Timed out while sending the message. Try again.",
+    "NO_REPLAY": "No connected/authenticated replay available to deliver the message. Check the connection.",
+    "RETRY_ONLY_FAILED": "Only failed messages can be retried.",
+    "RETRY_GENERIC": "Could not resend the message.",
+    "INVALID_LOCAL_CONFIG_RETRY": "Invalid local configuration for resending the message."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "NAV": {
+    "CONVERSATIONS_ARIA_LABEL": "Conversas",
+    "CONVERSATIONS_TITLE": "Conversas",
+    "CONVERSATIONS_LABEL": "Chat",
+    "PEERS_ARIA_LABEL": "Peers",
+    "PEERS_TITLE": "Peers",
+    "PEERS_LABEL": "Peers",
+    "REPLAYS_ARIA_LABEL": "Replays",
+    "REPLAYS_TITLE": "Replays",
+    "REPLAYS_LABEL": "Replay",
+    "SETTINGS_ARIA_LABEL": "Configurações",
+    "SETTINGS_TITLE": "Configurações",
+    "SETTINGS_LABEL": "Config"
+  }
+}

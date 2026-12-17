@@ -1,5 +1,6 @@
 import { getPeerDisplayName, getPeerInitials } from "../../utils/conversationDisplay.util";
 import type { InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
+import { useTranslation } from "react-i18next";
 import * as S from "./conversationPanelHeader.component.style";
 import { ArrowLeft } from "lucide-react";
 
@@ -11,13 +12,14 @@ interface InterfaceConversationPanelHeaderProps {
 
 export function ConversationPanelHeaderComponent(props: InterfaceConversationPanelHeaderProps) {
   const { peer, connectionLabel, onBack } = props;
+  const { t } = useTranslation("conversations");
 
   const displayName = getPeerDisplayName(peer);
 
   return (
     <S.Header>
       <S.HeaderLeft>
-        <S.BackButton type="button" onClick={onBack} aria-label="Voltar para a lista de contatos">
+        <S.BackButton type="button" onClick={onBack} aria-label={t("HEADER.BACK_ARIA_LABEL")}>
           <ArrowLeft size={16} aria-hidden="true" />
         </S.BackButton>
 

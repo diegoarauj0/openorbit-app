@@ -1,3 +1,5 @@
+// oxlint-disable-next-line import/no-unassigned-import -- inicializa i18n (side-effect)
+import "@/app/i18n";
 import { createRoot } from "react-dom/client";
 import { StrictMode } from "react";
 import { NotFoundError } from "@/shared/errors";

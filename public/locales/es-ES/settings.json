@@ -1,0 +1,87 @@
+{
+  "MENU": {
+    "ARIA_LABEL": "Menú de configuración",
+    "TITLE": "Configuración",
+    "DESCRIPTION": "Administra las preferencias de la app.",
+    "SEARCH_PLACEHOLDER": "Buscar configuración...",
+    "SEARCH_ARIA_LABEL": "Buscar configuración",
+    "SECTION_GENERAL": "General",
+    "CATEGORIES_ARIA_LABEL": "Categorías de configuración"
+  },
+  "CATEGORY": {
+    "INTERFACE": {
+      "TITLE": "Interfaz",
+      "DESCRIPTION": "Apariencia y tema de la app"
+    },
+    "KEYS": {
+      "TITLE": "Claves",
+      "DESCRIPTION": "Configuración del par de claves"
+    },
+    "ACCOUNT": {
+      "TITLE": "Cuenta",
+      "DESCRIPTION": "Borrar datos locales y salir"
+    }
+  },
+  "LAYOUT": {
+    "DETAIL_PANE_ARIA_LABEL": "Detalle de la configuración",
+    "BACK_TO_SETTINGS_ARIA_LABEL": "Volver a configuración"
+  },
+  "INTERFACE": {
+    "HEADER_TITLE": "Interfaz",
+    "HEADER_DESCRIPTION": "Personaliza la apariencia de la app",
+    "APPEARANCE_SECTION_TITLE": "Apariencia",
+    "THEME_ROW_TITLE": "Tema",
+    "THEME_ROW_DESCRIPTION": "Alterna entre el modo claro y oscuro de la interfaz.",
+    "THEME_MODE_DARK": "Oscuro",
+    "THEME_MODE_LIGHT": "Claro",
+    "TOGGLE_THEME_BUTTON": "Cambiar tema",
+    "LANGUAGE_SECTION_TITLE": "Idioma",
+    "LANGUAGE_ROW_TITLE": "Idioma de la aplicación",
+    "LANGUAGE_ROW_DESCRIPTION": "Elige el idioma usado en la interfaz.",
+    "LANGUAGE_PT_BR": "Português (Brasil)",
+    "LANGUAGE_EN_US": "English (US)",
+    "LANGUAGE_ES_ES": "Español"
+  },
+  "ACCOUNT": {
+    "HEADER_TITLE": "Cuenta",
+    "HEADER_DESCRIPTION": "Administra los datos de tu cuenta local",
+    "LOCAL_DATA_SECTION_TITLE": "Datos locales",
+    "LOCAL_DATA_SECTION_BADGE": "Sensible",
+    "DELETE_ACCOUNT_ROW_TITLE": "Eliminar cuenta y salir",
+    "DELETE_ACCOUNT_ROW_DESCRIPTION": "Borra toda la información local de este dispositivo (claves, contactos, mensajes y replays) y vuelve a la pantalla inicial.",
+    "DELETE_ACCOUNT_BUTTON": "Eliminar cuenta y salir",
+    "DELETE_CONFIRMATION_MESSAGE": "¿Eliminar cuenta y salir? Esto borrará las claves, contactos, conversaciones y replays guardados en este dispositivo. Esta acción no se puede deshacer.",
+    "DELETE_CONFIRMATION_ACCEPT": "Eliminar cuenta y salir",
+    "DELETE_CONFIRMATION_REJECT": "Cancelar",
+    "DELETE_LOADING": "Borrando datos locales...",
+    "DELETE_SUCCESS": "Datos locales borrados. Redirigiendo...",
+    "DELETE_ERROR": "No se pudieron borrar los datos locales."
+  },
+  "KEYS": {
+    "HEADER_TITLE": "Claves",
+    "HEADER_DESCRIPTION": "Configuración de las claves",
+    "INFO_SECTION_TITLE": "Información de las claves",
+    "INFO_SECTION_BADGE": "Solo local",
+    "PUBLIC_KEY_ROW_TITLE": "Clave pública",
+    "PUBLIC_KEY_ROW_DESCRIPTION": "Usada por otros dispositivos para identificar este par de claves.",
+    "PRIVATE_KEY_ROW_TITLE": "Clave privada",
+    "PRIVATE_KEY_ROW_DESCRIPTION": "Almacenada localmente en este dispositivo (sin protección en reposo, por decisión actual del MVP). Nunca se muestra por completo.",
+    "MANAGE_SECTION_TITLE": "Administra tus claves de peer",
+    "EXPORT_ROW_TITLE": "Exportar par de claves",
+    "EXPORT_ROW_DESCRIPTION": "Exporta las claves de este dispositivo.",
+    "EXPORT_BUTTON": "Exportar claves",
+    "COPY_BUTTON": "Copiar claves",
+    "COPY_CONFIRMATION_MESSAGE": "¿Copiar el par de claves? El contenido incluye la clave privada. No la compartas y evita pegarla en lugares inseguros.",
+    "COPY_CONFIRMATION_ACCEPT": "Copiar",
+    "COPY_CONFIRMATION_REJECT": "Cancelar",
+    "COPY_LOADING": "Copiando par de claves...",
+    "COPY_SUCCESS": "Par de claves copiado. Protege este contenido.",
+    "COPY_ERROR": "No se pudo copiar el par de claves.",
+    "EXPORT_CONFIRMATION_MESSAGE": "¿Exportar el par de claves? El archivo incluirá la clave privada en texto plano. Guárdalo en un lugar seguro.",
+    "EXPORT_CONFIRMATION_ACCEPT": "Exportar",
+    "EXPORT_CONFIRMATION_REJECT": "Cancelar",
+    "EXPORT_LOADING": "Generando archivo...",
+    "EXPORT_SUCCESS": "Par de claves exportado. Guarda el archivo de forma segura.",
+    "EXPORT_ERROR": "No se pudo exportar el par de claves."
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "PAGE": {
+    "ARIA_LABEL": "Conversas"
+  },
+  "SIDEBAR": {
+    "ARIA_LABEL": "Lista de contatos",
+    "TITLE": "Conversas",
+    "SEARCH_PLACEHOLDER": "Buscar contato...",
+    "SEARCH_ARIA_LABEL": "Buscar contato",
+    "SECTION_SAVED_PEERS": "Peers salvos",
+    "EMPTY_TITLE": "Nenhum peer salvo",
+    "EMPTY_DESCRIPTION": "Salve um peer na tela de Peers para iniciar uma conversa.",
+    "NO_RESULTS_TITLE": "Nenhum resultado",
+    "NO_RESULTS_DESCRIPTION": "Nenhum contato corresponde à busca.",
+    "OPEN_CONVERSATION_ARIA": "Abrir conversa com {{name}}",
+    "META_NOW": "agora",
+    "PREVIEW_HINT": "Toque para abrir a conversa"
+  },
+  "EMPTY_PANEL": {
+    "TITLE": "Selecione uma conversa",
+    "DESCRIPTION": "Escolha um contato na lista para visualizar a conversa."
+  },
+  "PANEL": {
+    "ARIA_NO_SELECTION": "Nenhuma conversa selecionada",
+    "ARIA_CONVERSATION_WITH": "Conversa com {{name}}"
+  },
+  "HEADER": {
+    "BACK_ARIA_LABEL": "Voltar para a lista de contatos"
+  },
+  "CONNECTION": {
+    "NO_HANDSHAKE": "Sem handshake",
+    "NO_AUTHENTICATED_REPLAY": "Sem replay autenticado",
+    "READY": "Conectado para entrega"
+  },
+  "MESSAGES": {
+    "LOADING": "Carregando mensagens...",
+    "LOAD_ERROR": "Não foi possível carregar as mensagens.",
+    "LOADING_MORE": "Carregando...",
+    "LOAD_MORE": "Carregar mensagens anteriores",
+    "EMPTY": "Nenhuma mensagem ainda.",
+    "STATUS_SENDING": "Enviando...",
+    "STATUS_FAILED": "Falha no envio",
+    "STATUS_SENT": "Enviada",
+    "RETRY": "Tentar novamente"
+  },
+  "COMPOSER": {
+    "PLACEHOLDER_READY": "Digite uma mensagem...",
+    "PLACEHOLDER_NO_HANDSHAKE": "Handshake necessário para enviar mensagens",
+    "INPUT_ARIA_LABEL": "Digite uma mensagem",
+    "SEND_ARIA_LABEL": "Enviar mensagem",
+    "SENDING": "Enviando...",
+    "SEND": "Enviar"
+  },
+  "ERROR": {
+    "MESSAGE_EMPTY": "A mensagem não pode ser vazia.",
+    "SEND_GENERIC": "Não foi possível enviar a mensagem.",
+    "INVALID_HANDSHAKE": "Handshake incompleto ou inválido. Faça um novo handshake com este contato.",
+    "INVALID_LOCAL_CONFIG_SEND": "Configuração local inválida para envio de mensagens.",
+    "TIMEOUT": "Tempo limite ao enviar a mensagem. Tente novamente.",
+    "NO_REPLAY": "Não há replay conectado/autenticado para entregar a mensagem. Verifique a conexão.",
+    "RETRY_ONLY_FAILED": "Apenas mensagens com falha podem ser reenviadas.",
+    "RETRY_GENERIC": "Não foi possível reenviar a mensagem.",
+    "INVALID_LOCAL_CONFIG_RETRY": "Configuração local inválida para reenviar a mensagem."
+  }
+}

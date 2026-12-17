@@ -1,4 +1,5 @@
 import type { ReplayEntry } from "@/shared/lib/openorbit-client/replay/replay.manager";
+import { useTranslation } from "react-i18next";
 import * as S from "./replaySelect.component.style";
 
 interface InterfaceReplaySelectProps {
@@ -8,11 +9,12 @@ interface InterfaceReplaySelectProps {
 }
 
 export function ReplaySelectComponent({ replays, value, onChange }: InterfaceReplaySelectProps) {
+  const { t } = useTranslation("peers");
   const hasReplays = replays.length > 0;
 
   return (
     <S.Field>
-      <S.Label htmlFor="peers-replay">Replay de busca</S.Label>
+      <S.Label htmlFor="peers-replay">{t("SELECT.LABEL")}</S.Label>
       <S.Select
         id="peers-replay"
         value={value ?? ""}
@@ -26,7 +28,7 @@ export function ReplaySelectComponent({ replays, value, onChange }: InterfaceRep
             </S.Option>
           ))
         ) : (
-          <S.Option value="">Nenhum replay disponível</S.Option>
+          <S.Option value="">{t("SELECT.EMPTY_OPTION")}</S.Option>
         )}
       </S.Select>
     </S.Field>

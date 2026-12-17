@@ -1,13 +1,13 @@
 import { NotificationConfirmationComponent } from "@/shared/components/notificationConfirmation/notificationConfirmation.component";
-import { createElement } from "react";
-import { toast } from "react-toastify";
 import { NOTIFICATION_CONSTANT } from "@/shared/constants/notification.constant";
+import { toast } from "react-toastify";
+import { createElement } from "react";
 
 interface InterfaceNotificationConfirmationOptions {
   onAccept: () => void;
   onReject?: () => void;
-  acceptLabel?: string;
-  rejectLabel?: string;
+  acceptLabel: string;
+  rejectLabel: string;
   closeOnAccept?: boolean;
 }
 
@@ -60,8 +60,8 @@ class NotificationService {
       ({ closeToast }) =>
         createElement(NotificationConfirmationComponent, {
           message: content,
-          acceptLabel: options.acceptLabel ?? "Aceitar",
-          rejectLabel: options.rejectLabel ?? "Recusar",
+          acceptLabel: options.acceptLabel,
+          rejectLabel: options.rejectLabel,
           onAccept: () => {
             if (answered) return;
 

@@ -1,4 +1,5 @@
 import { ChevronRight, KeyRound, Search, SunMoon, UserRound } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import * as P from "../../styles/settingsPanel.style";
 import * as S from "./settingsMenu.component.style";
 
@@ -7,12 +8,14 @@ interface InterfaceSettingsMenuProps {
 }
 
 export function SettingsMenuComponent({ $outletIsNull }: InterfaceSettingsMenuProps) {
+  const { t } = useTranslation("settings");
+
   return (
-    <S.MenuPane aria-label="Menu de configurações" $outletIsNull={$outletIsNull || false}>
+    <S.MenuPane aria-label={t("MENU.ARIA_LABEL")} $outletIsNull={$outletIsNull || false}>
       <S.MenuHeader>
         <S.MenuHeaderText>
-          <S.MenuTitle>Configurações</S.MenuTitle>
-          <S.MenuDescription>Gerencie as preferências do app.</S.MenuDescription>
+          <S.MenuTitle>{t("MENU.TITLE")}</S.MenuTitle>
+          <S.MenuDescription>{t("MENU.DESCRIPTION")}</S.MenuDescription>
         </S.MenuHeaderText>
       </S.MenuHeader>
 
@@ -21,20 +24,24 @@ export function SettingsMenuComponent({ $outletIsNull }: InterfaceSettingsMenuPr
           <S.SearchIconSlot aria-hidden="true">
             <Search size={15} />
           </S.SearchIconSlot>
-          <S.SearchInput type="text" placeholder="Pesquisar configurações..." aria-label="Pesquisar configurações" />
+          <S.SearchInput
+            type="text"
+            placeholder={t("MENU.SEARCH_PLACEHOLDER")}
+            aria-label={t("MENU.SEARCH_ARIA_LABEL")}
+          />
         </S.SearchField>
       </S.SearchWrapper>
 
       <S.ScrollArea>
-        <S.SectionLabel>Geral</S.SectionLabel>
-        <S.CategoryNav aria-label="Especificações de configurações">
+        <S.SectionLabel>{t("MENU.SECTION_GENERAL")}</S.SectionLabel>
+        <S.CategoryNav aria-label={t("MENU.CATEGORIES_ARIA_LABEL")}>
           <S.CategoryNavLink to={"/settings/interface"}>
             <P.RowAvatar aria-hidden="true">
               <SunMoon size={20} />
             </P.RowAvatar>
             <S.RowBody>
-              <S.RowTitle>Interface</S.RowTitle>
-              <S.RowSubtitle>Aparência e tema do app</S.RowSubtitle>
+              <S.RowTitle>{t("CATEGORY.INTERFACE.TITLE")}</S.RowTitle>
+              <S.RowSubtitle>{t("CATEGORY.INTERFACE.DESCRIPTION")}</S.RowSubtitle>
             </S.RowBody>
             <S.RowChevron aria-hidden="true">
               <ChevronRight size={15} />
@@ -46,8 +53,8 @@ export function SettingsMenuComponent({ $outletIsNull }: InterfaceSettingsMenuPr
               <KeyRound size={20} />
             </P.RowAvatar>
             <S.RowBody>
-              <S.RowTitle>Keys</S.RowTitle>
-              <S.RowSubtitle>Configurações de par de chaves</S.RowSubtitle>
+              <S.RowTitle>{t("CATEGORY.KEYS.TITLE")}</S.RowTitle>
+              <S.RowSubtitle>{t("CATEGORY.KEYS.DESCRIPTION")}</S.RowSubtitle>
             </S.RowBody>
             <S.RowChevron aria-hidden="true">
               <ChevronRight size={15} />
@@ -59,8 +66,8 @@ export function SettingsMenuComponent({ $outletIsNull }: InterfaceSettingsMenuPr
               <UserRound size={20} />
             </P.RowAvatar>
             <S.RowBody>
-              <S.RowTitle>Conta</S.RowTitle>
-              <S.RowSubtitle>Apagar dados locais e sair</S.RowSubtitle>
+              <S.RowTitle>{t("CATEGORY.ACCOUNT.TITLE")}</S.RowTitle>
+              <S.RowSubtitle>{t("CATEGORY.ACCOUNT.DESCRIPTION")}</S.RowSubtitle>
             </S.RowBody>
             <S.RowChevron aria-hidden="true">
               <ChevronRight size={15} />

@@ -1,12 +1,9 @@
+import { i18n } from "@/app/i18n";
+
 const PUBLIC_KEY_PREVIEW_LENGTH = 24;
 
-const CONNECTED_AT_FORMATTER = new Intl.DateTimeFormat("pt-BR", {
-  dateStyle: "short",
-  timeStyle: "medium",
-});
-
 export function formatPublicKeyPreview(publicKey: string | undefined): string {
-  if (publicKey === undefined) return "Chave pública indisponível";
+  if (publicKey === undefined) return i18n.t("PEERS.PUBLIC_KEY_UNAVAILABLE", { ns: "peers" });
   if (publicKey.length <= PUBLIC_KEY_PREVIEW_LENGTH) return publicKey;
 
   return `${publicKey.slice(0, PUBLIC_KEY_PREVIEW_LENGTH)}...`;
@@ -17,5 +14,8 @@ export function formatConnectedAt(connectedAt: string): string {
 
   if (Number.isNaN(date.getTime())) return connectedAt;
 
-  return CONNECTED_AT_FORMATTER.format(date);
+  return new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: "short",
+    timeStyle: "medium",
+  }).format(date);
 }

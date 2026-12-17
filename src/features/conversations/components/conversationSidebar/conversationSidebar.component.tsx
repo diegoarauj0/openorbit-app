@@ -1,6 +1,7 @@
 import type { InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { getPeerDisplayName, getPeerInitials } from "../../utils/conversationDisplay.util";
 import * as S from "./conversationSidebar.component.style";
 
@@ -13,6 +14,7 @@ interface InterfaceConversationSidebarProps {
 
 export function ConversationSidebarComponent(props: InterfaceConversationSidebarProps) {
   const { peers, selectedPeerId, onSelectPeer, isHiddenOnMobile } = props;
+  const { t } = useTranslation("conversations");
 
   const [search, setSearch] = useState("");
 
@@ -28,9 +30,9 @@ export function ConversationSidebarComponent(props: InterfaceConversationSidebar
   }, [peers, search]);
 
   return (
-    <S.Sidebar aria-label="Lista de contatos" $isHiddenOnMobile={isHiddenOnMobile}>
+    <S.Sidebar aria-label={t("SIDEBAR.ARIA_LABEL")} $isHiddenOnMobile={isHiddenOnMobile}>
       <S.Header>
-        <S.Title>Conversas</S.Title>
+        <S.Title>{t("SIDEBAR.TITLE")}</S.Title>
       </S.Header>
 
       <S.SearchArea>
@@ -40,8 +42,8 @@ export function ConversationSidebarComponent(props: InterfaceConversationSidebar
           </S.SearchIcon>
           <S.SearchInput
             type="text"
-            placeholder="Buscar contato..."
-            aria-label="Buscar contato"
+            placeholder={t("SIDEBAR.SEARCH_PLACEHOLDER")}
+            aria-label={t("SIDEBAR.SEARCH_ARIA_LABEL")}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -50,16 +52,16 @@ export function ConversationSidebarComponent(props: InterfaceConversationSidebar
       </S.SearchArea>
 
       <S.ContactList>
-        <S.SectionLabel>Peers salvos</S.SectionLabel>
+        <S.SectionLabel>{t("SIDEBAR.SECTION_SAVED_PEERS")}</S.SectionLabel>
         {peers.length === 0 ? (
           <S.EmptyState>
-            <S.EmptyTitle>Nenhum peer salvo</S.EmptyTitle>
-            <S.EmptyDescription>Salve um peer na tela de Peers para iniciar uma conversa.</S.EmptyDescription>
+            <S.EmptyTitle>{t("SIDEBAR.EMPTY_TITLE")}</S.EmptyTitle>
+            <S.EmptyDescription>{t("SIDEBAR.EMPTY_DESCRIPTION")}</S.EmptyDescription>
           </S.EmptyState>
         ) : filteredPeers.length === 0 ? (
           <S.EmptyState>
-            <S.EmptyTitle>Nenhum resultado</S.EmptyTitle>
-            <S.EmptyDescription>Nenhum contato corresponde à busca.</S.EmptyDescription>
+            <S.EmptyTitle>{t("SIDEBAR.NO_RESULTS_TITLE")}</S.EmptyTitle>
+            <S.EmptyDescription>{t("SIDEBAR.NO_RESULTS_DESCRIPTION")}</S.EmptyDescription>
           </S.EmptyState>
         ) : (
           filteredPeers.map((peer) => {
@@ -72,7 +74,7 @@ export function ConversationSidebarComponent(props: InterfaceConversationSidebar
                 type="button"
                 $isSelected={isSelected}
                 onClick={() => onSelectPeer(peer.id)}
-                aria-label={`Abrir conversa com ${displayName}`}
+                aria-label={t("SIDEBAR.OPEN_CONVERSATION_ARIA", { name: displayName })}
                 aria-pressed={isSelected}
               >
                 <S.Avatar aria-hidden="true">
@@ -83,9 +85,9 @@ export function ConversationSidebarComponent(props: InterfaceConversationSidebar
                 <S.ContactInfo>
                   <S.ContactTopRow>
                     <S.ContactName>{displayName}</S.ContactName>
-                    <S.ContactMeta>agora</S.ContactMeta>
+                    <S.ContactMeta>{t("SIDEBAR.META_NOW")}</S.ContactMeta>
                   </S.ContactTopRow>
-                  <S.ContactPreview>Toque para abrir a conversa</S.ContactPreview>
+                  <S.ContactPreview>{t("SIDEBAR.PREVIEW_HINT")}</S.ContactPreview>
                 </S.ContactInfo>
               </S.ContactButton>
             );

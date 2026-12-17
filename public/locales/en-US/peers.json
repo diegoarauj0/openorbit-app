@@ -1,0 +1,61 @@
+{
+  "PAGE": {
+    "ARIA_DETAILS": "Selected peer details",
+    "ARIA_LIST": "Connected peers",
+    "TITLE": "Peers",
+    "DESCRIPTION": "Select a replay and browse the peers connected to it."
+  },
+  "SELECT": {
+    "LABEL": "Search replay",
+    "EMPTY_OPTION": "No replay available"
+  },
+  "CONTENT": {
+    "NO_REPLAYS": "No replay added. Add a replay to browse peers.",
+    "LOADING": "Fetching replay peers...",
+    "FETCH_ERROR": "Could not fetch peers for this replay.",
+    "RETRY": "Try again",
+    "LOADING_MORE": "Loading...",
+    "LOAD_MORE": "Load more"
+  },
+  "LIST": {
+    "TITLE": "Peers",
+    "BADGE_ONE": "{{count}} item",
+    "BADGE_OTHER": "{{count}} items",
+    "EMPTY": "No peer connected to this replay right now."
+  },
+  "ITEM": {
+    "DISABLED_OWN": "This peer is you and cannot be selected.",
+    "DISABLED_STORED": "This peer is already saved and cannot be selected.",
+    "CONNECTED_AT": "Connected at {{date}}"
+  },
+  "DETAILS": {
+    "ARIA_LABEL": "Selected peer details",
+    "BACK_ARIA_LABEL": "Back to peers list",
+    "BACK": "Back",
+    "TITLE": "Selected peer",
+    "BADGE": "Details",
+    "PUBLIC_KEY_LABEL": "Public key",
+    "PUBLIC_KEY_UNAVAILABLE": "Public key unavailable.",
+    "REPLAY_LABEL": "Replay in use",
+    "INVITE_STATUS_LABEL": "Invite status",
+    "INVITE_PENDING": "Invite pending",
+    "ADD_BUTTON_TITLE": "Add new peer",
+    "ADD_BUTTON": "Add user",
+    "ADD_BUTTON_PENDING": "Invite pending...",
+    "START_INVITE_ERROR": "Could not start the invite."
+  },
+  "PUBLIC_KEY_UNAVAILABLE": "Public key unavailable",
+  "HANDSHAKE": {
+    "REQUEST_MESSAGE": "Peer {{peerId}} wants to add you as a contact.",
+    "ACCEPT": "Accept",
+    "REJECT": "Reject",
+    "CONNECTING": "Establishing connection with peer {{peerId}}...",
+    "REJECT_ERROR": "Could not reject the invite from peer {{peerId}}.",
+    "REQUEST_REJECTED": "Peer {{peerId}} rejected the invite.",
+    "ALREADY_IN_CONTACTS": "Peer {{peerId}} is already in your contacts.",
+    "ADDED_SUCCESS": "Peer {{peerId}} was added successfully.",
+    "SAVE_ALREADY_EXISTS": "Peer {{peerId}} is already in your contacts.",
+    "SAVE_ERROR": "Peer {{peerId}} was authenticated, but could not be saved locally.",
+    "ERROR_DEFAULT": "Could not complete the handshake with peer {{peerId}}."
+  }
+}

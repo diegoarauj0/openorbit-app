@@ -1,22 +1,23 @@
 import { PeerPairKeyContext, type InterfacePeerPairKey } from "../contexts/peerPairKey.context";
 import { pairKeyStorageService } from "@/shared/services/pairKeyStorage.service";
 import { STORAGE_KEY_CONSTANT } from "@/shared/constants/storageKey.constant";
-import { useState, type PropsWithChildren } from "react";
+import { useCallback, useState, type PropsWithChildren } from "react";
 import { pairKeyService } from "@/shared/services/pairKey.service";
-import { pairKeyValidator } from "../validators/keyPair.validator";
+import { usePairKeyValidator } from "../validators/usePairKeyValidator.hook";
 import { fromHex, toHex } from "@/shared/utils/bytes.util";
 
 export function PeerPairKeyProvider({ children }: PropsWithChildren) {
   const [peerPairKey, setPeerPairKey] = useState<InterfacePeerPairKey | null>(() =>
     pairKeyStorageService.get(STORAGE_KEY_CONSTANT.PEER_PAIR_KEY),
   );
+  const pairKeyValidator = usePairKeyValidator();
 
-  function pairKeyStringToBytes(pairKey: { privateKey: string; publicKey: string }) {
+  const pairKeyStringToBytes = useCallback((pairKey: { privateKey: string; publicKey: string }) => {
     return {
       privateKey: fromHex(pairKey.privateKey),
       publicKey: fromHex(pairKey.publicKey),
     };
-  }
+  }, []);
 
   function exportPairKey() {
     if (peerPairKey === null) return null;

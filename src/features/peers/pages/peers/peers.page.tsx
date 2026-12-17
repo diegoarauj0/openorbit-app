@@ -6,11 +6,13 @@ import { usePeers } from "../../hooks/usePeers.hook";
 import { usePeersByReplayQuery } from "../../queries/usePeersByReplay.query";
 import type { PeerType } from "../../types/peer.type";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import * as S from "./peers.page.style";
 
 export function PeersPage() {
   const replays = useReplays();
   const storedPeers = usePeers();
+  const { t } = useTranslation("peers");
 
   const [selectedReplayId, setSelectedReplayId] = useState<string | null>(null);
   const [selectedPeerId, setSelectedPeerId] = useState<string | null>(null);
@@ -59,11 +61,11 @@ export function PeersPage() {
   const isShowingDetails = selectedPeer !== null && activeReplay !== null;
 
   return (
-    <S.Page aria-label={isShowingDetails ? "Detalhes do peer selecionado" : "Peers conectados"}>
+    <S.Page aria-label={isShowingDetails ? t("PAGE.ARIA_DETAILS") : t("PAGE.ARIA_LIST")}>
       <S.Header $isHiddenOnMobile={isShowingDetails}>
         <S.HeaderText>
-          <S.Title>Peers</S.Title>
-          <S.Description>Selecione um replay e consulte os peers conectados a ele.</S.Description>
+          <S.Title>{t("PAGE.TITLE")}</S.Title>
+          <S.Description>{t("PAGE.DESCRIPTION")}</S.Description>
         </S.HeaderText>
 
         <S.HeaderControl>

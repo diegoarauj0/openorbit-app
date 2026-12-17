@@ -1,4 +1,4 @@
-import { addReplayValidator, type AddReplayFormType } from "../../validators/addReplay.validator";
+import { useAddReplayValidator, type AddReplayFormType } from "../../validators/useAddReplayValidator.hook";
 import { PrimaryButton, SecondaryButton } from "@/shared/styles/buttons.style";
 import { useReplays } from "../../hooks/useReplays.hook";
 import { replayService } from "../../services/replay.service";
@@ -10,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/shared/styles/inputs.style";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 const logger = new LoggerService("AddReplayPopup");
 
@@ -20,6 +21,8 @@ interface InterfaceAddReplayPopupProps {
 
 export function AddReplayPopupComponent({ isOpen, onClose }: InterfaceAddReplayPopupProps) {
   const replays = useReplays();
+  const { t } = useTranslation("replays");
+  const addReplayValidator = useAddReplayValidator();
 
   const form = useForm<AddReplayFormType>({
     resolver: zodResolver(addReplayValidator),
@@ -39,16 +42,16 @@ export function AddReplayPopupComponent({ isOpen, onClose }: InterfaceAddReplayP
 
   const handleAddReplaySubmit = handleSubmit(async (values) => {
     if (replays.some((replay) => replay.url === values.url)) {
-      return setError("url", { message: "Ja existe um replay com essa url." });
+      return setError("url", { message: t("ADD_POPUP.DUPLICATE_URL") });
     }
 
     try {
       replayService.add({ name: values.name, url: values.url });
-      notificationService.success(`Replay "${values.name}" adicionado.`);
+      notificationService.success(t("ADD_POPUP.ADD_SUCCESS", { name: values.name }));
 
       handleClose();
     } catch (error) {
-      notificationService.error(`Não foi possível criar o replay "${values.name}".`);
+      notificationService.error(t("ADD_POPUP.ADD_ERROR", { name: values.name }));
       logger.error("Falha ao adicionar replay.", { name: values.name, error });
     }
   });
@@ -57,16 +60,16 @@ export function AddReplayPopupComponent({ isOpen, onClose }: InterfaceAddReplayP
     <PopupComponent isOpen={isOpen} onClose={handleClose}>
       <S.Form onSubmit={handleAddReplaySubmit} noValidate>
         <S.FormHeader>
-          <S.FormTitle>Adicionar replay</S.FormTitle>
-          <S.FormDescription>Conecte uma nova instância de replay ao aplicativo.</S.FormDescription>
+          <S.FormTitle>{t("ADD_POPUP.TITLE")}</S.FormTitle>
+          <S.FormDescription>{t("ADD_POPUP.DESCRIPTION")}</S.FormDescription>
         </S.FormHeader>
 
         <S.Field>
-          <S.Label htmlFor="replay-name">Nome</S.Label>
+          <S.Label htmlFor="replay-name">{t("ADD_POPUP.NAME_LABEL")}</S.Label>
           <Input
             id="replay-name"
             type="text"
-            placeholder="Meu replay"
+            placeholder={t("ADD_POPUP.NAME_PLACEHOLDER")}
             autoFocus
             aria-invalid={errors.name !== undefined}
             {...register("name")}
@@ -75,11 +78,11 @@ export function AddReplayPopupComponent({ isOpen, onClose }: InterfaceAddReplayP
         </S.Field>
 
         <S.Field>
-          <S.Label htmlFor="replay-url">URL</S.Label>
+          <S.Label htmlFor="replay-url">{t("ADD_POPUP.URL_LABEL")}</S.Label>
           <Input
             id="replay-url"
             type="text"
-            placeholder="wss://replay.openorbit.dev"
+            placeholder={t("ADD_POPUP.URL_PLACEHOLDER")}
             aria-invalid={errors.url !== undefined}
             {...register("url")}
           />
@@ -87,9 +90,9 @@ export function AddReplayPopupComponent({ isOpen, onClose }: InterfaceAddReplayP
         </S.Field>
 
         <S.Actions>
-          <PrimaryButton type="submit">Adicionar</PrimaryButton>
+          <PrimaryButton type="submit">{t("ADD_POPUP.SUBMIT")}</PrimaryButton>
           <SecondaryButton type="button" onClick={handleClose}>
-            Cancelar
+            {t("ADD_POPUP.CANCEL")}
           </SecondaryButton>
         </S.Actions>
       </S.Form>

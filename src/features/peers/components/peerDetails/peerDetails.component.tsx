@@ -5,6 +5,7 @@ import type { PeerType } from "../../types/peer.type";
 import * as S from "./peerDetails.component.style";
 import { ArrowLeft, Plus } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 interface InterfacePeerDetailsProps {
   replay: ReplayEntry;
@@ -15,6 +16,7 @@ interface InterfacePeerDetailsProps {
 export function PeerDetailsComponent({ peer, replay, onBack }: InterfacePeerDetailsProps) {
   const pendingStatus = usePeerHandshakeStatus(peer.publicKey);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { t } = useTranslation("peers");
 
   async function handleAddStoredPeer() {
     setErrorMessage(null);
@@ -22,34 +24,34 @@ export function PeerDetailsComponent({ peer, replay, onBack }: InterfacePeerDeta
     try {
       await peerHandshakeService.start(peer.publicKey);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Não foi possível iniciar o convite.");
+      setErrorMessage(error instanceof Error ? error.message : t("DETAILS.START_INVITE_ERROR"));
     }
   }
 
   const isPending = pendingStatus !== null;
 
   return (
-    <S.Details aria-label="Detalhes do peer selecionado">
+    <S.Details aria-label={t("DETAILS.ARIA_LABEL")}>
       <S.DetailsHeader>
         <S.DetailsHeaderMain>
-          <S.BackButton type="button" onClick={onBack} aria-label="Voltar para a lista de peers">
+          <S.BackButton type="button" onClick={onBack} aria-label={t("DETAILS.BACK_ARIA_LABEL")}>
             <ArrowLeft size={16} />
-            Voltar
+            {t("DETAILS.BACK")}
           </S.BackButton>
-          <S.DetailsTitle>Peer selecionado</S.DetailsTitle>
+          <S.DetailsTitle>{t("DETAILS.TITLE")}</S.DetailsTitle>
         </S.DetailsHeaderMain>
 
-        <S.DetailsBadge>Detalhes</S.DetailsBadge>
+        <S.DetailsBadge>{t("DETAILS.BADGE")}</S.DetailsBadge>
       </S.DetailsHeader>
 
       <S.DetailsBody>
         <S.Field>
-          <S.FieldLabel>Chave pública</S.FieldLabel>
-          <S.KeyValue>{peer.publicKey ?? "Chave pública indisponível."}</S.KeyValue>
+          <S.FieldLabel>{t("DETAILS.PUBLIC_KEY_LABEL")}</S.FieldLabel>
+          <S.KeyValue>{peer.publicKey ?? t("DETAILS.PUBLIC_KEY_UNAVAILABLE")}</S.KeyValue>
         </S.Field>
 
         <S.Field>
-          <S.FieldLabel>Replay em uso</S.FieldLabel>
+          <S.FieldLabel>{t("DETAILS.REPLAY_LABEL")}</S.FieldLabel>
           <S.ReplayValue>
             <S.ReplayId>{replay.name}</S.ReplayId>
             <S.ReplayUrl title={replay.url}>{replay.url}</S.ReplayUrl>
@@ -58,17 +60,22 @@ export function PeerDetailsComponent({ peer, replay, onBack }: InterfacePeerDeta
 
         {isPending ? (
           <S.Field>
-            <S.FieldLabel>Status do convite</S.FieldLabel>
-            <S.ReplayId>Convite pendente</S.ReplayId>
+            <S.FieldLabel>{t("DETAILS.INVITE_STATUS_LABEL")}</S.FieldLabel>
+            <S.ReplayId>{t("DETAILS.INVITE_PENDING")}</S.ReplayId>
           </S.Field>
         ) : null}
       </S.DetailsBody>
 
       <S.Actions>
         {errorMessage ? <S.FieldLabel>{errorMessage}</S.FieldLabel> : null}
-        <S.AddButton type="button" title="Adicionar novo peer" onClick={() => void handleAddStoredPeer()} disabled={isPending}>
+        <S.AddButton
+          type="button"
+          title={t("DETAILS.ADD_BUTTON_TITLE")}
+          onClick={() => void handleAddStoredPeer()}
+          disabled={isPending}
+        >
           <Plus size={16} />
-          {isPending ? "Convite pendente..." : "Adicionar usuário"}
+          {isPending ? t("DETAILS.ADD_BUTTON_PENDING") : t("DETAILS.ADD_BUTTON")}
         </S.AddButton>
       </S.Actions>
     </S.Details>

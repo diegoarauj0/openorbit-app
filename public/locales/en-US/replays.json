@@ -1,0 +1,60 @@
+{
+  "PAGE": {
+    "ARIA_LABEL": "Manage replays",
+    "TITLE": "Replays",
+    "DESCRIPTION": "Manage the replicators connected to the app.",
+    "ADD_BUTTON": "Add replay",
+    "SECTION_TITLE": "Replicators",
+    "BADGE_ONE": "{{count}} item",
+    "BADGE_OTHER": "{{count}} items"
+  },
+  "LIST": {
+    "EMPTY": "No replay added. Use the button above to connect a new instance."
+  },
+  "ITEM": {
+    "CONNECTION_LABEL": "Connection",
+    "AUTH_LABEL": "Authentication",
+    "RETRY_TITLE": "Try reconnecting",
+    "RETRY_BUTTON": "Reconnect",
+    "REMOVE_TITLE": "Remove instance",
+    "REMOVE_BUTTON": "Remove",
+    "REMOVE_CONFIRM_MESSAGE": "Remove replay \"{{name}}\"? The connection will be closed and it will be removed from the saved list.",
+    "REMOVE_CONFIRM_ACCEPT": "Remove",
+    "REMOVE_CONFIRM_REJECT": "Cancel",
+    "REMOVE_SUCCESS": "Replay \"{{name}}\" removed.",
+    "REMOVE_ERROR": "Could not remove replay \"{{name}}\".",
+    "RETRY_SUCCESS": "Trying to reconnect replay \"{{name}}\"."
+  },
+  "STATUS": {
+    "CONNECTION": {
+      "CONNECTED": "Connected",
+      "CONNECTING": "Connecting",
+      "RECONNECTING": "Reconnecting",
+      "CLOSED": "Disconnected"
+    },
+    "AUTH": {
+      "AUTHENTICATED": "Authenticated",
+      "AUTHENTICATING": "Authenticating",
+      "UNAUTHENTICATED": "Not authenticated"
+    }
+  },
+  "ADD_POPUP": {
+    "TITLE": "Add replay",
+    "DESCRIPTION": "Connect a new replay instance to the app.",
+    "NAME_LABEL": "Name",
+    "NAME_PLACEHOLDER": "My replay",
+    "URL_LABEL": "URL",
+    "URL_PLACEHOLDER": "wss://replay.openorbit.dev",
+    "SUBMIT": "Add",
+    "CANCEL": "Cancel",
+    "DUPLICATE_URL": "A replay with this URL already exists.",
+    "ADD_SUCCESS": "Replay \"{{name}}\" added.",
+    "ADD_ERROR": "Could not create replay \"{{name}}\"."
+  },
+  "VALIDATION": {
+    "NAME_REQUIRED": "Enter a name for the replay.",
+    "NAME_MAX": "The name must be at most 64 characters.",
+    "URL_REQUIRED": "Enter the replay URL.",
+    "URL_INVALID": "Enter a valid WebSocket URL (ws:// or wss://)."
+  }
+}

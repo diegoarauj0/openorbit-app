@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import * as S from "./conversationPanelComposer.component.style";
 import type { SubmitEventHandler } from "react";
 
@@ -11,13 +12,14 @@ interface InterfaceConversationPanelComposerProps {
 
 export function ConversationPanelComposerComponent(props: InterfaceConversationPanelComposerProps) {
   const { draftMessage, canSendMessage, isPending, onDraftMessageChange, onSubmit } = props;
+  const { t } = useTranslation("conversations");
 
   return (
     <S.ComposerArea onSubmit={onSubmit}>
       <S.ComposerInput
         type="text"
-        placeholder={canSendMessage ? "Digite uma mensagem..." : "Handshake necessário para enviar mensagens"}
-        aria-label="Digite uma mensagem"
+        placeholder={canSendMessage ? t("COMPOSER.PLACEHOLDER_READY") : t("COMPOSER.PLACEHOLDER_NO_HANDSHAKE")}
+        aria-label={t("COMPOSER.INPUT_ARIA_LABEL")}
         value={draftMessage}
         onChange={(event) => onDraftMessageChange(event.target.value)}
         disabled={!canSendMessage || isPending}
@@ -25,9 +27,9 @@ export function ConversationPanelComposerComponent(props: InterfaceConversationP
       <S.SendButton
         type="submit"
         disabled={!canSendMessage || isPending || draftMessage.trim().length === 0}
-        aria-label="Enviar mensagem"
+        aria-label={t("COMPOSER.SEND_ARIA_LABEL")}
       >
-        {isPending ? "Enviando..." : "Enviar"}
+        {isPending ? t("COMPOSER.SENDING") : t("COMPOSER.SEND")}
       </S.SendButton>
     </S.ComposerArea>
   );

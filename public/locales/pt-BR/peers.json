@@ -1,0 +1,61 @@
+{
+  "PAGE": {
+    "ARIA_DETAILS": "Detalhes do peer selecionado",
+    "ARIA_LIST": "Peers conectados",
+    "TITLE": "Peers",
+    "DESCRIPTION": "Selecione um replay e consulte os peers conectados a ele."
+  },
+  "SELECT": {
+    "LABEL": "Replay de busca",
+    "EMPTY_OPTION": "Nenhum replay disponível"
+  },
+  "CONTENT": {
+    "NO_REPLAYS": "Nenhum replay adicionado. Adicione um replay para consultar os peers.",
+    "LOADING": "Buscando peers do replay...",
+    "FETCH_ERROR": "Não foi possível buscar os peers deste replay.",
+    "RETRY": "Tentar novamente",
+    "LOADING_MORE": "Carregando...",
+    "LOAD_MORE": "Carregar mais"
+  },
+  "LIST": {
+    "TITLE": "Peers",
+    "BADGE_ONE": "{{count}} item",
+    "BADGE_OTHER": "{{count}} itens",
+    "EMPTY": "Nenhum peer conectado a este replay no momento."
+  },
+  "ITEM": {
+    "DISABLED_OWN": "Este peer é você e não pode ser selecionado.",
+    "DISABLED_STORED": "Este peer já está salvo e não pode ser selecionado.",
+    "CONNECTED_AT": "Conectado em {{date}}"
+  },
+  "DETAILS": {
+    "ARIA_LABEL": "Detalhes do peer selecionado",
+    "BACK_ARIA_LABEL": "Voltar para a lista de peers",
+    "BACK": "Voltar",
+    "TITLE": "Peer selecionado",
+    "BADGE": "Detalhes",
+    "PUBLIC_KEY_LABEL": "Chave pública",
+    "PUBLIC_KEY_UNAVAILABLE": "Chave pública indisponível.",
+    "REPLAY_LABEL": "Replay em uso",
+    "INVITE_STATUS_LABEL": "Status do convite",
+    "INVITE_PENDING": "Convite pendente",
+    "ADD_BUTTON_TITLE": "Adicionar novo peer",
+    "ADD_BUTTON": "Adicionar usuário",
+    "ADD_BUTTON_PENDING": "Convite pendente...",
+    "START_INVITE_ERROR": "Não foi possível iniciar o convite."
+  },
+  "PUBLIC_KEY_UNAVAILABLE": "Chave pública indisponível",
+  "HANDSHAKE": {
+    "REQUEST_MESSAGE": "O peer {{peerId}} deseja adicionar você como contato.",
+    "ACCEPT": "Aceitar",
+    "REJECT": "Recusar",
+    "CONNECTING": "Estabelecendo conexão com o peer {{peerId}}...",
+    "REJECT_ERROR": "Não foi possível recusar o convite do peer {{peerId}}.",
+    "REQUEST_REJECTED": "O peer {{peerId}} recusou o convite.",
+    "ALREADY_IN_CONTACTS": "O peer {{peerId}} já está na sua lista de contatos.",
+    "ADDED_SUCCESS": "Peer {{peerId}} foi adicionado com sucesso.",
+    "SAVE_ALREADY_EXISTS": "O peer {{peerId}} já está na sua lista de contatos.",
+    "SAVE_ERROR": "Peer {{peerId}} foi autenticado, mas não foi possível salvá-lo localmente.",
+    "ERROR_DEFAULT": "Não foi possível concluir o handshake com o peer {{peerId}}."
+  }
+}

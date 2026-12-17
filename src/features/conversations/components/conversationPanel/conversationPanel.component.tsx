@@ -12,6 +12,7 @@ import { notificationService } from "@/shared/services/notification.service";
 import { useConversationPanel } from "../../hooks/useConversationPanel.hook";
 import { getPeerDisplayName } from "../../utils/conversationDisplay.util";
 import { useMemo, useState, type SubmitEvent } from "react";
+import { useTranslation } from "react-i18next";
 import * as S from "./conversationPanel.component.style";
 
 interface InterfaceConversationPanelProps {
@@ -24,6 +25,7 @@ type VisibleMessage = ReturnType<typeof useDecryptedConversationMessages>[number
 
 export function ConversationPanelComponent({ peer, isHiddenOnMobile, onBack }: InterfaceConversationPanelProps) {
   const [draftMessage, setDraftMessage] = useState("");
+  const { t } = useTranslation("conversations");
 
   const { canSendMessage, connectionLabel, conversationId, localPublicKey } = useConversationPanel({ peer });
   const messagesQuery = useConversationMessagesInfiniteQuery(conversationId);
@@ -62,14 +64,17 @@ export function ConversationPanelComponent({ peer, isHiddenOnMobile, onBack }: I
 
   if (!peer) {
     return (
-      <S.Panel $isHiddenOnMobile={isHiddenOnMobile} aria-label="Nenhuma conversa selecionada">
+      <S.Panel $isHiddenOnMobile={isHiddenOnMobile} aria-label={t("PANEL.ARIA_NO_SELECTION")}>
         <ConversationPanelEmptyStateComponent />
       </S.Panel>
     );
   }
 
   return (
-    <S.Panel $isHiddenOnMobile={isHiddenOnMobile} aria-label={`Conversa com ${getPeerDisplayName(peer)}`}>
+    <S.Panel
+      $isHiddenOnMobile={isHiddenOnMobile}
+      aria-label={t("PANEL.ARIA_CONVERSATION_WITH", { name: getPeerDisplayName(peer) })}
+    >
       <ConversationPanelHeaderComponent peer={peer} connectionLabel={connectionLabel} onBack={onBack} />
 
       <ConversationPanelMessagesComponent

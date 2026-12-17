@@ -1,0 +1,60 @@
+{
+  "PAGE": {
+    "ARIA_LABEL": "Administrar replays",
+    "TITLE": "Replays",
+    "DESCRIPTION": "Administra los replicadores conectados a la aplicación.",
+    "ADD_BUTTON": "Agregar replay",
+    "SECTION_TITLE": "Replicadores",
+    "BADGE_ONE": "{{count}} elemento",
+    "BADGE_OTHER": "{{count}} elementos"
+  },
+  "LIST": {
+    "EMPTY": "No se agregó ningún replay. Usa el botón de arriba para conectar una nueva instancia."
+  },
+  "ITEM": {
+    "CONNECTION_LABEL": "Conexión",
+    "AUTH_LABEL": "Autenticación",
+    "RETRY_TITLE": "Intentar reconectar",
+    "RETRY_BUTTON": "Reconectar",
+    "REMOVE_TITLE": "Eliminar instancia",
+    "REMOVE_BUTTON": "Eliminar",
+    "REMOVE_CONFIRM_MESSAGE": "¿Eliminar el replay \"{{name}}\"? La conexión se cerrará y se eliminará de la lista guardada.",
+    "REMOVE_CONFIRM_ACCEPT": "Eliminar",
+    "REMOVE_CONFIRM_REJECT": "Cancelar",
+    "REMOVE_SUCCESS": "Replay \"{{name}}\" eliminado.",
+    "REMOVE_ERROR": "No se pudo eliminar el replay \"{{name}}\".",
+    "RETRY_SUCCESS": "Intentando reconectar el replay \"{{name}}\"."
+  },
+  "STATUS": {
+    "CONNECTION": {
+      "CONNECTED": "Conectado",
+      "CONNECTING": "Conectando",
+      "RECONNECTING": "Reconectando",
+      "CLOSED": "Desconectado"
+    },
+    "AUTH": {
+      "AUTHENTICATED": "Autenticado",
+      "AUTHENTICATING": "Autenticando",
+      "UNAUTHENTICATED": "No autenticado"
+    }
+  },
+  "ADD_POPUP": {
+    "TITLE": "Agregar replay",
+    "DESCRIPTION": "Conecta una nueva instancia de replay a la aplicación.",
+    "NAME_LABEL": "Nombre",
+    "NAME_PLACEHOLDER": "Mi replay",
+    "URL_LABEL": "URL",
+    "URL_PLACEHOLDER": "wss://replay.openorbit.dev",
+    "SUBMIT": "Agregar",
+    "CANCEL": "Cancelar",
+    "DUPLICATE_URL": "Ya existe un replay con esa URL.",
+    "ADD_SUCCESS": "Replay \"{{name}}\" agregado.",
+    "ADD_ERROR": "No se pudo crear el replay \"{{name}}\"."
+  },
+  "VALIDATION": {
+    "NAME_REQUIRED": "Ingresa un nombre para el replay.",
+    "NAME_MAX": "El nombre debe tener como máximo 64 caracteres.",
+    "URL_REQUIRED": "Ingresa la URL del replay.",
+    "URL_INVALID": "Ingresa una URL WebSocket válida (ws:// o wss://)."
+  }
+}

@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import * as S from "./popup.component.style";
 import { X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface InterfacePopupProps {
   onClose: () => void;
@@ -9,6 +10,8 @@ interface InterfacePopupProps {
 }
 
 export function PopupComponent({ isOpen, onClose, children }: InterfacePopupProps) {
+  const { t } = useTranslation("common");
+
   if (!isOpen) return null;
 
   function handleOverlayClick(event: MouseEvent<HTMLDivElement>) {
@@ -18,7 +21,7 @@ export function PopupComponent({ isOpen, onClose, children }: InterfacePopupProp
   return (
     <S.Overlay onClick={handleOverlayClick}>
       <S.Content role="dialog" aria-modal="true">
-        <S.CloseButton type="button" onClick={onClose} aria-label="Fechar popup">
+        <S.CloseButton type="button" onClick={onClose} aria-label={t("ARIA.CLOSE_POPUP")}>
           <X />
         </S.CloseButton>
         {children}

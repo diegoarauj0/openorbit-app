@@ -5,6 +5,7 @@ import { replayService } from "../../services/replay.service";
 import { notificationService } from "@/shared/services/notification.service";
 import * as S from "./replayItem.component.style";
 import * as lucide from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const authenticateStatusIconMap: Record<AuthenticateStatusType, typeof lucide.ShieldCheck> = {
   authenticated: lucide.ShieldCheck,
@@ -37,26 +38,27 @@ interface InterfaceReplayItemProps {
 }
 
 export function ReplayItemComponent({ replay }: InterfaceReplayItemProps) {
+  const { t } = useTranslation("replays");
   const AuthenticationIcon = authenticateStatusIconMap[replay.auth.authenticateStatus];
   const ConnectionIcon = connectionStatusIconMap[replay.connection.connectionStatus];
 
   function handleRemoveReplay(): void {
-    notificationService.confirmation(`Remover o replay "${replay.name}"? A conexão será encerrada e ele será removido da lista salva.`, {
-      acceptLabel: "Remover",
-      rejectLabel: "Cancelar",
+    notificationService.confirmation(t("ITEM.REMOVE_CONFIRM_MESSAGE", { name: replay.name }), {
+      acceptLabel: t("ITEM.REMOVE_CONFIRM_ACCEPT"),
+      rejectLabel: t("ITEM.REMOVE_CONFIRM_REJECT"),
       onAccept: () => {
         if (!replayService.remove(replay.id)) {
-          notificationService.error(`Não foi possível remover o replay "${replay.name}".`);
+          notificationService.error(t("ITEM.REMOVE_ERROR", { name: replay.name }));
           return;
         }
-        notificationService.success(`Replay "${replay.name}" removido.`);
+        notificationService.success(t("ITEM.REMOVE_SUCCESS", { name: replay.name }));
       },
     });
   }
 
   function handleRetryReplay(): void {
     replayManager.retry(replay.id);
-    notificationService.success(`Tentando reconectar o replay "${replay.name}".`);
+    notificationService.success(t("ITEM.RETRY_SUCCESS", { name: replay.name }));
   }
 
   const isClosed = replay.connection.connectionStatus === "closed";
@@ -69,32 +71,32 @@ export function ReplayItemComponent({ replay }: InterfaceReplayItemProps) {
       </S.ReplayMain>
 
       <S.InfoColumn>
-        <S.InfoLabel>Conexão</S.InfoLabel>
+        <S.InfoLabel>{t("ITEM.CONNECTION_LABEL")}</S.InfoLabel>
         <S.StatusValue $tone={connectionStatusToneMap[replay.connection.connectionStatus]}>
           <ConnectionIcon size={15} />
-          <S.StatusText>{replay.connection.connectionStatus}</S.StatusText>
+          <S.StatusText>{t(`STATUS.CONNECTION.${replay.connection.connectionStatus.toUpperCase()}`)}</S.StatusText>
         </S.StatusValue>
       </S.InfoColumn>
 
       <S.InfoColumn>
-        <S.InfoLabel>Autenticação</S.InfoLabel>
+        <S.InfoLabel>{t("ITEM.AUTH_LABEL")}</S.InfoLabel>
         <S.StatusValue $tone={authenticateStatusToneMap[replay.auth.authenticateStatus]}>
           <AuthenticationIcon size={15} />
-          <S.StatusText>{replay.auth.authenticateStatus}</S.StatusText>
+          <S.StatusText>{t(`STATUS.AUTH.${replay.auth.authenticateStatus.toUpperCase()}`)}</S.StatusText>
         </S.StatusValue>
       </S.InfoColumn>
 
       <S.Actions>
         {isClosed && (
-          <S.ActionButton type="button" title="Tentar reconectar" onClick={handleRetryReplay}>
+          <S.ActionButton type="button" title={t("ITEM.RETRY_TITLE")} onClick={handleRetryReplay}>
             <lucide.RefreshCw size={14} />
-            Reconectar
+            {t("ITEM.RETRY_BUTTON")}
           </S.ActionButton>
         )}
 
-        <S.ActionButton type="button" $variant="danger" title="Remover instância" onClick={handleRemoveReplay}>
+        <S.ActionButton type="button" $variant="danger" title={t("ITEM.REMOVE_TITLE")} onClick={handleRemoveReplay}>
           <lucide.Trash2 size={14} />
-          Remover
+          {t("ITEM.REMOVE_BUTTON")}
         </S.ActionButton>
       </S.Actions>
     </S.ReplayItem>

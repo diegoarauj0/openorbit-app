@@ -1,0 +1,61 @@
+{
+  "PAGE": {
+    "ARIA_DETAILS": "Detalles del par seleccionado",
+    "ARIA_LIST": "Pares conectados",
+    "TITLE": "Pares",
+    "DESCRIPTION": "Selecciona un replay y consulta los pares conectados a él."
+  },
+  "SELECT": {
+    "LABEL": "Replay de búsqueda",
+    "EMPTY_OPTION": "Ningún replay disponible"
+  },
+  "CONTENT": {
+    "NO_REPLAYS": "No se agregó ningún replay. Agrega un replay para consultar los pares.",
+    "LOADING": "Buscando pares del replay...",
+    "FETCH_ERROR": "No se pudieron obtener los pares de este replay.",
+    "RETRY": "Intentar de nuevo",
+    "LOADING_MORE": "Cargando...",
+    "LOAD_MORE": "Cargar más"
+  },
+  "LIST": {
+    "TITLE": "Pares",
+    "BADGE_ONE": "{{count}} elemento",
+    "BADGE_OTHER": "{{count}} elementos",
+    "EMPTY": "Ningún par conectado a este replay en este momento."
+  },
+  "ITEM": {
+    "DISABLED_OWN": "Este par eres tú y no se puede seleccionar.",
+    "DISABLED_STORED": "Este par ya está guardado y no se puede seleccionar.",
+    "CONNECTED_AT": "Conectado en {{date}}"
+  },
+  "DETAILS": {
+    "ARIA_LABEL": "Detalles del par seleccionado",
+    "BACK_ARIA_LABEL": "Volver a la lista de pares",
+    "BACK": "Volver",
+    "TITLE": "Par seleccionado",
+    "BADGE": "Detalles",
+    "PUBLIC_KEY_LABEL": "Clave pública",
+    "PUBLIC_KEY_UNAVAILABLE": "Clave pública no disponible.",
+    "REPLAY_LABEL": "Replay en uso",
+    "INVITE_STATUS_LABEL": "Estado de la invitación",
+    "INVITE_PENDING": "Invitación pendiente",
+    "ADD_BUTTON_TITLE": "Agregar nuevo par",
+    "ADD_BUTTON": "Agregar usuario",
+    "ADD_BUTTON_PENDING": "Invitación pendiente...",
+    "START_INVITE_ERROR": "No se pudo iniciar la invitación."
+  },
+  "PUBLIC_KEY_UNAVAILABLE": "Clave pública no disponible",
+  "HANDSHAKE": {
+    "REQUEST_MESSAGE": "El par {{peerId}} quiere agregarte como contacto.",
+    "ACCEPT": "Aceptar",
+    "REJECT": "Rechazar",
+    "CONNECTING": "Estableciendo conexión con el par {{peerId}}...",
+    "REJECT_ERROR": "No se pudo rechazar la invitación del par {{peerId}}.",
+    "REQUEST_REJECTED": "El par {{peerId}} rechazó la invitación.",
+    "ALREADY_IN_CONTACTS": "El par {{peerId}} ya está en tu lista de contactos.",
+    "ADDED_SUCCESS": "El par {{peerId}} se agregó correctamente.",
+    "SAVE_ALREADY_EXISTS": "El par {{peerId}} ya está en tu lista de contactos.",
+    "SAVE_ERROR": "El par {{peerId}} fue autenticado, pero no se pudo guardar localmente.",
+    "ERROR_DEFAULT": "No se pudo completar el handshake con el par {{peerId}}."
+  }
+}

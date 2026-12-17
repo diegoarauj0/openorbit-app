@@ -1,4 +1,5 @@
 import type { InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
+import { i18n } from "@/app/i18n";
 
 export function getPeerDisplayName(peer: InterfaceStoredPeer): string {
   const name = peer.name?.trim();
@@ -26,7 +27,7 @@ export function formatMessageTime(receivedAt: string): string {
     return "";
   }
 
-  return new Intl.DateTimeFormat("pt-BR", {
+  return new Intl.DateTimeFormat(i18n.language, {
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);

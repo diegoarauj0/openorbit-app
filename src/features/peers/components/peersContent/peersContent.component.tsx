@@ -1,5 +1,6 @@
 import { PeerListComponent } from "../peerList/peerList.component";
 import type { PeerType } from "../../types/peer.type";
+import { useTranslation } from "react-i18next";
 import * as S from "./peersContent.component.style";
 
 interface InterfacePeersContentProps {
@@ -29,20 +30,22 @@ export function PeersContentComponent({
   onRetry,
   onLoadMore,
 }: InterfacePeersContentProps) {
+  const { t } = useTranslation("peers");
+
   if (!hasReplays) {
-    return <S.StatePanel>Nenhum replay adicionado. Adicione um replay para consultar os peers.</S.StatePanel>;
+    return <S.StatePanel>{t("CONTENT.NO_REPLAYS")}</S.StatePanel>;
   }
 
   if (isPending) {
-    return <S.StatePanel>Buscando peers do replay...</S.StatePanel>;
+    return <S.StatePanel>{t("CONTENT.LOADING")}</S.StatePanel>;
   }
 
   if (isError) {
     return (
       <S.StatePanel>
-        Não foi possível buscar os peers deste replay.
+        {t("CONTENT.FETCH_ERROR")}
         <S.RetryButton type="button" onClick={onRetry}>
-          Tentar novamente
+          {t("CONTENT.RETRY")}
         </S.RetryButton>
       </S.StatePanel>
     );
@@ -50,7 +53,7 @@ export function PeersContentComponent({
 
   const loadMoreFooter = hasNextPage ? (
     <S.LoadMoreButton type="button" onClick={onLoadMore} disabled={isFetchingNextPage}>
-      {isFetchingNextPage ? "Carregando..." : "Carregar mais"}
+      {isFetchingNextPage ? t("CONTENT.LOADING_MORE") : t("CONTENT.LOAD_MORE")}
     </S.LoadMoreButton>
   ) : undefined;
 

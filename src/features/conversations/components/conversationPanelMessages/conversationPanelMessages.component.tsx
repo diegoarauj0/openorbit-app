@@ -1,5 +1,6 @@
 import type { InterfaceDecryptedMessage } from "../../hooks/useDecryptedConversationMessages.hook";
 import { formatMessageTime } from "../../utils/conversationDisplay.util";
+import { useTranslation } from "react-i18next";
 import * as S from "./conversationPanelMessages.component.style";
 import { Dot } from "lucide-react";
 
@@ -14,31 +15,32 @@ interface InterfaceConversationPanelMessagesProps {
   isError: boolean;
 }
 
-function getStatusLabel(message: InterfaceDecryptedMessage, isOwn: boolean): string | null {
-  if (!isOwn) return null;
-  if (message.status === "pending") return "Enviando...";
-  if (message.status === "failed") return "Falha no envio";
-  return "Enviada";
-}
-
 export function ConversationPanelMessagesComponent(props: InterfaceConversationPanelMessagesProps) {
   const { messages, localPublicKey, isPending, isError, hasNextPage, isFetchingNextPage, onLoadMore, onRetry } = props;
+  const { t } = useTranslation("conversations");
 
   const hasMessages = messages.length > 0;
 
+  function getStatusLabel(message: InterfaceDecryptedMessage, isOwn: boolean): string | null {
+    if (!isOwn) return null;
+    if (message.status === "pending") return t("MESSAGES.STATUS_SENDING");
+    if (message.status === "failed") return t("MESSAGES.STATUS_FAILED");
+    return t("MESSAGES.STATUS_SENT");
+  }
+
   return (
     <S.MessagesArea>
-      {isPending ? <S.StateMessage>Carregando mensagens...</S.StateMessage> : null}
+      {isPending ? <S.StateMessage>{t("MESSAGES.LOADING")}</S.StateMessage> : null}
 
-      {isError ? <S.StateMessage>Não foi possível carregar as mensagens.</S.StateMessage> : null}
+      {isError ? <S.StateMessage>{t("MESSAGES.LOAD_ERROR")}</S.StateMessage> : null}
 
       {!isPending && !isError && hasNextPage ? (
         <S.LoadMoreButton type="button" onClick={onLoadMore} disabled={isFetchingNextPage}>
-          {isFetchingNextPage ? "Carregando..." : "Carregar mensagens anteriores"}
+          {isFetchingNextPage ? t("MESSAGES.LOADING_MORE") : t("MESSAGES.LOAD_MORE")}
         </S.LoadMoreButton>
       ) : null}
 
-      {!isPending && !isError && !hasMessages ? <S.StateMessage>Nenhuma mensagem ainda.</S.StateMessage> : null}
+      {!isPending && !isError && !hasMessages ? <S.StateMessage>{t("MESSAGES.EMPTY")}</S.StateMessage> : null}
 
       {messages.map((message) => {
         const isOwn = localPublicKey !== null && message.author === localPublicKey;
@@ -59,7 +61,7 @@ export function ConversationPanelMessagesComponent(props: InterfaceConversationP
               </S.MessageTime>
               {isOwn && message.status === "failed" ? (
                 <S.RetryButton type="button" onClick={() => onRetry(message)}>
-                  Tentar novamente
+                  {t("MESSAGES.RETRY")}
                 </S.RetryButton>
               ) : null}
             </S.MessageBubble>

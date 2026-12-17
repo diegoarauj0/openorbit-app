@@ -4,6 +4,7 @@ import { useReplays } from "@/features/replays/hooks/useReplays.hook";
 import { buildConversationId } from "../utils/conversation.util";
 import { toHex } from "@/shared/utils/bytes.util";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 interface UseConversationPanelOptions {
   peer: InterfaceStoredPeer | null;
@@ -12,6 +13,7 @@ interface UseConversationPanelOptions {
 export function useConversationPanel({ peer }: UseConversationPanelOptions) {
   const { peerPairKey } = usePeerPairKeyContext();
   const replays = useReplays();
+  const { t } = useTranslation("conversations");
 
   const localPublicKey = useMemo(() => {
     if (peerPairKey === null) return null;
@@ -30,10 +32,10 @@ export function useConversationPanel({ peer }: UseConversationPanelOptions) {
   );
 
   const connectionLabel = !hasHandshake
-    ? "Sem handshake"
+    ? t("CONNECTION.NO_HANDSHAKE")
     : !hasAuthenticatedReplay
-      ? "Sem replay autenticado"
-      : "Conectado para entrega";
+      ? t("CONNECTION.NO_AUTHENTICATED_REPLAY")
+      : t("CONNECTION.READY");
 
   return {
     canSendMessage,

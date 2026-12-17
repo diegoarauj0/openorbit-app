@@ -1,0 +1,87 @@
+{
+  "MENU": {
+    "ARIA_LABEL": "Menu de configurações",
+    "TITLE": "Configurações",
+    "DESCRIPTION": "Gerencie as preferências do app.",
+    "SEARCH_PLACEHOLDER": "Pesquisar configurações...",
+    "SEARCH_ARIA_LABEL": "Pesquisar configurações",
+    "SECTION_GENERAL": "Geral",
+    "CATEGORIES_ARIA_LABEL": "Especificações de configurações"
+  },
+  "CATEGORY": {
+    "INTERFACE": {
+      "TITLE": "Interface",
+      "DESCRIPTION": "Aparência e tema do app"
+    },
+    "KEYS": {
+      "TITLE": "Keys",
+      "DESCRIPTION": "Configurações de par de chaves"
+    },
+    "ACCOUNT": {
+      "TITLE": "Conta",
+      "DESCRIPTION": "Apagar dados locais e sair"
+    }
+  },
+  "LAYOUT": {
+    "DETAIL_PANE_ARIA_LABEL": "Especificação da configuração",
+    "BACK_TO_SETTINGS_ARIA_LABEL": "Voltar para configurações"
+  },
+  "INTERFACE": {
+    "HEADER_TITLE": "Interface",
+    "HEADER_DESCRIPTION": "Personalize a aparência do app",
+    "APPEARANCE_SECTION_TITLE": "Aparência",
+    "THEME_ROW_TITLE": "Tema",
+    "THEME_ROW_DESCRIPTION": "Alterne entre o modo claro e escuro da interface.",
+    "THEME_MODE_DARK": "Escuro",
+    "THEME_MODE_LIGHT": "Claro",
+    "TOGGLE_THEME_BUTTON": "Alternar tema",
+    "LANGUAGE_SECTION_TITLE": "Idioma",
+    "LANGUAGE_ROW_TITLE": "Idioma do aplicativo",
+    "LANGUAGE_ROW_DESCRIPTION": "Escolha o idioma usado na interface.",
+    "LANGUAGE_PT_BR": "Português (Brasil)",
+    "LANGUAGE_EN_US": "English (US)",
+    "LANGUAGE_ES_ES": "Español"
+  },
+  "ACCOUNT": {
+    "HEADER_TITLE": "Conta",
+    "HEADER_DESCRIPTION": "Gerencie os dados da sua conta local",
+    "LOCAL_DATA_SECTION_TITLE": "Dados locais",
+    "LOCAL_DATA_SECTION_BADGE": "Sensível",
+    "DELETE_ACCOUNT_ROW_TITLE": "Deletar conta e sair",
+    "DELETE_ACCOUNT_ROW_DESCRIPTION": "Apaga todas as informações locais deste dispositivo (chaves, contatos, mensagens e replays) e volta para a tela inicial.",
+    "DELETE_ACCOUNT_BUTTON": "Deletar conta e sair",
+    "DELETE_CONFIRMATION_MESSAGE": "Deletar conta e sair? Isso apagará chaves, contatos, conversas e replays salvos neste dispositivo. Esta ação não pode ser desfeita.",
+    "DELETE_CONFIRMATION_ACCEPT": "Deletar conta e sair",
+    "DELETE_CONFIRMATION_REJECT": "Cancelar",
+    "DELETE_LOADING": "Apagando dados locais...",
+    "DELETE_SUCCESS": "Dados locais apagados. Redirecionando...",
+    "DELETE_ERROR": "Não foi possível apagar os dados locais."
+  },
+  "KEYS": {
+    "HEADER_TITLE": "Chaves",
+    "HEADER_DESCRIPTION": "Configurações das Chaves",
+    "INFO_SECTION_TITLE": "Informações das chaves",
+    "INFO_SECTION_BADGE": "Somente local",
+    "PUBLIC_KEY_ROW_TITLE": "Chave pública",
+    "PUBLIC_KEY_ROW_DESCRIPTION": "Usada por outros dispositivos para identificar este par de chaves.",
+    "PRIVATE_KEY_ROW_TITLE": "Chave privada",
+    "PRIVATE_KEY_ROW_DESCRIPTION": "Armazenada localmente neste dispositivo (sem proteção em repouso, por decisão atual do MVP). Nunca é exibida por completo.",
+    "MANAGE_SECTION_TITLE": "Gerenciar suas chaves de peer",
+    "EXPORT_ROW_TITLE": "Exportar par de chaves",
+    "EXPORT_ROW_DESCRIPTION": "Exporte as chaves deste dispositivo.",
+    "EXPORT_BUTTON": "Exportar chaves",
+    "COPY_BUTTON": "Copiar Chaves",
+    "COPY_CONFIRMATION_MESSAGE": "Copiar o par de chaves? O conteúdo inclui a chave privada. Não compartilhe e evite colar em locais inseguros.",
+    "COPY_CONFIRMATION_ACCEPT": "Copiar",
+    "COPY_CONFIRMATION_REJECT": "Cancelar",
+    "COPY_LOADING": "Copiando par de chaves...",
+    "COPY_SUCCESS": "Par de chaves copiado. Proteja esse conteúdo.",
+    "COPY_ERROR": "Não foi possível copiar o par de chaves.",
+    "EXPORT_CONFIRMATION_MESSAGE": "Exportar o par de chaves? O arquivo incluirá a chave privada em texto. Guarde-o em local seguro.",
+    "EXPORT_CONFIRMATION_ACCEPT": "Exportar",
+    "EXPORT_CONFIRMATION_REJECT": "Cancelar",
+    "EXPORT_LOADING": "Gerando arquivo ...",
+    "EXPORT_SUCCESS": "Par de chaves exportado. Guarde o arquivo com segurança.",
+    "EXPORT_ERROR": "Não foi possível exportar o par de chaves."
+  }
+}

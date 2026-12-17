@@ -1,0 +1,87 @@
+{
+  "MENU": {
+    "ARIA_LABEL": "Settings menu",
+    "TITLE": "Settings",
+    "DESCRIPTION": "Manage app preferences.",
+    "SEARCH_PLACEHOLDER": "Search settings...",
+    "SEARCH_ARIA_LABEL": "Search settings",
+    "SECTION_GENERAL": "General",
+    "CATEGORIES_ARIA_LABEL": "Settings categories"
+  },
+  "CATEGORY": {
+    "INTERFACE": {
+      "TITLE": "Interface",
+      "DESCRIPTION": "App appearance and theme"
+    },
+    "KEYS": {
+      "TITLE": "Keys",
+      "DESCRIPTION": "Key pair settings"
+    },
+    "ACCOUNT": {
+      "TITLE": "Account",
+      "DESCRIPTION": "Delete local data and sign out"
+    }
+  },
+  "LAYOUT": {
+    "DETAIL_PANE_ARIA_LABEL": "Setting details",
+    "BACK_TO_SETTINGS_ARIA_LABEL": "Back to settings"
+  },
+  "INTERFACE": {
+    "HEADER_TITLE": "Interface",
+    "HEADER_DESCRIPTION": "Customize the app appearance",
+    "APPEARANCE_SECTION_TITLE": "Appearance",
+    "THEME_ROW_TITLE": "Theme",
+    "THEME_ROW_DESCRIPTION": "Switch between light and dark interface mode.",
+    "THEME_MODE_DARK": "Dark",
+    "THEME_MODE_LIGHT": "Light",
+    "TOGGLE_THEME_BUTTON": "Toggle theme",
+    "LANGUAGE_SECTION_TITLE": "Language",
+    "LANGUAGE_ROW_TITLE": "App language",
+    "LANGUAGE_ROW_DESCRIPTION": "Choose the language used in the interface.",
+    "LANGUAGE_PT_BR": "Português (Brasil)",
+    "LANGUAGE_EN_US": "English (US)",
+    "LANGUAGE_ES_ES": "Español"
+  },
+  "ACCOUNT": {
+    "HEADER_TITLE": "Account",
+    "HEADER_DESCRIPTION": "Manage your local account data",
+    "LOCAL_DATA_SECTION_TITLE": "Local data",
+    "LOCAL_DATA_SECTION_BADGE": "Sensitive",
+    "DELETE_ACCOUNT_ROW_TITLE": "Delete account and sign out",
+    "DELETE_ACCOUNT_ROW_DESCRIPTION": "Erases all local information on this device (keys, contacts, messages, and replays) and returns to the start screen.",
+    "DELETE_ACCOUNT_BUTTON": "Delete account and sign out",
+    "DELETE_CONFIRMATION_MESSAGE": "Delete account and sign out? This will erase keys, contacts, conversations, and replays saved on this device. This action cannot be undone.",
+    "DELETE_CONFIRMATION_ACCEPT": "Delete account and sign out",
+    "DELETE_CONFIRMATION_REJECT": "Cancel",
+    "DELETE_LOADING": "Erasing local data...",
+    "DELETE_SUCCESS": "Local data erased. Redirecting...",
+    "DELETE_ERROR": "Could not erase local data."
+  },
+  "KEYS": {
+    "HEADER_TITLE": "Keys",
+    "HEADER_DESCRIPTION": "Key settings",
+    "INFO_SECTION_TITLE": "Key information",
+    "INFO_SECTION_BADGE": "Local only",
+    "PUBLIC_KEY_ROW_TITLE": "Public key",
+    "PUBLIC_KEY_ROW_DESCRIPTION": "Used by other devices to identify this key pair.",
+    "PRIVATE_KEY_ROW_TITLE": "Private key",
+    "PRIVATE_KEY_ROW_DESCRIPTION": "Stored locally on this device (no at-rest protection, by current MVP decision). It is never shown in full.",
+    "MANAGE_SECTION_TITLE": "Manage your peer keys",
+    "EXPORT_ROW_TITLE": "Export key pair",
+    "EXPORT_ROW_DESCRIPTION": "Export this device's keys.",
+    "EXPORT_BUTTON": "Export keys",
+    "COPY_BUTTON": "Copy keys",
+    "COPY_CONFIRMATION_MESSAGE": "Copy the key pair? The content includes the private key. Do not share it and avoid pasting it in unsafe places.",
+    "COPY_CONFIRMATION_ACCEPT": "Copy",
+    "COPY_CONFIRMATION_REJECT": "Cancel",
+    "COPY_LOADING": "Copying key pair...",
+    "COPY_SUCCESS": "Key pair copied. Protect this content.",
+    "COPY_ERROR": "Could not copy the key pair.",
+    "EXPORT_CONFIRMATION_MESSAGE": "Export the key pair? The file will include the private key in plain text. Store it in a safe place.",
+    "EXPORT_CONFIRMATION_ACCEPT": "Export",
+    "EXPORT_CONFIRMATION_REJECT": "Cancel",
+    "EXPORT_LOADING": "Generating file...",
+    "EXPORT_SUCCESS": "Key pair exported. Store the file securely.",
+    "EXPORT_ERROR": "Could not export the key pair."
+  }
+}
