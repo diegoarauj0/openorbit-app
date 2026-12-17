@@ -13,7 +13,7 @@ export const Panel = styled.section<InterfacePanelProps>`
 
   background: ${({ theme }) => theme.colors.background.canvas};
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     display: ${({ $isHiddenOnMobile }) => ($isHiddenOnMobile ? "none" : "flex")};
   }
 `;

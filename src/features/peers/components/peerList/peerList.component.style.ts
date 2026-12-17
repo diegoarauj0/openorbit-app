@@ -19,7 +19,7 @@ export const PeerList = styled.section`
   min-height: 0;
   overflow: hidden;
 
-  border: 2px solid ${({ theme }) => theme.colors.border.default};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.subtle};
@@ -30,33 +30,33 @@ export const PeerListHeader = styled.header`
   align-items: center;
   justify-content: space-between;
   flex-shrink: 0;
-  gap: 12px;
+  gap: ${({ theme }) => theme.sizing["3x"]};
 
-  padding: 14px 18px;
+  padding: ${({ theme }) => theme.sizing["4x"]} ${({ theme }) => theme.sizing["5x"]};
 
-  border-bottom: 2px solid ${({ theme }) => theme.colors.border.muted};
+  border-bottom: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
 `;
 
 export const Title = styled.h2`
   color: ${({ theme }) => theme.colors.accent.hover};
 
-  font-size: 12px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["6x"]};
   text-transform: uppercase;
 `;
 
 export const Badge = styled.span`
-  padding: 3px 8px;
+  padding: ${({ theme }) => theme.sizing["1x"]} ${({ theme }) => theme.sizing["2x"]};
 
-  border: 2px solid ${({ theme }) => theme.colors.border.muted};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.surface};
   color: ${({ theme }) => theme.colors.text.secondary};
 
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["3x"]};
   text-transform: uppercase;
 `;
 
@@ -67,11 +67,11 @@ export const EmptyList = styled.p`
   justify-content: center;
 
   margin: 0;
-  padding: 32px 18px;
+  padding: ${({ theme }) => theme.sizing["8x"]} ${({ theme }) => theme.sizing["5x"]};
 
   color: ${({ theme }) => theme.colors.text.muted};
 
-  font-size: 12px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   line-height: 1.6;
   text-align: center;
 `;

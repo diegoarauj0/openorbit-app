@@ -3,42 +3,42 @@ import { styled } from "styled-components";
 export const SettingsBody = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: ${({ theme }) => theme.sizing["5x"]};
 
   width: 100%;
-  padding: 24px;
+  padding: ${({ theme }) => theme.sizing["6x"]};
 
   overflow-y: auto;
 
-  @media screen and (max-width: 1060px) {
-    padding: 24px 6px;
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
+    padding: ${({ theme }) => theme.sizing["6x"]} ${({ theme }) => theme.sizing["2x"]};
   }
 `;
 
 export const SettingsKeyValue = styled.code`
   width: 100%;
-  padding: 10px 12px;
+  padding: ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.sizing["3x"]};
 
   overflow-wrap: anywhere;
   word-break: break-all;
 
-  border: 2px solid ${({ theme }) => theme.colors.border.muted};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.inset};
   color: ${({ theme }) => theme.colors.text.secondary};
 
   font-family: ${({ theme }) => theme.typography.fontFamilyMono};
-  font-size: 11px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   line-height: 1.6;
-  letter-spacing: 0.04em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["2x"]};
 `;
 
 export const SettingsSection = styled.section`
   display: flex;
   flex-direction: column;
 
-  border: 2px solid ${({ theme }) => theme.colors.border.default};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.subtle};
@@ -51,17 +51,17 @@ interface InterfaceSettingsStatusTagProps {
 export const SettingsStatusTag = styled.span<InterfaceSettingsStatusTagProps>`
   flex-shrink: 0;
 
-  padding: 3px 8px;
+  padding: ${({ theme }) => theme.sizing["1x"]} ${({ theme }) => theme.sizing["2x"]};
 
-  border: 2px solid
+  border: ${({ theme }) => theme.borderWidth.default} solid
     ${({ theme, $isOnline }) => ($isOnline ? theme.colors.semantic.success : theme.colors.border.default)};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.surface};
   color: ${({ theme, $isOnline }) => ($isOnline ? theme.colors.semantic.success : theme.colors.text.muted)};
 
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["4x"]};
   text-transform: uppercase;
 `;
 
@@ -75,11 +75,11 @@ export const SettingsStaticSwitchTrack = styled.span<InterfaceSettingsStaticSwit
   justify-content: ${({ $isEnabled }) => ($isEnabled ? "flex-end" : "flex-start")};
   flex-shrink: 0;
 
-  width: 38px;
-  height: 22px;
-  padding: 3px;
+  width: ${({ theme }) => theme.sizing["10x"]};
+  height: ${({ theme }) => theme.sizing["6x"]};
+  padding: ${({ theme }) => theme.sizing["1x"]};
 
-  border: 2px solid
+  border: ${({ theme }) => theme.borderWidth.default} solid
     ${({ theme, $isEnabled }) => ($isEnabled ? theme.colors.accent.default : theme.colors.border.default)};
   border-radius: ${({ theme }) => theme.radii.small};
 
@@ -87,8 +87,8 @@ export const SettingsStaticSwitchTrack = styled.span<InterfaceSettingsStaticSwit
 `;
 
 export const SettingsStaticSwitchThumb = styled.span`
-  width: 12px;
-  height: 12px;
+  width: ${({ theme }) => theme.sizing["3x"]};
+  height: ${({ theme }) => theme.sizing["3x"]};
 
   background: ${({ theme }) => theme.colors.text.primary};
 `;
@@ -96,21 +96,21 @@ export const SettingsStaticSwitchThumb = styled.span`
 export const SettingsValuePill = styled.span`
   flex-shrink: 0;
 
-  padding: 5px 10px;
+  padding: ${({ theme }) => theme.sizing["1x"]} ${({ theme }) => theme.sizing["3x"]};
 
-  border: 2px solid ${({ theme }) => theme.colors.border.default};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.surface};
   color: ${({ theme }) => theme.colors.text.primary};
 
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["3x"]};
 `;
 
 export const SettingsRowActions = styled.div`
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: ${({ theme }) => theme.sizing["2x"]};
   flex-shrink: 0;
 `;

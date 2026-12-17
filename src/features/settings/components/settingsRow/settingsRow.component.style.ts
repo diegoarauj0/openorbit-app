@@ -9,19 +9,19 @@ export const SettingsRow = styled.div<InterfaceSettingsRowProps>`
   flex-direction: ${({ $stacked }) => ($stacked ? "column" : "row")};
   align-items: ${({ $stacked }) => ($stacked ? "stretch" : "center")};
   justify-content: space-between;
-  gap: ${({ $stacked }) => ($stacked ? "10px" : "16px")};
+  gap: ${({ $stacked, theme }) => ($stacked ? theme.sizing["3x"] : theme.sizing["4x"])};
 
-  padding: 14px 18px;
+  padding: ${({ theme }) => theme.sizing["4x"]} ${({ theme }) => theme.sizing["5x"]};
 
   & + & {
-    border-top: 2px solid ${({ theme }) => theme.colors.border.muted};
+    border-top: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
   }
 `;
 
 export const SettingsRowMain = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: ${({ theme }) => theme.sizing["3x"]};
   flex: 1;
 
   min-width: 0;
@@ -30,7 +30,7 @@ export const SettingsRowMain = styled.div`
 export const SettingsRowText = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: ${({ theme }) => theme.sizing["1x"]};
 
   min-width: 0;
 `;
@@ -38,13 +38,13 @@ export const SettingsRowText = styled.div`
 export const SettingsRowTitle = styled.span`
   color: ${({ theme }) => theme.colors.text.primary};
 
-  font-size: 13px;
-  letter-spacing: 0.04em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["2x"]};
 `;
 
 export const SettingsRowDescription = styled.span`
   color: ${({ theme }) => theme.colors.text.secondary};
 
-  font-size: 11px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   line-height: 1.45;
 `;

@@ -4,7 +4,7 @@ export const Content = styled.div`
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 14px;
+  gap: ${({ theme }) => theme.sizing["4x"]};
 
   min-width: 0;
 `;
@@ -12,22 +12,22 @@ export const Content = styled.div`
 export const Message = styled.p`
   color: ${({ theme }) => theme.colors.text.primary};
 
-  font-size: 12px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   line-height: 1.55;
-  letter-spacing: 0.03em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["2x"]};
 `;
 
 export const Actions = styled.div`
   display: flex;
-  gap: 8px;
+  gap: ${({ theme }) => theme.sizing["2x"]};
 `;
 
 export const ActionButton = styled.button<{ $variant: "accept" | "reject" }>`
   flex: 1;
 
-  padding: 10px 12px;
+  padding: ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.sizing["3x"]};
 
-  border: 2px solid
+  border: ${({ theme }) => theme.borderWidth.default} solid
     ${({ $variant, theme }) => ($variant === "accept" ? theme.colors.primary.border : theme.colors.border.default)};
   border-radius: ${({ theme }) => theme.radii.small};
 
@@ -36,9 +36,9 @@ export const ActionButton = styled.button<{ $variant: "accept" | "reject" }>`
   color: ${({ $variant, theme }) => ($variant === "accept" ? theme.colors.primary.text : theme.colors.text.secondary)};
 
   font-family: inherit;
-  font-size: 11px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["4x"]};
   text-transform: uppercase;
 
   cursor: pointer;
@@ -62,7 +62,7 @@ export const ActionButton = styled.button<{ $variant: "accept" | "reject" }>`
   }
 
   &:focus-visible {
-    outline: 2px dashed ${({ theme }) => theme.colors.border.focus};
-    outline-offset: 2px;
+    outline: ${({ theme }) => theme.borderWidth.default} dashed ${({ theme }) => theme.colors.border.focus};
+    outline-offset: ${({ theme }) => theme.borderWidth.default};
   }
 `;

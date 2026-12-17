@@ -7,10 +7,10 @@ export const RowAvatar = styled.div`
   justify-content: center;
   flex-shrink: 0;
 
-  width: 40px;
-  height: 40px;
+  width: ${({ theme }) => theme.sizing["10x"]};
+  height: ${({ theme }) => theme.sizing["10x"]};
 
-  border: 2px solid ${({ theme }) => theme.colors.border.default};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.surface};
@@ -22,24 +22,24 @@ export const DetailTopBar = styled.header`
   align-items: center;
   justify-content: flex-start;
   flex-shrink: 0;
-  gap: 16px;
+  gap: ${({ theme }) => theme.sizing["4x"]};
 
-  height: 60px;
-  padding: 0 24px;
+  height: ${({ theme }) => theme.sizing["15x"]};
+  padding: 0 ${({ theme }) => theme.sizing["6x"]};
 
-  border-bottom: 2px solid ${({ theme }) => theme.colors.border.muted};
+  border-bottom: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
 
   background-color: ${({ theme }) => theme.colors.background.subtle};
 
-  @media screen and (max-width: 1060px) {
-    padding: 0 6px;
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
+    padding: 0 ${({ theme }) => theme.sizing["2x"]};
   }
 `;
 
 export const BackToSettingsLink = styled(NavLink)`
   display: none;
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -55,8 +55,8 @@ export const BackToSettingsLink = styled(NavLink)`
     }
 
     &:focus-visible {
-      outline: 2px dashed ${({ theme }) => theme.colors.border.focus};
-      outline-offset: 2px;
+      outline: ${({ theme }) => theme.borderWidth.default} dashed ${({ theme }) => theme.colors.border.focus};
+      outline-offset: ${({ theme }) => theme.borderWidth.default};
     }
   }
 `;

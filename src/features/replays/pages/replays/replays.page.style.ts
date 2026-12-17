@@ -3,18 +3,18 @@ import { styled } from "styled-components";
 export const Page = styled.main`
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: ${({ theme }) => theme.sizing["5x"]};
 
   width: 100%;
   max-height: 100vh;
-  padding: 24px;
+  padding: ${({ theme }) => theme.sizing["6x"]};
 
   overflow-y: auto;
 
   background: ${({ theme }) => theme.colors.background.canvas};
 
-  @media screen and (max-width: 1060px) {
-    padding: 24px 16px;
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
+    padding: ${({ theme }) => theme.sizing["6x"]} ${({ theme }) => theme.sizing["4x"]};
   }
 `;
 
@@ -22,9 +22,9 @@ export const Header = styled.header`
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: ${({ theme }) => theme.sizing["4x"]};
 
-  @media screen and (max-width: 760px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     flex-direction: column;
     align-items: stretch;
   }
@@ -33,15 +33,15 @@ export const Header = styled.header`
 export const HeaderText = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: ${({ theme }) => theme.sizing["2x"]};
 `;
 
 export const Title = styled.h1`
   color: ${({ theme }) => theme.colors.text.primary};
 
-  font-size: 20px;
+  font-size: ${({ theme }) => theme.typography.fontSize.large};
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["6x"]};
   text-transform: uppercase;
 `;
 
@@ -50,16 +50,16 @@ export const Description = styled.p`
 
   color: ${({ theme }) => theme.colors.text.secondary};
 
-  font-size: 12px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   line-height: 1.5;
-  letter-spacing: 0.04em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["2x"]};
 `;
 
 export const Section = styled.section`
   display: flex;
   flex-direction: column;
 
-  border: 2px solid ${({ theme }) => theme.colors.border.default};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.subtle};
@@ -69,33 +69,33 @@ export const SectionHeader = styled.header`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: ${({ theme }) => theme.sizing["3x"]};
 
-  padding: 14px 18px;
+  padding: ${({ theme }) => theme.sizing["4x"]} ${({ theme }) => theme.sizing["5x"]};
 
-  border-bottom: 2px solid ${({ theme }) => theme.colors.border.muted};
+  border-bottom: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
 `;
 
 export const SectionTitle = styled.h2`
   color: ${({ theme }) => theme.colors.accent.hover};
 
-  font-size: 12px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["6x"]};
   text-transform: uppercase;
 `;
 
 export const SectionBadge = styled.span`
-  padding: 3px 8px;
+  padding: ${({ theme }) => theme.sizing["1x"]} ${({ theme }) => theme.sizing["2x"]};
 
-  border: 2px solid ${({ theme }) => theme.colors.border.muted};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.surface};
   color: ${({ theme }) => theme.colors.text.secondary};
 
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["3x"]};
   text-transform: uppercase;
 `;
 
@@ -103,20 +103,20 @@ export const AddButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: ${({ theme }) => theme.sizing["3x"]};
 
-  padding: 14px 20px;
+  padding: ${({ theme }) => theme.sizing["4x"]} ${({ theme }) => theme.sizing["5x"]};
 
-  border: 2px solid ${({ theme }) => theme.colors.accent.default};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.accent.default};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.accent.muted};
   color: ${({ theme }) => theme.colors.text.primary};
 
   font-family: inherit;
-  font-size: 12px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   font-weight: 400;
-  letter-spacing: 0.1em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["5x"]};
   text-transform: uppercase;
 
   cursor: pointer;
@@ -128,7 +128,7 @@ export const AddButton = styled.button`
 
   &:hover {
     background: ${({ theme }) => theme.colors.accent.active};
-    box-shadow: 0 0 16px ${({ theme }) => theme.colors.accent.glowSoft};
+    box-shadow: 0 0 ${({ theme }) => theme.sizing["4x"]} ${({ theme }) => theme.colors.accent.glowSoft};
   }
 
   &:active {
@@ -136,7 +136,7 @@ export const AddButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px dashed ${({ theme }) => theme.colors.border.focus};
-    outline-offset: 2px;
+    outline: ${({ theme }) => theme.borderWidth.default} dashed ${({ theme }) => theme.colors.border.focus};
+    outline-offset: ${({ theme }) => theme.borderWidth.default};
   }
 `;

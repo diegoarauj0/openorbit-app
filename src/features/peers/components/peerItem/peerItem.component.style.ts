@@ -7,13 +7,13 @@ interface InterfaceItemButtonProps {
 export const ItemButton = styled.button<InterfaceItemButtonProps>`
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: ${({ theme }) => theme.sizing["3x"]};
 
   width: 100%;
-  padding: 14px 18px;
+  padding: ${({ theme }) => theme.sizing["4x"]} ${({ theme }) => theme.sizing["5x"]};
 
   border: 0;
-  border-bottom: 2px solid ${({ theme }) => theme.colors.border.muted};
+  border-bottom: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
 
   background: ${({ theme, $isSelected }) => ($isSelected ? theme.colors.accent.muted : "transparent")};
   color: inherit;
@@ -43,8 +43,8 @@ export const ItemButton = styled.button<InterfaceItemButtonProps>`
   }
 
   &:focus-visible {
-    outline: 2px dashed ${({ theme }) => theme.colors.border.focus};
-    outline-offset: -2px;
+    outline: ${({ theme }) => theme.borderWidth.default} dashed ${({ theme }) => theme.colors.border.focus};
+    outline-offset: calc(-1 * ${({ theme }) => theme.borderWidth.default});
   }
 `;
 
@@ -54,10 +54,10 @@ export const Avatar = styled.div`
   justify-content: center;
   flex-shrink: 0;
 
-  width: 36px;
-  height: 36px;
+  width: ${({ theme }) => theme.sizing["9x"]};
+  height: ${({ theme }) => theme.sizing["9x"]};
 
-  border: 2px solid ${({ theme }) => theme.colors.border.default};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.surface};
@@ -68,7 +68,7 @@ export const ItemMain = styled.div`
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: ${({ theme }) => theme.sizing["1x"]};
 
   min-width: 0;
 `;
@@ -78,8 +78,8 @@ export const PublicKey = styled.span`
 
   color: ${({ theme }) => theme.colors.text.primary};
 
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["2x"]};
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
@@ -87,8 +87,8 @@ export const PublicKey = styled.span`
 export const ItemMeta = styled.span`
   color: ${({ theme }) => theme.colors.text.muted};
 
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["3x"]};
   text-transform: uppercase;
 `;
 

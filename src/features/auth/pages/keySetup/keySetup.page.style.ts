@@ -7,7 +7,7 @@ export const Page = styled.main`
   justify-content: center;
 
   min-height: 100vh;
-  padding: 24px;
+  padding: ${({ theme }) => theme.sizing["6x"]};
 
   background: ${({ theme }) => theme.colors.background.canvas};
   color: ${({ theme }) => theme.colors.text.primary};
@@ -16,21 +16,21 @@ export const Page = styled.main`
 `;
 
 export const Logo = styled.img`
-  width: 96px;
-  height: 96px;
-  margin-bottom: 20px;
+  width: ${({ theme }) => theme.sizing["24x"]};
+  height: ${({ theme }) => theme.sizing["24x"]};
+  margin-bottom: ${({ theme }) => theme.sizing["5x"]};
 
   object-fit: contain;
   image-rendering: pixelated;
 
   filter: ${({ theme }) =>
     theme.mode === "dark"
-      ? `invert(1) drop-shadow(0 0 16px ${theme.colors.accent.glow})`
-      : `drop-shadow(0 0 16px ${theme.colors.accent.glow})`};
+      ? `invert(1) drop-shadow(0 0 ${theme.sizing["4x"]} ${theme.colors.accent.glow})`
+      : `drop-shadow(0 0 ${theme.sizing["4x"]} ${theme.colors.accent.glow})`};
 `;
 
 export const Title = styled.h1`
-  margin-bottom: 40px;
+  margin-bottom: ${({ theme }) => theme.sizing["10x"]};
 
   background: linear-gradient(
     90deg,
@@ -43,35 +43,35 @@ export const Title = styled.h1`
   background-clip: text;
   color: transparent;
 
-  font-size: 28px;
+  font-size: ${({ theme }) => theme.typography.fontSize.title};
   font-weight: 400;
-  letter-spacing: 0.16em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["8x"]};
   text-transform: uppercase;
 
-  filter: drop-shadow(0 0 18px ${({ theme }) => theme.colors.accent.glow});
+  filter: drop-shadow(0 0 ${({ theme }) => theme.sizing["5x"]} ${({ theme }) => theme.colors.accent.glow});
 `;
 
 export const Actions = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: ${({ theme }) => theme.sizing["4x"]};
 
   width: 100%;
-  max-width: 320px;
+  max-width: ${({ theme }) => theme.sizing["80x"]};
 `;
 
 export const Form = styled.form`
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: ${({ theme }) => theme.sizing["4x"]};
 `;
 
 export const FormTitle = styled.h2`
   color: ${({ theme }) => theme.colors.text.secondary};
 
-  font-size: 16px;
+  font-size: ${({ theme }) => theme.typography.fontSize.base};
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["6x"]};
   text-transform: uppercase;
-  text-shadow: 0 0 12px ${({ theme }) => theme.colors.accent.glowSoft};
+  text-shadow: 0 0 ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.colors.accent.glowSoft};
 `;

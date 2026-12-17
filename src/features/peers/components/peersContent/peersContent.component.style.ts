@@ -6,34 +6,34 @@ export const StatePanel = styled.section`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: ${({ theme }) => theme.sizing["3x"]};
 
   min-height: 0;
-  padding: 36px 20px;
+  padding: ${({ theme }) => theme.sizing["9x"]} ${({ theme }) => theme.sizing["5x"]};
 
-  border: 2px solid ${({ theme }) => theme.colors.border.default};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.subtle};
   color: ${({ theme }) => theme.colors.text.muted};
 
-  font-size: 12px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   line-height: 1.6;
   text-align: center;
 `;
 
 export const RetryButton = styled.button`
-  padding: 8px 14px;
+  padding: ${({ theme }) => theme.sizing["2x"]} ${({ theme }) => theme.sizing["4x"]};
 
-  border: 2px solid ${({ theme }) => theme.colors.border.default};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.surface};
   color: ${({ theme }) => theme.colors.text.secondary};
 
   font-family: inherit;
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["4x"]};
   text-transform: uppercase;
 
   cursor: pointer;
@@ -51,25 +51,25 @@ export const RetryButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px dashed ${({ theme }) => theme.colors.border.focus};
-    outline-offset: 2px;
+    outline: ${({ theme }) => theme.borderWidth.default} dashed ${({ theme }) => theme.colors.border.focus};
+    outline-offset: calc(-1 * ${({ theme }) => theme.borderWidth.default});
   }
 `;
 
 export const LoadMoreButton = styled.button`
   flex-shrink: 0;
   width: 100%;
-  padding: 12px 18px;
+  padding: ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.sizing["5x"]};
 
   border: 0;
-  border-top: 2px solid ${({ theme }) => theme.colors.border.muted};
+  border-top: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
 
   background: ${({ theme }) => theme.colors.background.surface};
   color: ${({ theme }) => theme.colors.text.secondary};
 
   font-family: inherit;
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["4x"]};
   text-transform: uppercase;
 
   cursor: pointer;
@@ -90,7 +90,7 @@ export const LoadMoreButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px dashed ${({ theme }) => theme.colors.border.focus};
-    outline-offset: -2px;
+    outline: ${({ theme }) => theme.borderWidth.default} dashed ${({ theme }) => theme.colors.border.focus};
+    outline-offset: calc(-1 * ${({ theme }) => theme.borderWidth.default});
   }
 `;

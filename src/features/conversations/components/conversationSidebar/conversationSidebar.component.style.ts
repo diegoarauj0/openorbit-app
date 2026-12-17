@@ -15,7 +15,7 @@ export const Sidebar = styled.aside<InterfaceSidebarProps>`
 
   background: ${({ theme }) => theme.colors.background.canvas};
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     display: ${({ $isHiddenOnMobile }) => ($isHiddenOnMobile ? "none" : "flex")};
   }
 `;
@@ -25,10 +25,10 @@ export const Header = styled.header`
   align-items: center;
   flex-shrink: 0;
 
-  height: 60px;
-  padding: 0 20px;
+  height: ${({ theme }) => theme.sizing["15x"]};
+  padding: 0 ${({ theme }) => theme.sizing["5x"]};
 
-  border-bottom: 2px solid ${({ theme }) => theme.colors.border.muted};
+  border-bottom: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
 
   background: ${({ theme }) => theme.colors.background.subtle};
 `;
@@ -38,32 +38,32 @@ export const Title = styled.h1`
 
   color: ${({ theme }) => theme.colors.text.primary};
 
-  font-size: 20px;
+  font-size: ${({ theme }) => theme.typography.fontSize.large};
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["6x"]};
   text-transform: uppercase;
 `;
 
 export const SearchArea = styled.div`
-  margin-top: 24px;
-  padding: 0 20px 14px;
+  margin-top: ${({ theme }) => theme.sizing["6x"]};
+  padding: 0 ${({ theme }) => theme.sizing["5x"]} ${({ theme }) => theme.sizing["4x"]};
 `;
 
 export const SearchBox = styled.label`
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: ${({ theme }) => theme.sizing["2x"]};
 
-  padding: 0 11px;
+  padding: 0 ${({ theme }) => theme.sizing["3x"]};
 
-  border: 1px solid ${({ theme }) => theme.colors.border.default};
+  border: ${({ theme }) => theme.borderWidth.hairline} solid ${({ theme }) => theme.colors.border.default};
   border-radius: 0;
 
   background: ${({ theme }) => theme.colors.background.inset};
 
   &:focus-within {
     border-color: ${({ theme }) => theme.colors.border.focus};
-    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.accent.glowSoft};
+    box-shadow: 0 0 0 ${({ theme }) => theme.sizing["1x"]} ${({ theme }) => theme.colors.accent.glowSoft};
   }
 `;
 
@@ -71,29 +71,29 @@ export const SearchIcon = styled.span`
   color: ${({ theme }) => theme.colors.text.muted};
 
   font-family: sans-serif;
-  font-size: 21px;
+  font-size: ${({ theme }) => theme.typography.fontSize.large};
   line-height: 1;
 `;
 
 export const SearchShortcut = styled.span`
   color: ${({ theme }) => theme.colors.text.disabled};
 
-  font-size: 10px;
-  letter-spacing: 0.04em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["2x"]};
 `;
 
 export const SearchInput = styled.input`
   flex: 1;
   width: 100%;
-  padding: 11px 0;
+  padding: ${({ theme }) => theme.sizing["3x"]} 0;
 
   border: 0;
   background: transparent;
   color: ${({ theme }) => theme.colors.text.primary};
 
   font-family: ${({ theme }) => theme.typography.fontFamily};
-  font-size: 12px;
-  letter-spacing: 0.02em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["1x"]};
 
   outline: none;
 
@@ -110,16 +110,16 @@ export const ContactList = styled.div`
   min-height: 0;
   overflow-y: auto;
 
-  padding: 4px 10px 16px;
+  padding: ${({ theme }) => theme.sizing["1x"]} ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.sizing["4x"]};
 `;
 
 export const SectionLabel = styled.span`
-  padding: 12px 8px 8px;
+  padding: ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.sizing["2x"]} ${({ theme }) => theme.sizing["2x"]};
 
   color: ${({ theme }) => theme.colors.text.muted};
 
-  font-size: 10px;
-  letter-spacing: 0.1em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["5x"]};
   text-transform: uppercase;
 `;
 
@@ -130,12 +130,12 @@ interface InterfaceContactButtonProps {
 export const ContactButton = styled.button<InterfaceContactButtonProps>`
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: ${({ theme }) => theme.sizing["3x"]};
 
   width: 100%;
-  padding: 12px 10px;
+  padding: ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.sizing["3x"]};
 
-  border: 1px solid ${({ $isSelected, theme }) => ($isSelected ? theme.colors.border.focus : "transparent")};
+  border: ${({ theme }) => theme.borderWidth.hairline} solid ${({ $isSelected, theme }) => ($isSelected ? theme.colors.border.focus : "transparent")};
   border-radius: 0;
 
   background: ${({ $isSelected, theme }) =>
@@ -153,8 +153,8 @@ export const ContactButton = styled.button<InterfaceContactButtonProps>`
   }
 
   &:focus-visible {
-    outline: 1px solid ${({ theme }) => theme.colors.border.focus};
-    outline-offset: -1px;
+    outline: ${({ theme }) => theme.borderWidth.hairline} solid ${({ theme }) => theme.colors.border.focus};
+    outline-offset: calc(-1 * ${({ theme }) => theme.borderWidth.hairline});
   }
 `;
 
@@ -164,10 +164,10 @@ export const Avatar = styled.div`
   justify-content: center;
   flex-shrink: 0;
 
-  width: 44px;
-  height: 44px;
+  width: ${({ theme }) => theme.sizing["11x"]};
+  height: ${({ theme }) => theme.sizing["11x"]};
 
-  border: 1px solid ${({ theme }) => theme.colors.border.default};
+  border: ${({ theme }) => theme.borderWidth.hairline} solid ${({ theme }) => theme.colors.border.default};
   border-radius: 0;
 
   background: ${({ theme }) => theme.colors.background.elevated};
@@ -177,13 +177,13 @@ export const Avatar = styled.div`
 
 export const AvatarStatus = styled.span`
   position: absolute;
-  right: -1px;
-  bottom: 1px;
+  right: calc(-1 * ${({ theme }) => theme.borderWidth.hairline});
+  bottom: ${({ theme }) => theme.borderWidth.hairline};
 
-  width: 8px;
-  height: 8px;
+  width: ${({ theme }) => theme.sizing["2x"]};
+  height: ${({ theme }) => theme.sizing["2x"]};
 
-  border: 2px solid ${({ theme }) => theme.colors.background.surface};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.background.surface};
   border-radius: 0;
 
   background: ${({ theme }) => theme.colors.semantic.success};
@@ -192,15 +192,15 @@ export const AvatarStatus = styled.span`
 export const AvatarText = styled.span`
   color: ${({ theme }) => theme.colors.accent.hover};
 
-  font-size: 13px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   font-weight: 400;
-  letter-spacing: 0.06em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["3x"]};
 `;
 
 export const ContactInfo = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: ${({ theme }) => theme.sizing["1x"]};
 
   min-width: 0;
   flex: 1;
@@ -210,7 +210,7 @@ export const ContactTopRow = styled.div`
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: ${({ theme }) => theme.sizing["3x"]};
 
   min-width: 0;
 `;
@@ -224,8 +224,8 @@ export const ContactName = styled.span`
 
   color: ${({ theme }) => theme.colors.text.primary};
 
-  font-size: 13px;
-  letter-spacing: 0.03em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["2x"]};
 `;
 
 export const ContactMeta = styled.span`
@@ -233,8 +233,8 @@ export const ContactMeta = styled.span`
 
   color: ${({ theme }) => theme.colors.text.muted};
 
-  font-size: 10px;
-  letter-spacing: 0.03em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["2x"]};
 `;
 
 export const ContactPreview = styled.span`
@@ -246,7 +246,7 @@ export const ContactPreview = styled.span`
 
   color: ${({ theme }) => theme.colors.text.secondary};
 
-  font-size: 11px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   line-height: 1.4;
 `;
 
@@ -254,9 +254,9 @@ export const EmptyState = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: ${({ theme }) => theme.sizing["2x"]};
 
-  padding: 28px 20px;
+  padding: ${({ theme }) => theme.sizing["7x"]} ${({ theme }) => theme.sizing["5x"]};
 `;
 
 export const EmptyTitle = styled.p`
@@ -264,8 +264,8 @@ export const EmptyTitle = styled.p`
 
   color: ${({ theme }) => theme.colors.text.primary};
 
-  font-size: 13px;
-  letter-spacing: 0.04em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["2x"]};
 `;
 
 export const EmptyDescription = styled.p`
@@ -273,6 +273,6 @@ export const EmptyDescription = styled.p`
 
   color: ${({ theme }) => theme.colors.text.secondary};
 
-  font-size: 11px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   line-height: 1.6;
 `;

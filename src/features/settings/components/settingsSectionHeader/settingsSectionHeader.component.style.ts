@@ -4,32 +4,32 @@ export const SettingsSectionHeader = styled.header`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: ${({ theme }) => theme.sizing["3x"]};
 
-  padding: 14px 18px;
+  padding: ${({ theme }) => theme.sizing["4x"]} ${({ theme }) => theme.sizing["5x"]};
 
-  border-bottom: 2px solid ${({ theme }) => theme.colors.border.muted};
+  border-bottom: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
 `;
 
 export const SettingsSectionTitle = styled.h3`
   color: ${({ theme }) => theme.colors.accent.hover};
 
-  font-size: 12px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["6x"]};
   text-transform: uppercase;
 `;
 
 export const SettingsSectionBadge = styled.span`
-  padding: 3px 8px;
+  padding: ${({ theme }) => theme.sizing["1x"]} ${({ theme }) => theme.sizing["2x"]};
 
-  border: 2px solid ${({ theme }) => theme.colors.border.muted};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.surface};
   color: ${({ theme }) => theme.colors.text.secondary};
 
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["3x"]};
   text-transform: uppercase;
 `;

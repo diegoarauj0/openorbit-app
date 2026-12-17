@@ -3,21 +3,21 @@ import { styled } from "styled-components";
 export const Form = styled.form`
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: ${({ theme }) => theme.sizing["5x"]};
 `;
 
 export const FormHeader = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: ${({ theme }) => theme.sizing["2x"]};
 `;
 
 export const FormTitle = styled.h2`
   color: ${({ theme }) => theme.colors.text.primary};
 
-  font-size: 14px;
+  font-size: ${({ theme }) => theme.typography.fontSize.base};
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["6x"]};
   text-transform: uppercase;
 `;
 
@@ -26,35 +26,35 @@ export const FormDescription = styled.p`
 
   color: ${({ theme }) => theme.colors.text.secondary};
 
-  font-size: 12px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   line-height: 1.5;
 `;
 
 export const Field = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: ${({ theme }) => theme.sizing["2x"]};
 `;
 
 export const Label = styled.label`
   color: ${({ theme }) => theme.colors.text.muted};
 
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["4x"]};
   text-transform: uppercase;
 `;
 
 export const ErrorText = styled.span`
   color: ${({ theme }) => theme.colors.semantic.danger};
 
-  font-size: 11px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   line-height: 1.4;
 `;
 
 export const Actions = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: ${({ theme }) => theme.sizing["3x"]};
 
-  margin-top: 4px;
+  margin-top: ${({ theme }) => theme.sizing["1x"]};
 `;

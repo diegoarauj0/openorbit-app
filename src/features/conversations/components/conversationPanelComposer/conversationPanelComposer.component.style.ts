@@ -3,12 +3,12 @@ import { styled } from "styled-components";
 export const ComposerArea = styled.form`
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: ${({ theme }) => theme.sizing["3x"]};
   flex-shrink: 0;
 
-  padding: 16px 24px;
+  padding: ${({ theme }) => theme.sizing["4x"]} ${({ theme }) => theme.sizing["6x"]};
 
-  border-top: 2px solid ${({ theme }) => theme.colors.border.muted};
+  border-top: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
 
   background: ${({ theme }) => theme.colors.background.subtle};
 `;
@@ -17,16 +17,16 @@ export const ComposerInput = styled.input`
   flex: 1;
 
   min-width: 0;
-  padding: 12px 14px;
+  padding: ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.sizing["4x"]};
 
-  border: 1px solid ${({ theme }) => theme.colors.border.default};
+  border: ${({ theme }) => theme.borderWidth.hairline} solid ${({ theme }) => theme.colors.border.default};
   border-radius: 0;
 
   background: ${({ theme }) => theme.colors.background.surface};
   color: ${({ theme }) => theme.colors.text.primary};
 
   font-family: ${({ theme }) => theme.typography.fontFamily};
-  font-size: 12px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
 
   outline: none;
 
@@ -46,17 +46,17 @@ export const ComposerInput = styled.input`
 
 export const SendButton = styled.button`
   flex-shrink: 0;
-  padding: 12px 16px;
+  padding: ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.sizing["4x"]};
 
-  border: 1px solid ${({ theme }) => theme.colors.border.default};
+  border: ${({ theme }) => theme.borderWidth.hairline} solid ${({ theme }) => theme.colors.border.default};
   border-radius: 0;
 
   background: ${({ theme }) => theme.colors.background.elevated};
   color: ${({ theme }) => theme.colors.text.secondary};
 
   font-family: ${({ theme }) => theme.typography.fontFamily};
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["3x"]};
   text-transform: uppercase;
 
   cursor: pointer;

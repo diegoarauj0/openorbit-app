@@ -3,9 +3,9 @@ import { styled } from "styled-components";
 export const EmptyHeader = styled.div`
   flex-shrink: 0;
 
-  height: 60px;
+  height: ${({ theme }) => theme.sizing["15x"]};
 
-  border-bottom: 2px solid ${({ theme }) => theme.colors.border.muted};
+  border-bottom: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
 
   background: ${({ theme }) => theme.colors.background.subtle};
 `;
@@ -15,20 +15,20 @@ export const EmptyPanel = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: ${({ theme }) => theme.sizing["4x"]};
   flex: 1;
 
-  padding: 32px;
+  padding: ${({ theme }) => theme.sizing["8x"]};
 
   text-align: center;
 `;
 
 export const EmptyPanelIcon = styled.div`
-  margin-bottom: 8px;
+  margin-bottom: ${({ theme }) => theme.sizing["2x"]};
 
   color: ${({ theme }) => theme.colors.accent.default};
 
-  font-size: 42px;
+  font-size: ${({ theme }) => theme.typography.fontSize.display};
   line-height: 1;
 `;
 
@@ -37,17 +37,17 @@ export const EmptyPanelTitle = styled.h2`
 
   color: ${({ theme }) => theme.colors.text.primary};
 
-  font-size: 18px;
+  font-size: ${({ theme }) => theme.typography.fontSize.large};
   font-weight: 400;
-  letter-spacing: 0.06em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["3x"]};
 `;
 
 export const EmptyPanelDescription = styled.p`
   margin: 0;
-  max-width: 320px;
+  max-width: ${({ theme }) => theme.sizing["80x"]};
 
   color: ${({ theme }) => theme.colors.text.secondary};
 
-  font-size: 12px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   line-height: 1.7;
 `;

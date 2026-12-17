@@ -2,13 +2,13 @@ import { styled } from "styled-components";
 
 const BaseButton = styled.button`
   width: 100%;
-  padding: 14px 18px;
-  border: 2px solid ${({ theme }) => theme.colors.border.strong};
+  padding: ${({ theme }) => theme.sizing["4x"]} ${({ theme }) => theme.sizing["5x"]};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.strong};
   border-radius: ${({ theme }) => theme.radii.small};
   font-family: inherit;
-  font-size: 14px;
+  font-size: ${({ theme }) => theme.typography.fontSize.base};
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["4x"]};
   text-align: left;
   text-transform: uppercase;
   cursor: pointer;
@@ -23,8 +23,8 @@ const BaseButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px dashed ${({ theme }) => theme.colors.border.focus};
-    outline-offset: 4px;
+    outline: ${({ theme }) => theme.borderWidth.default} dashed ${({ theme }) => theme.colors.border.focus};
+    outline-offset: ${({ theme }) => theme.sizing["1x"]};
   }
 `;
 
@@ -51,7 +51,7 @@ export const SecondaryButton = styled(BaseButton)`
     border-color: ${({ theme }) => theme.colors.accent.default};
     background: ${({ theme }) => theme.colors.accent.muted};
     color: ${({ theme }) => theme.colors.text.primary};
-    box-shadow: 0 0 18px ${({ theme }) => theme.colors.accent.glow};
+    box-shadow: 0 0 ${({ theme }) => theme.sizing["5x"]} ${({ theme }) => theme.colors.accent.glow};
   }
 
   &:active {

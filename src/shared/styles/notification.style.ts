@@ -3,10 +3,10 @@ import { createGlobalStyle } from "styled-components";
 export const NotificationStyles = createGlobalStyle`
   .Toastify__toast-container {
     --toastify-font-family: ${({ theme }) => theme.typography.fontFamily};
-    --toastify-toast-width: 360px;
-    --toastify-toast-padding: 16px 36px 18px 18px;
-    --toastify-toast-min-height: 64px;
-    --toastify-toast-offset: 20px;
+    --toastify-toast-width: ${({ theme }) => theme.sizing["90x"]};
+    --toastify-toast-padding: ${({ theme }) => theme.sizing["4x"]} ${({ theme }) => theme.sizing["9x"]} ${({ theme }) => theme.sizing["5x"]} ${({ theme }) => theme.sizing["5x"]};
+    --toastify-toast-min-height: ${({ theme }) => theme.sizing["16x"]};
+    --toastify-toast-offset: ${({ theme }) => theme.sizing["5x"]};
     --toastify-toast-bd-radius: ${({ theme }) => theme.radii.small};
     --toastify-toast-shadow: none;
     --toastify-z-index: 2000;
@@ -33,7 +33,7 @@ export const NotificationStyles = createGlobalStyle`
     flex-direction: column;
 
     width: var(--toastify-toast-width);
-    padding: 4px;
+    padding: ${({ theme }) => theme.sizing["1x"]};
     box-sizing: border-box;
 
     color: ${({ theme }) => theme.colors.text.primary};
@@ -86,7 +86,7 @@ export const NotificationStyles = createGlobalStyle`
 
     width: 100%;
     min-height: var(--toastify-toast-min-height);
-    margin-bottom: 10px;
+    margin-bottom: ${({ theme }) => theme.sizing["3x"]};
     padding: var(--toastify-toast-padding);
     box-sizing: border-box;
 
@@ -99,22 +99,22 @@ export const NotificationStyles = createGlobalStyle`
     color: ${({ theme }) => theme.colors.text.primary};
 
     font-family: ${({ theme }) => theme.typography.fontFamily};
-    font-size: 12px;
+    font-size: ${({ theme }) => theme.typography.fontSize.small};
     line-height: 1.55;
-    letter-spacing: 0.03em;
+    letter-spacing: ${({ theme }) => theme.typography.letterSpacing["2x"]};
     word-break: break-word;
 
     cursor: default;
     touch-action: none;
 
     &:focus-visible {
-      outline: 2px dashed ${({ theme }) => theme.colors.border.focus};
-      outline-offset: 2px;
+      outline: ${({ theme }) => theme.borderWidth.default} dashed ${({ theme }) => theme.colors.border.focus};
+      outline-offset: ${({ theme }) => theme.borderWidth.default};
     }
   }
 
   .Toastify__toast.orbit-toast-confirmation {
-    padding: 16px 18px 18px;
+    padding: ${({ theme }) => theme.sizing["4x"]} ${({ theme }) => theme.sizing["5x"]} ${({ theme }) => theme.sizing["5x"]};
   }
 
   .Toastify__toast--info {
@@ -134,18 +134,18 @@ export const NotificationStyles = createGlobalStyle`
   }
 
   .Toastify__toast-icon {
-    width: 20px;
-    margin-inline-end: 12px;
+    width: ${({ theme }) => theme.sizing["5x"]};
+    margin-inline-end: ${({ theme }) => theme.sizing["3x"]};
 
-    filter: drop-shadow(0 0 6px var(--orbit-toast-accent));
+    filter: drop-shadow(0 0 ${({ theme }) => theme.sizing["2x"]} var(--orbit-toast-accent));
   }
 
   .Toastify__close-button {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    top: ${({ theme }) => theme.sizing["2x"]};
+    right: ${({ theme }) => theme.sizing["2x"]};
 
-    padding: 4px;
+    padding: ${({ theme }) => theme.sizing["1x"]};
 
     border: 0;
     border-radius: ${({ theme }) => theme.radii.small};
@@ -162,8 +162,8 @@ export const NotificationStyles = createGlobalStyle`
   }
 
   .Toastify__close-button > svg {
-    width: 10px;
-    height: 12px;
+    width: ${({ theme }) => theme.sizing["3x"]};
+    height: ${({ theme }) => theme.sizing["3x"]};
   }
 
   .Toastify__close-button:hover {
@@ -172,8 +172,8 @@ export const NotificationStyles = createGlobalStyle`
   }
 
   .Toastify__close-button:focus-visible {
-    outline: 2px dashed ${({ theme }) => theme.colors.border.focus};
-    outline-offset: 2px;
+    outline: ${({ theme }) => theme.borderWidth.default} dashed ${({ theme }) => theme.colors.border.focus};
+    outline-offset: ${({ theme }) => theme.borderWidth.default};
   }
 
   .Toastify__progress-bar--wrp {
@@ -182,7 +182,7 @@ export const NotificationStyles = createGlobalStyle`
     left: 0;
 
     width: 100%;
-    height: 3px;
+    height: ${({ theme }) => theme.sizing["1x"]};
   }
 
   .Toastify__progress-bar {
@@ -191,9 +191,9 @@ export const NotificationStyles = createGlobalStyle`
     opacity: 1;
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: ${({ theme }) => theme.breakpoints.mobile}) {
     .Toastify__toast-container {
-      --toastify-toast-offset: 12px;
+      --toastify-toast-offset: ${({ theme }) => theme.sizing["3x"]};
 
       width: 100vw;
       padding: 0;

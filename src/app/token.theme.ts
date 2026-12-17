@@ -1,5 +1,81 @@
 import type { ThemeModeType } from "@/shared/types/themeMode.type";
 
+const sizing = {
+  "1x": "4px",
+  "2x": "8px",
+  "3x": "12px",
+  "4x": "16px",
+  "5x": "20px",
+  "6x": "24px",
+  "7x": "28px",
+  "8x": "32px",
+  "9x": "36px",
+  "10x": "40px",
+  "11x": "44px",
+  "12x": "48px",
+  "13x": "52px",
+  "14x": "56px",
+  "15x": "60px",
+  "16x": "64px",
+  "17x": "68px",
+  "18x": "72px",
+  "19x": "76px",
+  "20x": "80px",
+  "21x": "84px",
+  "22x": "88px",
+  "23x": "92px",
+  "24x": "96px",
+  "30x": "120px",
+  "35x": "140px",
+  "40x": "160px",
+  "55x": "220px",
+  "80x": "320px",
+  "90x": "360px",
+  "105x": "420px",
+  "140x": "560px",
+} as const;
+
+const borderWidth = {
+  hairline: "1px",
+  default: "2px",
+} as const;
+
+const breakpoints = {
+  mobile: "480px",
+  compact: "700px",
+  tablet: "760px",
+  desktop: "1060px",
+  wide: "1100px",
+} as const;
+
+const typography = {
+  fontFamily: "'Departure Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace",
+  fontFamilyMono: "'Departure Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace",
+  fontSize: {
+    small: sizing["3x"],
+    base: sizing["4x"],
+    large: sizing["5x"],
+    title: sizing["7x"],
+    display: sizing["11x"],
+  },
+  letterSpacing: {
+    "1x": "0.02em",
+    "2x": "0.04em",
+    "3x": "0.06em",
+    "4x": "0.08em",
+    "5x": "0.1em",
+    "6x": "0.12em",
+    "7x": "0.14em",
+    "8x": "0.16em",
+  },
+} as const;
+
+const radii = {
+  small: sizing["1x"],
+  medium: sizing["2x"],
+  large: sizing["3x"],
+} as const;
+
 export interface InterfaceAppTheme {
   mode: ThemeModeType;
   colors: {
@@ -48,9 +124,14 @@ export interface InterfaceAppTheme {
       done: string;
     };
   };
+  sizing: Record<keyof typeof sizing, string>;
+  borderWidth: Record<keyof typeof borderWidth, string>;
+  breakpoints: Record<keyof typeof breakpoints, string>;
   typography: {
     fontFamily: string;
     fontFamilyMono: string;
+    fontSize: Record<keyof typeof typography.fontSize, string>;
+    letterSpacing: Record<keyof typeof typography.letterSpacing, string>;
   };
   radii: {
     small: string;
@@ -63,17 +144,6 @@ export interface InterfaceAppTheme {
     glowStrong: string;
   };
 }
-
-const typography = {
-  fontFamily: "'Departure Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace",
-  fontFamilyMono: "'Departure Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace",
-};
-
-const radii = {
-  small: "2px",
-  medium: "6px",
-  large: "12px",
-};
 
 export const darkTheme: InterfaceAppTheme = {
   mode: "dark",
@@ -123,12 +193,15 @@ export const darkTheme: InterfaceAppTheme = {
       done: "#D97706",
     },
   },
+  sizing,
+  borderWidth,
+  breakpoints,
   typography,
   radii,
   shadows: {
-    card: "0 16px 48px rgba(0, 0, 0, 0.88), 0 0 30px rgba(224, 136, 32, 0.2)",
-    glow: "0 0 18px rgba(240, 163, 54, 0.22)",
-    glowStrong: "0 0 24px rgba(242, 169, 59, 0.38)",
+    card: `0 ${sizing["4x"]} ${sizing["12x"]} rgba(0, 0, 0, 0.88), 0 0 ${sizing["8x"]} rgba(224, 136, 32, 0.2)`,
+    glow: `0 0 ${sizing["5x"]} rgba(240, 163, 54, 0.22)`,
+    glowStrong: `0 0 ${sizing["6x"]} rgba(242, 169, 59, 0.38)`,
   },
 };
 
@@ -180,11 +253,14 @@ export const lightTheme: InterfaceAppTheme = {
       done: "#8250DF",
     },
   },
+  sizing,
+  borderWidth,
+  breakpoints,
   typography,
   radii,
   shadows: {
-    card: "0 16px 48px rgba(31, 35, 40, 0.12), 0 0 1px rgba(31, 35, 40, 0.2)",
-    glow: "0 0 18px rgba(9, 105, 218, 0.16)",
-    glowStrong: "0 0 24px rgba(9, 105, 218, 0.24)",
+    card: `0 ${sizing["4x"]} ${sizing["12x"]} rgba(31, 35, 40, 0.12), 0 0 ${borderWidth.hairline} rgba(31, 35, 40, 0.2)`,
+    glow: `0 0 ${sizing["5x"]} rgba(9, 105, 218, 0.16)`,
+    glowStrong: `0 0 ${sizing["6x"]} rgba(9, 105, 218, 0.24)`,
   },
 };

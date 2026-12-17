@@ -10,7 +10,7 @@ const ButtonDangerCss = css`
 
   &:hover:not(:disabled) {
     background: rgba(248, 81, 73, 0.12);
-    box-shadow: 0 0 12px rgba(248, 81, 73, 0.18);
+    box-shadow: 0 0 ${({ theme }) => theme.sizing["3x"]} rgba(248, 81, 73, 0.18);
   }
 
   &:active:not(:disabled) {
@@ -26,7 +26,7 @@ const ButtonNormalCss = css`
   &:hover:not(:disabled) {
     border-color: ${({ theme }) => theme.colors.accent.default};
     background: ${({ theme }) => theme.colors.accent.muted};
-    box-shadow: 0 0 12px ${({ theme }) => theme.colors.accent.glowSoft};
+    box-shadow: 0 0 ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.colors.accent.glowSoft};
   }
 
   &:active:not(:disabled) {
@@ -38,19 +38,19 @@ export const SettingsButton = styled.button<InterfaceSettingsButtonProps>`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: ${({ theme }) => theme.sizing["2x"]};
 
-  padding: 8px 14px;
+  padding: ${({ theme }) => theme.sizing["2x"]} ${({ theme }) => theme.sizing["4x"]};
 
-  border: 2px solid;
+  border: ${({ theme }) => theme.borderWidth.default} solid;
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: transparent;
 
   font-family: inherit;
-  font-size: 11px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   font-weight: 400;
-  letter-spacing: 0.08em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["4x"]};
   text-transform: uppercase;
 
   cursor: pointer;
@@ -62,8 +62,8 @@ export const SettingsButton = styled.button<InterfaceSettingsButtonProps>`
     box-shadow 0.15s ease;
 
   &:focus-visible {
-    outline: 2px dashed ${({ theme }) => theme.colors.border.focus};
-    outline-offset: 2px;
+    outline: ${({ theme }) => theme.borderWidth.default} dashed ${({ theme }) => theme.colors.border.focus};
+    outline-offset: ${({ theme }) => theme.borderWidth.default};
   }
 
   &:disabled {

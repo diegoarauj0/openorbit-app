@@ -12,7 +12,7 @@ export const Page = styled.main`
 
   background: ${({ theme }) => theme.colors.background.canvas};
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     padding: 0;
   }
 `;
@@ -23,7 +23,7 @@ interface InterfaceChatLayoutProps {
 
 export const ChatLayout = styled.div<InterfaceChatLayoutProps>`
   display: grid;
-  grid-template-columns: 360px minmax(0, 1fr);
+  grid-template-columns: ${({ theme }) => theme.sizing["90x"]} minmax(0, 1fr);
   flex: 1;
 
   min-width: 0;
@@ -33,7 +33,7 @@ export const ChatLayout = styled.div<InterfaceChatLayoutProps>`
 
   background: ${({ theme }) => theme.colors.background.canvas};
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     grid-template-columns: minmax(0, 1fr);
   }
 `;

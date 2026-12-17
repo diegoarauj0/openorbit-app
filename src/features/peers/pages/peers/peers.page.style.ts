@@ -3,19 +3,19 @@ import { styled } from "styled-components";
 export const Page = styled.main`
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: ${({ theme }) => theme.sizing["5x"]};
 
   width: 100%;
   height: 100%;
   min-height: 0;
-  padding: 24px;
+  padding: ${({ theme }) => theme.sizing["6x"]};
 
   overflow: hidden;
 
   background: ${({ theme }) => theme.colors.background.canvas};
 
-  @media screen and (max-width: 1060px) {
-    padding: 24px 16px;
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
+    padding: ${({ theme }) => theme.sizing["6x"]} ${({ theme }) => theme.sizing["4x"]};
   }
 `;
 
@@ -28,13 +28,13 @@ export const Header = styled.header<InterfaceHiddenOnMobileProps>`
   align-items: flex-end;
   justify-content: space-between;
   flex-shrink: 0;
-  gap: 16px;
+  gap: ${({ theme }) => theme.sizing["4x"]};
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     display: ${({ $isHiddenOnMobile }) => ($isHiddenOnMobile ? "none" : "flex")};
   }
 
-  @media screen and (max-width: 760px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     flex-direction: column;
     align-items: stretch;
   }
@@ -43,16 +43,16 @@ export const Header = styled.header<InterfaceHiddenOnMobileProps>`
 export const HeaderText = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: ${({ theme }) => theme.sizing["2x"]};
 
   min-width: 0;
 `;
 
 export const HeaderControl = styled.div`
   flex-shrink: 0;
-  width: 420px;
+  width: ${({ theme }) => theme.sizing["105x"]};
 
-  @media screen and (max-width: 760px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     width: 100%;
   }
 `;
@@ -60,9 +60,9 @@ export const HeaderControl = styled.div`
 export const Title = styled.h1`
   color: ${({ theme }) => theme.colors.text.primary};
 
-  font-size: 20px;
+  font-size: ${({ theme }) => theme.typography.fontSize.large};
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["6x"]};
   text-transform: uppercase;
 `;
 
@@ -71,9 +71,9 @@ export const Description = styled.p`
 
   color: ${({ theme }) => theme.colors.text.secondary};
 
-  font-size: 12px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   line-height: 1.5;
-  letter-spacing: 0.04em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["2x"]};
 `;
 
 interface InterfaceContentGridProps {
@@ -83,16 +83,18 @@ interface InterfaceContentGridProps {
 export const ContentGrid = styled.div<InterfaceContentGridProps>`
   display: grid;
   flex: 1;
-  grid-template-columns: ${({ $hasSelection }) =>
-    $hasSelection ? "minmax(0, 1fr) minmax(320px, 420px)" : "minmax(0, 1fr)"};
+  grid-template-columns: ${({ $hasSelection, theme }) =>
+    $hasSelection
+      ? `minmax(0, 1fr) minmax(${theme.sizing["80x"]}, ${theme.sizing["105x"]})`
+      : "minmax(0, 1fr)"};
   grid-auto-rows: minmax(0, 1fr);
   align-items: stretch;
-  gap: 20px;
+  gap: ${({ theme }) => theme.sizing["5x"]};
 
   min-width: 0;
   min-height: 0;
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     grid-template-columns: minmax(0, 1fr);
   }
 `;
@@ -104,7 +106,7 @@ export const ListPane = styled.div<InterfaceHiddenOnMobileProps>`
   min-width: 0;
   min-height: 0;
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     display: ${({ $isHiddenOnMobile }) => ($isHiddenOnMobile ? "none" : "flex")};
   }
 `;

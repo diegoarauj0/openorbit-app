@@ -11,7 +11,7 @@ export const MenuPane = styled.section<{ $outletIsNull: boolean }>`
   height: 100%;
   min-height: 0;
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     display: ${({ $outletIsNull }) => ($outletIsNull ? "flex" : "none")};
   }
 `;
@@ -20,24 +20,24 @@ export const MenuHeader = styled.header`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: ${({ theme }) => theme.sizing["3x"]};
 
-  min-height: 60px;
-  padding: 18px 20px 14px;
+  min-height: ${({ theme }) => theme.sizing["15x"]};
+  padding: ${({ theme }) => theme.sizing["5x"]} ${({ theme }) => theme.sizing["5x"]} ${({ theme }) => theme.sizing["4x"]};
 
-  border-bottom: 2px solid ${({ theme }) => theme.colors.border.muted};
+  border-bottom: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.muted};
 
   background-color: ${({ theme }) => theme.colors.background.subtle};
 
-  @media screen and (max-width: 1060px) {
-    padding: 20px 16px 16px;
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
+    padding: ${({ theme }) => theme.sizing["5x"]} ${({ theme }) => theme.sizing["4x"]} ${({ theme }) => theme.sizing["4x"]};
   }
 `;
 
 export const MenuHeaderText = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: ${({ theme }) => theme.sizing["1x"]};
 
   width: 100%;
   min-width: 0;
@@ -50,13 +50,13 @@ export const MenuTitle = styled.h1`
 
   color: ${({ theme }) => theme.colors.text.primary};
 
-  font-size: 18px;
+  font-size: ${({ theme }) => theme.typography.fontSize.large};
   font-weight: 400;
-  letter-spacing: 0.14em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["7x"]};
   text-align: center;
   text-transform: uppercase;
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     text-align: left;
   }
 `;
@@ -68,20 +68,20 @@ export const MenuDescription = styled.p`
 
   color: ${({ theme }) => theme.colors.text.secondary};
 
-  font-size: 12px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
   line-height: 1.4;
-  letter-spacing: 0.04em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["2x"]};
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     display: block;
   }
 `;
 
 export const SearchWrapper = styled.div`
-  margin-top: 24px;
-  padding: 0 20px 14px;
+  margin-top: ${({ theme }) => theme.sizing["6x"]};
+  padding: 0 ${({ theme }) => theme.sizing["5x"]} ${({ theme }) => theme.sizing["4x"]};
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     display: none;
   }
 `;
@@ -95,7 +95,7 @@ export const SearchField = styled.div`
 
 export const SearchIconSlot = styled.span`
   position: absolute;
-  left: 12px;
+  left: ${({ theme }) => theme.sizing["3x"]};
 
   display: inline-flex;
 
@@ -105,57 +105,57 @@ export const SearchIconSlot = styled.span`
 `;
 
 export const SearchInput = styled(Input)`
-  padding: 10px 12px 10px 38px;
+  padding: ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.sizing["10x"]};
 
-  font-size: 12px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
 `;
 
 export const ScrollArea = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: ${({ theme }) => theme.sizing["2x"]};
   flex: 1;
 
   min-height: 0;
-  padding: 10px;
+  padding: ${({ theme }) => theme.sizing["3x"]};
 
   overflow-y: auto;
 
-  @media screen and (max-width: 1060px) {
-    gap: 10px;
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
+    gap: ${({ theme }) => theme.sizing["3x"]};
 
-    padding: 16px;
+    padding: ${({ theme }) => theme.sizing["4x"]};
   }
 `;
 
 export const SectionLabel = styled.span`
-  padding: 0 4px;
+  padding: 0 ${({ theme }) => theme.sizing["1x"]};
 
   color: ${({ theme }) => theme.colors.text.muted};
 
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["6x"]};
   text-transform: uppercase;
 `;
 
 export const CategoryNav = styled.nav`
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: ${({ theme }) => theme.sizing["2x"]};
 
-  @media screen and (max-width: 1060px) {
-    gap: 10px;
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
+    gap: ${({ theme }) => theme.sizing["3x"]};
   }
 `;
 
 const sharedRowStyles = css`
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: ${({ theme }) => theme.sizing["3x"]};
 
-  padding: 11px 12px;
+  padding: ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.sizing["3x"]};
 
-  border: 2px solid transparent;
+  border: ${({ theme }) => theme.borderWidth.default} solid transparent;
   border-radius: ${({ theme }) => theme.radii.small};
 
   text-decoration: none;
@@ -170,8 +170,8 @@ const sharedRowStyles = css`
     background: ${({ theme }) => theme.colors.background.surface};
   }
 
-  @media screen and (max-width: 1060px) {
-    padding: 14px 14px;
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
+    padding: ${({ theme }) => theme.sizing["4x"]} ${({ theme }) => theme.sizing["4x"]};
 
     border-color: ${({ theme }) => theme.colors.border.muted};
 
@@ -190,7 +190,7 @@ export const CategoryNavLink = styled(NavLink)`
     border-color: ${({ theme }) => theme.colors.accent.default};
 
     background: ${({ theme }) => theme.colors.accent.muted};
-    box-shadow: 0 0 12px ${({ theme }) => theme.colors.accent.glowSoft};
+    box-shadow: 0 0 ${({ theme }) => theme.sizing["3x"]} ${({ theme }) => theme.colors.accent.glowSoft};
   }
 
   &.active:hover {
@@ -199,15 +199,15 @@ export const CategoryNavLink = styled(NavLink)`
   }
 
   &:focus-visible {
-    outline: 2px dashed ${({ theme }) => theme.colors.border.focus};
-    outline-offset: 2px;
+    outline: ${({ theme }) => theme.borderWidth.default} dashed ${({ theme }) => theme.colors.border.focus};
+    outline-offset: ${({ theme }) => theme.borderWidth.default};
   }
 `;
 
 export const RowBody = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: ${({ theme }) => theme.sizing["1x"]};
   flex: 1;
 
   min-width: 0;
@@ -220,8 +220,8 @@ export const RowTitle = styled.span`
 
   color: ${({ theme }) => theme.colors.text.primary};
 
-  font-size: 13px;
-  letter-spacing: 0.04em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["2x"]};
 `;
 
 export const RowSubtitle = styled.span`
@@ -231,9 +231,9 @@ export const RowSubtitle = styled.span`
 
   color: ${({ theme }) => theme.colors.text.secondary};
 
-  font-size: 11px;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     display: block;
   }
 `;

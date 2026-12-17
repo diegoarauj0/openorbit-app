@@ -2,7 +2,8 @@ import { styled } from "styled-components";
 
 export const SettingsLayout = styled.main<{ $outletIsNull: boolean }>`
   display: grid;
-  grid-template-columns: ${({ $outletIsNull }) => ($outletIsNull ? "1fr" : "360px 1fr")};
+  grid-template-columns: ${({ $outletIsNull, theme }) =>
+    $outletIsNull ? "1fr" : `${theme.sizing["90x"]} 1fr`};
   grid-template-rows: auto;
 
   width: 100%;
@@ -10,7 +11,7 @@ export const SettingsLayout = styled.main<{ $outletIsNull: boolean }>`
 
   overflow-y: auto;
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     grid-template-columns: 1fr;
   }
 `;

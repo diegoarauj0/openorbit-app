@@ -2,7 +2,7 @@ import { styled } from "styled-components";
 
 export const MainLayout = styled.main`
   display: grid;
-  grid-template-columns: 90px auto;
+  grid-template-columns: ${({ theme }) => theme.sizing["23x"]} auto;
   grid-template-rows: auto;
 
   width: 100vw;
@@ -11,7 +11,7 @@ export const MainLayout = styled.main`
 
   overflow-y: hidden;
 
-  @media screen and (max-width: 1060px) {
+  @media screen and (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     grid-template-columns: auto;
     grid-template-rows: minmax(0, 1fr) auto;
   }

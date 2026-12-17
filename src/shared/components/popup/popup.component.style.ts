@@ -9,23 +9,23 @@ export const Overlay = styled.div`
   align-items: center;
   justify-content: center;
 
-  padding: 24px;
+  padding: ${({ theme }) => theme.sizing["6x"]};
 
   background: ${({ theme }) => theme.colors.background.overlay};
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(${({ theme }) => theme.sizing["1x"]});
 `;
 
 export const Content = styled.div`
   position: relative;
 
   width: 100%;
-  max-width: 420px;
-  max-height: calc(100vh - 48px);
-  padding: 32px 24px 24px;
+  max-width: ${({ theme }) => theme.sizing["105x"]};
+  max-height: calc(100vh - ${({ theme }) => theme.sizing["12x"]});
+  padding: ${({ theme }) => theme.sizing["8x"]} ${({ theme }) => theme.sizing["6x"]} ${({ theme }) => theme.sizing["6x"]};
 
   overflow-y: auto;
 
-  border: 2px solid ${({ theme }) => theme.colors.border.strong};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.strong};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.subtle};
@@ -42,7 +42,7 @@ export const Content = styled.div`
     left: 0;
     right: 0;
 
-    height: 4px;
+    height: ${({ theme }) => theme.sizing["1x"]};
 
     background: linear-gradient(
       90deg,
@@ -56,15 +56,15 @@ export const Content = styled.div`
 
 export const CloseButton = styled.button`
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: ${({ theme }) => theme.sizing["2x"]};
+  right: ${({ theme }) => theme.sizing["2x"]};
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  width: 32px;
-  height: 32px;
+  width: ${({ theme }) => theme.sizing["8x"]};
+  height: ${({ theme }) => theme.sizing["8x"]};
 
   border: 0;
   border-radius: ${({ theme }) => theme.radii.small};
@@ -73,7 +73,7 @@ export const CloseButton = styled.button`
   color: ${({ theme }) => theme.colors.text.secondary};
 
   font-family: inherit;
-  font-size: 18px;
+  font-size: ${({ theme }) => theme.typography.fontSize.large};
   line-height: 1;
 
   cursor: pointer;
@@ -88,7 +88,7 @@ export const CloseButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px dashed ${({ theme }) => theme.colors.border.focus};
-    outline-offset: 2px;
+    outline: ${({ theme }) => theme.borderWidth.default} dashed ${({ theme }) => theme.colors.border.focus};
+    outline-offset: ${({ theme }) => theme.borderWidth.default};
   }
 `;

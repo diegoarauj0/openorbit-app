@@ -6,10 +6,10 @@ export const ContentAvatar = styled.div`
   justify-content: center;
   flex-shrink: 0;
 
-  width: 40px;
-  height: 40px;
+  width: ${({ theme }) => theme.sizing["10x"]};
+  height: ${({ theme }) => theme.sizing["10x"]};
 
-  border: 2px solid ${({ theme }) => theme.colors.border.default};
+  border: ${({ theme }) => theme.borderWidth.default} solid ${({ theme }) => theme.colors.border.default};
   border-radius: ${({ theme }) => theme.radii.small};
 
   background: ${({ theme }) => theme.colors.background.surface};
@@ -19,7 +19,7 @@ export const ContentAvatar = styled.div`
 export const SettingsHeader = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: ${({ theme }) => theme.sizing["3x"]};
 
   min-width: 0;
 `;
@@ -27,7 +27,7 @@ export const SettingsHeader = styled.div`
 export const TitleGroup = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: ${({ theme }) => theme.sizing["1x"]};
 
   min-width: 0;
 `;
@@ -41,15 +41,15 @@ export const Title = styled.h2`
 
   color: ${({ theme }) => theme.colors.text.primary};
 
-  font-size: 14px;
+  font-size: ${({ theme }) => theme.typography.fontSize.base};
   font-weight: 400;
-  letter-spacing: 0.08em;
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["4x"]};
   text-transform: uppercase;
 `;
 
 export const Description = styled.span`
   color: ${({ theme }) => theme.colors.accent.default};
 
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing["3x"]};
 `;
