@@ -5,6 +5,7 @@ import { isHex, toHex } from "@/shared/utils/bytes.util";
 import { peerStorageService } from "./peerStorage.service";
 import { LoggerService } from "@/shared/services/logger.service";
 import { PEER_CONSTANT } from "@/features/peers/constants/peer.constant";
+import type { InterfaceStoredPeer } from "@/features/peers/types/storedPeer.type";
 
 type PeerHandshakeEvent = "peer.request.received" | "peer.request.rejected" | "peer.added" | "peer.error";
 
@@ -21,6 +22,7 @@ interface PeerHandshakeEventMap {
     messageId: string;
     publicKey: string;
     replay: string;
+    existingPeer?: InterfaceStoredPeer;
   };
   "peer.request.rejected": {
     peerId: string;
@@ -143,9 +145,13 @@ class PeerHandshakeService {
   private onPeerRequest(from: string, replay: string, messageId?: string): void {
     if (!messageId || this.handshakes.has(from)) return;
 
-    if (peerStorageService.getByPublicKey(from) !== undefined) {
-      this.logger.warn("Convite de contato ignorado: peer já adicionado.", { from });
-      return;
+    const existingPeer = peerStorageService.getByPublicKey(from);
+
+    if (existingPeer !== undefined) {
+      this.logger.warn("Convite recebido de peer já adicionado; solicitando confirmação para reiniciar conversa.", {
+        from,
+        peerId: existingPeer.id,
+      });
     }
 
     const handshake: PeerHandshakeState = {
@@ -164,6 +170,7 @@ class PeerHandshakeService {
       messageId,
       publicKey: from,
       replay,
+      existingPeer,
     });
   }
 

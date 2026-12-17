@@ -47,8 +47,11 @@
   "PUBLIC_KEY_UNAVAILABLE": "Clave pública no disponible",
   "HANDSHAKE": {
     "REQUEST_MESSAGE": "El par {{peerId}} quiere agregarte como contacto.",
+    "RESET_REQUEST_MESSAGE": "El par {{peerId}} ya tiene una conversación contigo. ¿Quieres borrar toda la conversación e iniciar una nueva desde cero?",
     "ACCEPT": "Aceptar",
     "REJECT": "Rechazar",
+    "RESET_ACCEPT": "Borrar e iniciar de cero",
+    "RESET_REJECT": "Mantener conversación",
     "CONNECTING": "Estableciendo conexión con el par {{peerId}}...",
     "REJECT_ERROR": "No se pudo rechazar la invitación del par {{peerId}}.",
     "REQUEST_REJECTED": "El par {{peerId}} rechazó la invitación.",

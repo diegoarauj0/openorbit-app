@@ -4,6 +4,13 @@ import { peerStorageService } from "../services/peerStorage.service";
 import { AlreadyExistsError, OpenOrbitError } from "@/shared/errors";
 import { LoggerService } from "@/shared/services/logger.service";
 import type { TFunction } from "i18next";
+import { STORAGE_KEY_CONSTANT } from "@/shared/constants/storageKey.constant";
+import { pairKeyStorageService } from "@/shared/services/pairKeyStorage.service";
+import { toHex } from "@/shared/utils/bytes.util";
+import { buildConversationId } from "@/features/conversations/utils/conversation.util";
+import { messageStorageService } from "@/features/conversations/services/messageStorage.service";
+import { queryClient } from "@/app/queryClient";
+import { conversationMessagesQueryKey } from "@/features/conversations/queries/useConversationMessagesInfinite.query";
 
 const logger = new LoggerService("PeerHandshakeBootstrap");
 
@@ -18,6 +25,32 @@ function takePeerNotificationId(peerId: string): string | undefined {
   return notificationId;
 }
 
+function getLocalPublicKeyHex(): string | null {
+  const pairKey = pairKeyStorageService.get(STORAGE_KEY_CONSTANT.PEER_PAIR_KEY);
+
+  if (pairKey === null) {
+    return null;
+  }
+
+  return toHex(pairKey.publicKey);
+}
+
+async function resetExistingConversation(peerPublicKey: string): Promise<void> {
+  const localPublicKeyHex = getLocalPublicKeyHex();
+
+  if (localPublicKeyHex !== null) {
+    const conversationId = buildConversationId(localPublicKeyHex, peerPublicKey);
+    await messageStorageService.removeByConversationId(conversationId);
+    await queryClient.invalidateQueries({ queryKey: conversationMessagesQueryKey(conversationId) });
+  }
+
+  const existingPeer = peerStorageService.getByPublicKey(peerPublicKey);
+
+  if (existingPeer !== undefined) {
+    await peerStorageService.remove(existingPeer.id);
+  }
+}
+
 export function peerHandshakeBootstrap(t: TFunction<"peers">): () => void {
   logger.debug("Inicializando bootstrap de handshake de peers.");
 
@@ -25,20 +58,12 @@ export function peerHandshakeBootstrap(t: TFunction<"peers">): () => void {
   const unsubscribes: Array<() => void> = [disposeMessages];
 
   unsubscribes.push(
-    peerHandshakeService.on("peer.request.received", ({ publicKey }) => {
+    peerHandshakeService.on("peer.request.received", ({ publicKey, existingPeer }) => {
       const previousNotificationId = takePeerNotificationId(publicKey);
 
       if (previousNotificationId !== undefined) {
         notificationService.close(previousNotificationId);
       }
-
-      const onAccept = () => {
-        notificationService.loading(t("HANDSHAKE.CONNECTING", { peerId: publicKey }), notificationId);
-
-        void peerHandshakeService.accept(publicKey).catch((error: unknown) => {
-          logger.error("Falha ao aceitar convite de contato.", { peerId: publicKey, error });
-        });
-      };
 
       const onReject = () => {
         peerNotificationIds.delete(publicKey);
@@ -50,16 +75,35 @@ export function peerHandshakeBootstrap(t: TFunction<"peers">): () => void {
         });
       };
 
+      const onAccept = () => {
+        notificationService.loading(t("HANDSHAKE.CONNECTING", { peerId: publicKey }), notificationId);
+
+        void (async () => {
+          if (existingPeer !== undefined) {
+            await resetExistingConversation(publicKey);
+          }
+
+          await peerHandshakeService.accept(publicKey);
+        })().catch((error: unknown) => {
+          logger.error("Falha ao aceitar convite de contato.", { peerId: publicKey, error });
+
+          const message = error instanceof OpenOrbitError ? error.message : t("HANDSHAKE.ERROR_DEFAULT", { peerId: publicKey });
+          notificationService.error(message, takePeerNotificationId(publicKey));
+        });
+      };
+
       const options = {
         closeOnAccept: false,
-        acceptLabel: t("HANDSHAKE.ACCEPT"),
-        rejectLabel: t("HANDSHAKE.REJECT"),
+        acceptLabel: existingPeer !== undefined ? t("HANDSHAKE.RESET_ACCEPT") : t("HANDSHAKE.ACCEPT"),
+        rejectLabel: existingPeer !== undefined ? t("HANDSHAKE.RESET_REJECT") : t("HANDSHAKE.REJECT"),
         onAccept,
         onReject,
       };
 
       const notificationId = notificationService.confirmation(
-        t("HANDSHAKE.REQUEST_MESSAGE", { peerId: publicKey }),
+        existingPeer !== undefined
+          ? t("HANDSHAKE.RESET_REQUEST_MESSAGE", { peerId: publicKey })
+          : t("HANDSHAKE.REQUEST_MESSAGE", { peerId: publicKey }),
         options,
       );
 

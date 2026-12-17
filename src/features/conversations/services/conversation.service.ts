@@ -236,6 +236,10 @@ class ConversationService {
     return messageStorageService.getByConversationId(conversationId);
   }
 
+  public async deleteConversationData(conversationId: string): Promise<number> {
+    return messageStorageService.removeByConversationId(conversationId);
+  }
+
   public getCanonicalBranch(messages: readonly InterfaceStoredMessage[]): InterfaceStoredMessage[] {
     if (messages.length === 0) {
       return [];

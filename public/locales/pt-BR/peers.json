@@ -47,8 +47,11 @@
   "PUBLIC_KEY_UNAVAILABLE": "Chave pública indisponível",
   "HANDSHAKE": {
     "REQUEST_MESSAGE": "O peer {{peerId}} deseja adicionar você como contato.",
+    "RESET_REQUEST_MESSAGE": "O peer {{peerId}} já tem uma conversa com você. Deseja apagar toda a conversa e iniciar uma nova do zero?",
     "ACCEPT": "Aceitar",
     "REJECT": "Recusar",
+    "RESET_ACCEPT": "Apagar e iniciar do zero",
+    "RESET_REJECT": "Manter conversa",
     "CONNECTING": "Estabelecendo conexão com o peer {{peerId}}...",
     "REJECT_ERROR": "Não foi possível recusar o convite do peer {{peerId}}.",
     "REQUEST_REJECTED": "O peer {{peerId}} recusou o convite.",

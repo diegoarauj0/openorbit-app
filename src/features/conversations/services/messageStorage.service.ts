@@ -180,6 +180,30 @@ class MessageStorageService {
     return true;
   }
 
+  public async removeByConversationId(conversationId: string): Promise<number> {
+    const normalizedConversationId = conversationId.trim();
+
+    if (normalizedConversationId.length === 0) {
+      throw new ValidationError("Conversation id must not be empty.");
+    }
+
+    const database = await this.getDatabase();
+    const transaction = database.transaction(OPEN_ORBIT_DATABASE.STORE.MESSAGES, "readwrite");
+    const index = transaction.store.index(OPEN_ORBIT_DATABASE.INDEX.MESSAGES_BY_CONVERSATION_ID);
+    let cursor = await index.openCursor(normalizedConversationId);
+    let removedCount = 0;
+
+    while (cursor) {
+      await cursor.delete();
+      removedCount += 1;
+      cursor = await cursor.continue();
+    }
+
+    await transaction.done;
+
+    return removedCount;
+  }
+
   private normalizeMessage(message: InterfaceStoredMessage): InterfaceStoredMessage {
     const id = message.id.trim();
     const hash = message.hash.trim();

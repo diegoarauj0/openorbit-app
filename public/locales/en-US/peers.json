@@ -47,8 +47,11 @@
   "PUBLIC_KEY_UNAVAILABLE": "Public key unavailable",
   "HANDSHAKE": {
     "REQUEST_MESSAGE": "Peer {{peerId}} wants to add you as a contact.",
+    "RESET_REQUEST_MESSAGE": "Peer {{peerId}} already has a conversation with you. Do you want to delete the entire conversation and start a new one from scratch?",
     "ACCEPT": "Accept",
     "REJECT": "Reject",
+    "RESET_ACCEPT": "Delete and start over",
+    "RESET_REJECT": "Keep conversation",
     "CONNECTING": "Establishing connection with peer {{peerId}}...",
     "REJECT_ERROR": "Could not reject the invite from peer {{peerId}}.",
     "REQUEST_REJECTED": "Peer {{peerId}} rejected the invite.",
