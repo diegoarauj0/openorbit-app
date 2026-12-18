@@ -44,6 +44,21 @@ class NotificationService {
     return toast.error(content, { autoClose: this.CLOSE_IN_MS, toastId: id, closeOnClick: true }) as string;
   }
 
+  public warning(content: string, id?: string): string {
+    if (id !== undefined && toast.isActive(id)) {
+      toast.update(id, {
+        type: "warning",
+        isLoading: false,
+        render: content,
+        autoClose: this.CLOSE_IN_MS,
+        closeOnClick: true,
+      });
+      return id;
+    }
+
+    return toast.warning(content, { autoClose: this.CLOSE_IN_MS, toastId: id, closeOnClick: true }) as string;
+  }
+
   public loading(content: string, id?: string): string {
     if (id !== undefined && toast.isActive(id)) {
       toast.update(id, { type: "default", isLoading: true, render: content });

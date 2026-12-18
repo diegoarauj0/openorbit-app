@@ -14,6 +14,10 @@
   "ITEM": {
     "CONNECTION_LABEL": "Conexión",
     "AUTH_LABEL": "Autenticación",
+    "SERVER_NAME_LABEL": "Servidor",
+    "VERSION_LABEL": "Versión",
+    "PROTOCOL_VERSION_LABEL": "Protocolo",
+    "LOCATION_LABEL": "Ubicación",
     "RETRY_TITLE": "Intentar reconectar",
     "RETRY_BUTTON": "Reconectar",
     "REMOVE_TITLE": "Eliminar instancia",
@@ -50,6 +54,13 @@
     "DUPLICATE_URL": "Ya existe un replay con esa URL.",
     "ADD_SUCCESS": "Replay \"{{name}}\" agregado.",
     "ADD_ERROR": "No se pudo crear el replay \"{{name}}\"."
+  },
+  "COMPATIBILITY": {
+    "MAJOR_INCOMPATIBLE_SERVER_AHEAD": "Replay \"{{name}}\" rechazado: la versión del protocolo del servidor ({{serverVersion}}) es superior a la de la app ({{appVersion}}). No son compatibles. Actualiza la app/el sitio para usar este replay.",
+    "MAJOR_INCOMPATIBLE_APP_AHEAD": "Replay \"{{name}}\" rechazado: la versión del protocolo del servidor ({{serverVersion}}) es inferior a la de la app ({{appVersion}}). No son compatibles. Agrega un replay más reciente.",
+    "MINOR_SERVER_AHEAD": "Replay \"{{name}}\" aceptado, pero la versión del protocolo del servidor ({{serverVersion}}) es más nueva que la de la app ({{appVersion}}). Actualiza la app/el sitio para evitar problemas.",
+    "MINOR_APP_AHEAD": "Replay \"{{name}}\" aceptado, pero la versión del protocolo del servidor ({{serverVersion}}) es más antigua que la de la app ({{appVersion}}). Considera agregar/actualizar a un replay más reciente.",
+    "INVALID_REPLAY_SERVER": "Replay \"{{name}}\" rechazado: no se pudo validar el servidor en /server. Este no es un replay válido."
   },
   "VALIDATION": {
     "NAME_REQUIRED": "Ingresa un nombre para el replay.",

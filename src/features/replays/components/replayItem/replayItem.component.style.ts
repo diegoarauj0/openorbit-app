@@ -53,6 +53,35 @@ export const ReplayUrl = styled.span`
   }
 `;
 
+export const ServerInfoList = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${({ theme }) => theme.sizing["1x"]} ${({ theme }) => theme.sizing["3x"]};
+
+  margin-top: ${({ theme }) => theme.sizing["1x"]};
+`;
+
+export const ServerInfoItem = styled.span`
+  display: inline-flex;
+  align-items: baseline;
+  gap: ${({ theme }) => theme.sizing["1x"]};
+
+  min-width: 0;
+`;
+
+export const ServerInfoLabel = styled.span`
+  color: ${({ theme }) => theme.colors.text.muted};
+
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+`;
+
+export const ServerInfoValue = styled.span`
+  color: ${({ theme }) => theme.colors.text.secondary};
+
+  font-size: ${({ theme }) => theme.typography.fontSize.small};
+  white-space: nowrap;
+`;
+
 export const InfoColumn = styled.div`
   display: flex;
   flex-direction: column;
