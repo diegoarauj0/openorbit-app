@@ -6,7 +6,6 @@
   "outputDirectory": "dist",
 
   "framework": "vite",
-  "cleanUrls": true,
 
   "rewrites": [
     {
