@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+
+  "installCommand": "curl -fsSL https://deno.land/install.sh | DENO_INSTALL=/vercel/.deno sh",
+  "buildCommand": "/vercel/.deno/bin/deno install && /vercel/.deno/bin/deno task build",
+  "outputDirectory": "dist",
+
+  "framework": "vite",
+  "cleanUrls": true,
+
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+
+  "git": {
+    "deploymentEnabled": false
+  }
+}

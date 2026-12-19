@@ -9,22 +9,27 @@
     "lint": "deno run -A npm:oxlint",
     "preview": "deno run -A npm:vite preview",
     "format": "deno run -A npm:prettier --write .",
-    "format:check": "deno run -A npm:prettier --check ."
+    "format:check": "deno run -A npm:prettier --check .",
+
+    "build:linux": "deno task build:linux:deb && deno task build:linux:appimage",
+    "build:linux:deb": "deno desktop --output ./dist-desktop/linux/deb/openorbit.deb",
+    "build:linux:appimage": "deno desktop --output ./dist-desktop/linux/appimage/openorbit.AppImage",
+
+    "build:win": "deno task build:win:exe && deno task build:win:msi",
+    "build:win:exe": "deno desktop --target x86_64-pc-windows-msvc --output ./dist-desktop/win/exe/openorbit",
+    "build:win:msi": "deno desktop --output ./dist-desktop/win/msi/openorbit.msi"
   },
+
   "desktop": {
     "app": {
       "name": "Open Orbit",
       "identifier": "com.diegoarauj0.openorbit",
       "icons": {
-        "windows": "./icons/app.ico",
-        "linux": "./icons/app.png"
+        "windows": "./icons/icon.ico",
+        "linux": "./icons/icon.png"
       }
     },
     "backend": "webview",
-    "output": {
-      "windows": "./dist/windows/openorbit",
-      "linux": "./dist/linux/openorbit"
-    },
     "release": {
       "baseUrl": "https://github.com/diegoarauj0/openorbit-app"
     },
