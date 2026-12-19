@@ -12,12 +12,12 @@
     "format:check": "deno run -A npm:prettier --check .",
 
     "build:linux": "deno task build:linux:deb && deno task build:linux:appimage",
-    "build:linux:deb": "deno desktop --output ./dist-desktop/linux/deb/openorbit.deb",
-    "build:linux:appimage": "deno desktop --output ./dist-desktop/linux/appimage/openorbit.AppImage",
+    "build:linux:deb": "VITE_APP_PLATFORM=desktop deno desktop --output ./dist-desktop/linux/deb/openorbit.deb",
+    "build:linux:appimage": "VITE_APP_PLATFORM=desktop deno desktop --output ./dist-desktop/linux/appimage/openorbit.AppImage",
 
     "build:win": "deno task build:win:exe && deno task build:win:msi",
-    "build:win:exe": "deno desktop --target x86_64-pc-windows-msvc --output ./dist-desktop/win/exe/openorbit",
-    "build:win:msi": "deno desktop --output ./dist-desktop/win/msi/openorbit.msi"
+    "build:win:exe": "VITE_APP_PLATFORM=desktop deno desktop --target x86_64-pc-windows-msvc --output ./dist-desktop/win/exe/openorbit",
+    "build:win:msi": "VITE_APP_PLATFORM=desktop deno desktop --output ./dist-desktop/win/msi/openorbit.msi"
   },
 
   "desktop": {

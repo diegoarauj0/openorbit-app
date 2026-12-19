@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_API_URL: string;
+  readonly VITE_APP_PLATFORM: string;
   readonly VITE_LOG_LEVEL: string;
 }
 
