@@ -127,4 +127,4 @@ Regra de compatibilidade (app x replay):
 
 ## Licença
 
-Arquivo de licença ainda não definido neste repositório.
+Este projeto está sob a licença MIT LICENSE.
